@@ -30,3 +30,15 @@
 **/*.sqlite3
 **/*.sqlite3-wal
 **/*.sqlite3-shm
+
+# 毕业设计交接材料仅保留在本机。
+/docs/毕业设计/
+
+# 本机启动脚本与参考项目不纳入版本控制。
+/references/
+/start*.bat
+/back/start*.bat
+/back/scripts/start*.ps1
+/stock-analysis-web/start*.bat
+/infra/*.ps1
+/infra/rsshub/install.ps1

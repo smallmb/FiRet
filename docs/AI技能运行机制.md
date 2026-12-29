@@ -24,4 +24,4 @@
 
 技能放在 `back/app/modules/copilot_research/skills/<名称>/SKILL.md`，采用 [Agent Skills](https://agentskills.io/specification) 的 YAML 头和 Markdown 正文。代理职责和工具列表位于同目录上级的 `catalog.py`。工具读取位于 `data.py`，AI SDK 执行位于 `back/app/adapters/news_ai/research.mjs`。
 
-设计参考本地 TradingAgents 1.0.4 的 `src/engine/delegation.ts`、`src/agents/catalog.ts` 和 `specs/agents`、`specs/skills`。上游采用 Apache-2.0，许可位于 `references/sources/TradingAgents/LICENSE`。本项目按现有业务数据实现适配。技术指标使用 [TA-Lib Python](https://github.com/TA-Lib/ta-lib-python)，工具循环使用 [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling)。
+设计参考 TradingAgents 1.0.4 的 `src/engine/delegation.ts`、`src/agents/catalog.ts` 和 `specs/agents`、`specs/skills`。上游采用 Apache-2.0，许可见 [TradingAgents 上游仓库](https://github.com/TauricResearch/TradingAgents)。本项目按现有业务数据实现适配。技术指标使用 [TA-Lib Python](https://github.com/TA-Lib/ta-lib-python)，工具循环使用 [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling)。

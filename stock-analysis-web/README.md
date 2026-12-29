@@ -4,7 +4,7 @@ Vue 3 + TypeScript + Vite 提供页面宿主和哈希路由，现有业务界面
 
 ## 启动与验证
 
-在本目录运行，或双击 `start_front.bat`：
+在本目录运行：
 
 ```powershell
 # 安装锁定的依赖并启动前端。

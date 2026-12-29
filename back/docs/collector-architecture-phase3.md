@@ -30,7 +30,6 @@
 - stock-analysis-web/src/legacy：iframe 静态页面宿主。
 - stock-analysis-web/public/static/js/{api,market,stock,news,charts,shared}：浏览器业务脚本。
 - stock-analysis-web/public/{markets,symbols,news,news-flow}：保留现有页面 URL；不改 UI。
-- infra/start-collectors.ps1：独立角色启动配置。-Plan 仅展示计划，不启动进程。
 - migrations、tests、docs 分别负责数据库迁移、测试、说明。运行日志、SQLite、缓存、.env、虚拟环境不进 Git。
 
 ## 切换步骤（本轮未执行）
@@ -44,10 +43,10 @@
 4. -m app.collectors.technical.collector --seed
 5. 分别用 --status 查看队列，--once 执行单任务冒烟验证。
 6. 股票/指数/新闻：各角色模块 --schedule；公司/技术：各角色模块 --continuous。
-7. 从项目根目录运行 infra/start-collectors.ps1；可传 -Roles stock,index,news 或 -Roles company,technical。启动脚本只检查队列表是否存在，不替代迁移、导入及验收。
+7. 按第 6 步分别启动所需角色。
 8. 公司/技术分别使用对应模块 --stop，待当前任务完成后退出。股票、指数、新闻由各自进程管理器停止。
 
-启动后须核查采集日志、延迟策略和数据覆盖率。当前旧 start_all.bat 仍保留旧合并行情入口，新五角色入口显式启用。不要将两种启动方式混用。FastAPI 请求只读业务数据，SSE 通过关注登记协调采集，而非直接向行情源请求。
+启动后须核查采集日志、延迟策略和数据覆盖率。不要同时运行旧合并采集器和独立角色。FastAPI 请求只读业务数据，SSE 通过关注登记协调采集，而非直接向行情源请求。
 
 ## 验证范围
 

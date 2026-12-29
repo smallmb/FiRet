@@ -4,13 +4,9 @@
 
 ## 本地启动
 
-启动脚本使用 PowerShell 7（`pwsh.exe`）。首次启动时，`infra/ensure-postgres.ps1` 会从 EDB 官方源下载 PostgreSQL 17.11 Windows x64 二进制包，校验 SHA-256 后解压到项目的 `.runtime/postgresql`，并在本机回环地址启动。该方式不需要 Docker Desktop 或管理员权限；数据库文件、下载包和本机管理员密码均已加入 Git 忽略。
+以下命令使用 PowerShell 7（`pwsh.exe`）。先准备可访问的 PostgreSQL，数据库连接通过 `back/.env` 中的 `DATABASE_URL` 配置。
 
-```powershell
-.\start_all.bat
-```
-
-启动脚本首次运行时会创建 `back/.venv`，安装后端依赖，从 `.env.example` 创建本地 `back/.env`，配置本地数据库和运行 Alembic 迁移。也可以手动准备 Python 3.12 环境：
+使用 Python 3.12 准备后端环境，并按 `.env.example` 创建本地 `back/.env`：
 
 ```powershell
 py -3.12 -m venv back/.venv
@@ -42,7 +38,7 @@ Set-Location back
 
 数据库按 A 股股票、港股股票、大陆指数、香港指数分别建立维度表和报价/日 K/分钟事实表。指数目录会先写入维度层；暂时没有行情的指数不会出现在有报价接口中。表清单、主键和迁移说明见 [数据库分层设计](docs/database-design.md)。
 
-之后从项目根目录运行 `start_all.bat` 启动 FastAPI 和前端。行情采集是独立进程，需另开终端运行：
+前端启动方式见 [前端说明](../stock-analysis-web/README.md)。行情采集是独立进程，需另开终端运行：
 
 ```powershell
 Set-Location back
@@ -50,7 +46,7 @@ Set-Location back
 .venv/Scripts/python.exe scripts/sync_market_data.py --schedule
 ```
 
-调度进程启动时补取最近可用的分钟行情，并启动日线同步。工作日北京时间交易时段每 5 分钟采集一次一分钟行情，12:05 和 16:30 更新日线及报价；FastAPI worker 不会启动或重复执行采集任务。`back/start_collector.bat` 会确保 PostgreSQL 已启动、运行数据库迁移并启动该调度器。也可以使用 `docker compose -f infra/compose.yaml up -d postgres` 启动备用数据库；当配置端口已有 PostgreSQL 监听时，启动脚本会使用现有数据库。
+调度进程启动时补取最近可用的分钟行情，并启动日线同步。工作日北京时间交易时段每 5 分钟采集一次一分钟行情，12:05 和 16:30 更新日线及报价；FastAPI worker 不会启动或重复执行采集任务。也可以使用 `docker compose -f infra/compose.yaml up -d postgres` 启动备用数据库；当配置端口已有 PostgreSQL 监听时，请确认现有数据库与连接配置一致。
 
 ## 行情 API
 
@@ -90,7 +86,7 @@ A 股日 K 和报价的成交量统一按股保存；港股成交量按 AKShare 
 
 ### 开市触发与增量推送（2026-11-06）
 
-`start_all.bat` 和 `back/start_back.bat` 会调用 `infra/start-market-collector.ps1`，隐藏启动独立采集进程。该进程使用 PostgreSQL 会话锁防止重复运行；日志在 `back/var/logs/minute-collector.*.log`。开市后每十秒尝试更新真实分钟记录，日历判断节假日、午休和香港半日市。来源调用较慢时跳过重叠轮次；午间 12:05、收盘后 16:30 继续同步报价和日线。服务重启时先补当前允许展示的交易时段。
+分钟行情通过独立采集进程更新，运行方式见上文。该进程使用 PostgreSQL 会话锁防止重复运行；日志在 `back/var/logs/minute-collector.*.log`。开市后每十秒尝试更新真实分钟记录，日历判断节假日、午休和香港半日市。来源调用较慢时跳过重叠轮次；午间 12:05、收盘后 16:30 继续同步报价和日线。服务重启时先补当前允许展示的交易时段。
 
 前端通过 `/api/v1/market/intraday/stream?kind=index&symbol=SZSE%3A399001` 订阅 SSE。接口每三秒读取数据库，仅发送新增或修订分钟；首次连接、重连、跨交易日和跨上午/下午时段发送完整快照。观看中的证券通过短期文件交给独立采集器优先处理，关闭页面三分钟后过期。Web 请求不直接调用上游。
 
@@ -110,7 +106,7 @@ AKShare 的报价和历史 K 线已独立于请求接口。财务指标、行业
 
 * 数据源路由、数据库表与验收命令：见 [业务数据实施记录](docs/business-data-implementation.md)。
 * 单次新闻同步：`.venv\Scripts\python.exe -m app.jobs.news_sync`。
-* 连续新闻同步：运行 `start_news_collector.bat`，每 15 分钟同步一次；这是与行情采集器不同的独立进程。
+* 连续新闻同步：运行 `.venv\Scripts\python.exe -m app.collectors.news.collector --schedule` 启动连续同步；这是与行情采集器不同的独立进程。
 * 财务/估值单只股票：`.venv\Scripts\python.exe -m app.jobs.business_sync --symbols 'SSE:601398,HKEX:00700'`。
 * 批量分市场回填（限速）：`.venv\Scripts\python.exe -m scripts.backfill_business_data --market CN --kind financial_metrics --limit 10`。
 * 技术计算：`.venv\Scripts\python.exe -m app.jobs.technical_sync --symbols 'SSE:601398,HKEX:00700' --intervals '1D,1W,1M,1Y'`。
@@ -135,9 +131,9 @@ AKShare 的报价和历史 K 线已独立于请求接口。财务指标、行业
 
 ## 全市场详细基本面自动回填（2026-11-06）
 
-全市场不限批次数的断点续跑器：`scripts/full_market_fundamentals.py`；本机进程启动脚本：`scripts/start_full_market.ps1`。按 A 股、北交所、港股覆盖缺失的详细财务、公司简介、估值、上市资料、股东（仅有可信来源的 A 股）、分红、技术指标。任务进度及错误在 `var/full_market_fundamentals_status.json`、`var/full_market_fundamentals.sqlite3`、`var/logs/full_market_*.jsonl`。
+全市场不限批次数的断点续跑器：`scripts/full_market_fundamentals.py`。按 A 股、北交所、港股覆盖缺失的详细财务、公司简介、估值、上市资料、股东（仅有可信来源的 A 股）、分红、技术指标。任务进度及错误在 `var/full_market_fundamentals_status.json`、`var/full_market_fundamentals.sqlite3`、`var/logs/full_market_*.jsonl`。
 
-- 启动：`powershell -ExecutionPolicy Bypass -File .\scripts\start_full_market.ps1`
+- 启动：`.\.venv\Scripts\python.exe -m scripts.full_market_fundamentals --continuous`
 - 查看：`.\.venv\Scripts\python.exe -m scripts.full_market_fundamentals --status`
 - 停止：`.\.venv\Scripts\python.exe -m scripts.full_market_fundamentals --stop`
 - 覆盖核查：`.\.venv\Scripts\python.exe -m scripts.coverage_gaps`

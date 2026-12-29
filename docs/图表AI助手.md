@@ -14,9 +14,9 @@
 
 ## 开源项目调研
 
-本地参考源码位于 `references/sources`，版本以本次检出的提交为准。
+调研时记录的上游版本及实现如下。
 
-| 项目 | 本地版本 | 底层实现 |
+| 项目 | 调研版本 | 底层实现 |
 | --- | --- | --- |
 | [TradingAgents](https://github.com/TauricResearch/TradingAgents) | 1.0.4，`d25ed95` | TypeScript、Node.js、Vercel AI SDK。主代理调用数据和计算工具，按需委派股票研究、宏观、量化和风险代理。模型适配位于 `src/models`，执行和委派位于 `src/engine` 与 `src/agents`。 |
 | [TradingAgents-CN](https://github.com/hsliuping/TradingAgents-CN) | `7f7afac` | Python，依赖 LangGraph 和 LangChain。应用层使用 FastAPI、Vue、MongoDB、Redis。其核心与应用层许可证不同，复用前须核对授权。 |

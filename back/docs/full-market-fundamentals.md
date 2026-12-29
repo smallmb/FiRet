@@ -4,7 +4,7 @@
 
 **启动（PowerShell，位于 back 目录）**：
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start_full_market.ps1
+.\.venv\Scripts\python.exe -m scripts.full_market_fundamentals --continuous
 ```
 
 **查询实时进度**：
