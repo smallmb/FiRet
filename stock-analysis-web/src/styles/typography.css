@@ -1,0 +1,107 @@
+/* 集中生成市场模块内组件和弹层的工具类，不引入会重置旧页面的基础样式。 */
+@import "@fontsource-variable/geist/index.css";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "../modules/news";
+@source "../modules/settings/MarketRecoverySwitch.vue";
+@source "../modules/market/StockScreenerPage.vue";
+@source "../modules/instruments/InstrumentMarketPage.vue";
+@source "../modules/market/region";
+@source "../modules/market/SessionAxis.vue";
+@source "../modules/market/site/MarketChinaMajorIndices.vue";
+@source "../modules/market/site/MarketMacroSummary.vue";
+@source "../modules/market/site/MarketRegionSelector.vue";
+@source "../components/ui";
+@source "../modules/instruments/detail";
+@source "../modules/stocks/StockPage.vue";
+@source "../modules/stocks/StockOverview.vue";
+@source "../modules/stocks/StockForecast.vue";
+@source "../modules/stocks/MonthlyRatings.vue";
+@source "../modules/stocks/EpsEstimates.vue";
+@source "../modules/stocks/StockDocuments.vue";
+@source "../modules/stocks/StockSegments.vue";
+@source "../modules/stocks/StockNews.vue";
+@source "../modules/stocks/StockSentiment.vue";
+@source "../modules/stocks/StockEventConnections.vue";
+@source "../modules/stocks/header/StockDetailTabs.vue";
+@source "../modules/stocks/header/StockHeaderProducts.vue";
+@source "../modules/charts/MarketStockChart.vue";
+@source "../modules/charts/StockHistoryPane.vue";
+@theme inline {
+  --font-sans: "Geist Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --color-surface: var(--region-bg);
+  --color-ink: var(--region-ink);
+  --color-subtle: var(--region-muted);
+  --color-hovered: var(--region-hover);
+  --color-focus: var(--region-focus);
+  --color-rise: var(--region-rise);
+  --color-selection: #2962ff;
+  --color-preview: var(--region-preview);
+  --color-hint: var(--region-hint);
+  --color-outperform: var(--region-outperform);
+  --color-lag: var(--region-lag);
+  --color-fall: var(--region-fall);
+}
+:root {
+  --stock-rise: #008574;
+  --stock-fall: #e53745;
+  --region-bg: #fff;
+  --region-ink: #131722;
+  --region-muted: #63666d;
+  --region-hover: #f2f2f2;
+  --region-focus: #2962ff;
+  --region-preview: #fff;
+  --region-hint: #fff;
+  --region-outperform: #007f91;
+  --region-lag: #b26800;
+  --region-rise: #e53745;
+  --region-fall: #008574;
+}
+:root[data-theme=dark] {
+  --stock-rise: #00a995;
+  --stock-fall: #f7525f;
+  --region-bg: #000;
+  --region-ink: #f2f2f2;
+  --region-muted: #aaa;
+  --region-hover: #1b1b1b;
+  --region-focus: #599cff;
+  --region-preview: #141414;
+  --region-hint: #303030;
+  --region-outperform: #00bcd4;
+  --region-lag: #ff9800;
+  --region-rise: #f23645;
+  --region-fall: #00a995;
+}
+/* 股票区按参考页采用绿涨红跌，限定在本区，其他行情保持原主题。 */
+.region-view #stocks, .stock-breadth-hint, .stock-preview {
+  --region-rise: var(--stock-rise);
+  --region-fall: var(--stock-fall);
+}
+.region-view.page-document { --color-bg-primary: var(--region-bg); background: var(--region-bg); color: var(--region-ink) }
+.region-view, .region-view * { box-sizing: border-box }
+.region-view :is(h1,h2,h3,h4,p) { margin: 0 }
+.region-view a { color: inherit; text-decoration: none !important }
+.region-view :is(button,a):focus-visible { outline: 2px solid var(--region-focus); outline-offset: 2px }
+.region-view :is(button,a) { cursor: pointer; transition: color 120ms, background-color 120ms }
+.region-view .market-index-panel { font-family: inherit }
+@media (prefers-reduced-motion: reduce) { .region-view :is(button,a) { transition: none } }
+
+/* 高亮向两侧延伸，分隔线与原有文字对齐，保持证券名称和报价的位置。 */
+.detail-list-row {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid color-mix(in srgb, var(--region-muted) 20%, transparent);
+}
+.detail-list-row:is(:hover, :focus-within)::before {
+  content: '';
+  position: absolute;
+  inset: 3px -10px;
+  border-radius: 8px;
+  background: var(--control-hover);
+  pointer-events: none;
+  z-index: -1;
+}
+/* 完整表格保留滚动和首列吸附，只在整行外侧设置圆角。 */
+.detail-data-table tbody tr:is(:hover,:focus-within) > :is(td,th) { background-color: var(--control-hover); }
+.detail-data-table tbody tr > :first-child { border-radius: 8px 0 0 8px; }
+.detail-data-table tbody tr > :last-child { border-radius: 0 8px 8px 0; }

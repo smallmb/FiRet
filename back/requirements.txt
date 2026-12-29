@@ -1,0 +1,16 @@
+fastapi
+pydantic>=2.6,<3
+httpx
+numpy>=1.26
+pandas>=2,<4
+TA-Lib==0.6.8
+PyYAML>=6,<7
+beautifulsoup4>=4.12,<5
+python-dotenv
+akshare==1.18.96
+SQLAlchemy>=2.0,<3.0
+psycopg[binary]>=3.2,<4.0
+alembic>=1.13,<2.0
+APScheduler>=3.10,<4.0
+exchange-calendars==4.13.2
+uvicorn[standard]

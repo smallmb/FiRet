@@ -1,0 +1,458 @@
+[
+  {
+    "article_id": 583969,
+    "symbol": "SZSE:300750",
+    "label": "正面",
+    "rationale": "共同中标储能项目",
+    "title_sha256": "c1c8f1c7532862c92a40644f4423c3a3611bd93e3dc746523c5433c9ab8f90a2",
+    "event_group": "583969"
+  },
+  {
+    "article_id": 517310,
+    "symbol": "SSE:603993",
+    "label": "正面",
+    "rationale": "已执行股份回购",
+    "title_sha256": "8588b0649a240fbb03ced9f0d1f95f490c3f90b9fa470304adc9742d072759cb",
+    "event_group": "517310"
+  },
+  {
+    "article_id": 24201,
+    "symbol": "HKEX:00700",
+    "label": "正面",
+    "rationale": "已执行股份回购",
+    "title_sha256": "5bd150e1eceb862d51c158975d74ce59ffb010bcf38234e017c0aad7e0287819",
+    "event_group": "24201"
+  },
+  {
+    "article_id": 589600,
+    "symbol": "SZSE:300725",
+    "label": "正面",
+    "rationale": "营收和净利润增长",
+    "title_sha256": "14b5de8980ce6ae7aa6bbef5bff98c95a00d665f115ceae6b92bd4dfb0d9a30f",
+    "event_group": "589600"
+  },
+  {
+    "article_id": 473324,
+    "symbol": "SZSE:002351",
+    "label": "正面",
+    "rationale": "实际净利润增长",
+    "title_sha256": "15450b5d7a53c3d05fef5f871da51d391b02d549acccacebeb163c307fb40f98",
+    "event_group": "473324"
+  },
+  {
+    "article_id": 94866,
+    "symbol": "SSE:601288",
+    "label": "中性",
+    "rationale": "分红派息实施公告",
+    "title_sha256": "9b761b811174a85ce68ce0298c97dd58053caf895212de96b3a03c6e5254ef64",
+    "event_group": "94866"
+  },
+  {
+    "article_id": 591311,
+    "symbol": "SZSE:300750",
+    "label": "中性",
+    "rationale": "交易融资数据",
+    "title_sha256": "f0f05700ff87f59fa8c6fef9a4ec96015a77407e84613f0e6e008123c6c45472",
+    "event_group": "591311"
+  },
+  {
+    "article_id": 591360,
+    "symbol": "SZSE:300750",
+    "label": "中性",
+    "rationale": "战略合作披露，标题无收益证据",
+    "title_sha256": "da0b16bf3f40f73eef0bea1e5b42cb74eb3b218d441fe0a114017835e3a83c01",
+    "event_group": "catl-changan-swap-20261211"
+  },
+  {
+    "article_id": 525569,
+    "symbol": "SZSE:000521",
+    "label": "负面",
+    "rationale": "净利润下降",
+    "title_sha256": "7b6ed1b221cd7914a95f28b8c092fdd9010c9870068aa72a4bc934241e70597f",
+    "event_group": "525569"
+  },
+  {
+    "article_id": 496512,
+    "symbol": "SZSE:000968",
+    "label": "负面",
+    "rationale": "全资子公司遭罚",
+    "title_sha256": "47b3151660d93ad98a9b189f52c4719df60503aa2b376727c1a681d1827d65a6",
+    "event_group": "496512"
+  },
+  {
+    "article_id": 451782,
+    "symbol": "SSE:688246",
+    "label": "负面",
+    "rationale": "披露公司被立案和亏损",
+    "title_sha256": "3a842a41b30f7efd513709d867c54714f3a1b0e9e220a905945b101fd496b8b1",
+    "event_group": "451782"
+  },
+  {
+    "article_id": 318331,
+    "symbol": "SSE:601288",
+    "label": "负面",
+    "rationale": "分支机构受处罚",
+    "title_sha256": "355bcf4457ed97bbd6c1b84cd712eda40f0f53c70fa9b49abcb1262161329754",
+    "event_group": "318331"
+  },
+  {
+    "article_id": 549591,
+    "symbol": "SSE:605255",
+    "label": "负面",
+    "rationale": "实际控制人遭立案",
+    "title_sha256": "02f6f80e17da15be3be57ab76969d6cf620bc9bdcaa754d639ebc0c796b62d39",
+    "event_group": "549591"
+  },
+  {
+    "article_id": 368241,
+    "symbol": "SZSE:300750",
+    "label": "待核实",
+    "rationale": "蔚来业绩指引与宁德时代股价同文，标题缺少目标公司经营证据",
+    "title_sha256": "a1835ffd36004d72aecae9df07b858d608baa069ee0261b84ca5f885e11124fc",
+    "event_group": "368241"
+  },
+  {
+    "article_id": 272182,
+    "symbol": "SZSE:300750",
+    "label": "待核实",
+    "rationale": "否认直接合作",
+    "title_sha256": "a949c4a86208252b2a0a2598ea2cc6cd2f57f707b891d4c77116e38ced75637f",
+    "event_group": "272182"
+  },
+  {
+    "article_id": 348373,
+    "symbol": "SSE:603993",
+    "label": "待核实",
+    "rationale": "否认签署协议",
+    "title_sha256": "59a80e95a68d395781f071d47b4fb47b909ffd4347e83b9d115c97dacedf9a99",
+    "event_group": "348373"
+  },
+  {
+    "article_id": 551814,
+    "symbol": "SZSE:002674",
+    "label": "待核实",
+    "rationale": "行政处罚预告尚非最终决定",
+    "title_sha256": "d2cb66f7e989506f458f04a5db060cd4738d9d7d04a3bbefb6bf81ba5ac718c6",
+    "event_group": "551814"
+  },
+  {
+    "article_id": 462402,
+    "symbol": "SSE:601288",
+    "label": "中性",
+    "rationale": "采购方为农业银行，中标主体为广电运通",
+    "title_sha256": "15fced563971e12e2f60a7dfaa6ac1e493b9c506933dbe80ddb75aad413a1400",
+    "event_group": "462402"
+  },
+  {
+    "article_id": 369293,
+    "symbol": "SSE:603993",
+    "label": "中性",
+    "rationale": "融资买入为交易数据",
+    "title_sha256": "2f69e3a2bf51be1728c18ca8bbdfd870444e320a6c2f75b5b8d4c2c3ba7e1493",
+    "event_group": "369293"
+  },
+  {
+    "article_id": 26656,
+    "symbol": "BSE:920014",
+    "label": "中性",
+    "rationale": "签署框架合作，尚无可测收益",
+    "title_sha256": "cadac3af81a43f38e2bef2b2552d5651f2d94e48e9c1772af8a11c5d7988c842",
+    "event_group": "26656"
+  },
+  {
+    "article_id": 240615,
+    "symbol": "BSE:920016",
+    "label": "负面",
+    "rationale": "归母净利润同比下降",
+    "title_sha256": "13eeb69912380c937eb2672711cecd1a493efcdccf8f59577e0d300253b70f8d",
+    "event_group": "240615"
+  },
+  {
+    "article_id": 241319,
+    "symbol": "BSE:920029",
+    "label": "负面",
+    "rationale": "归母净利润下降52.98%",
+    "title_sha256": "0270c742a07ca86318cb06275a09451ed6123114f3a9154eab091261560decdd",
+    "event_group": "241319"
+  },
+  {
+    "article_id": 241643,
+    "symbol": "BSE:920037",
+    "label": "待核实",
+    "rationale": "减持尚处于计划阶段",
+    "title_sha256": "54ff0ebb4ebf99cde08dc80ae12233814f2a786582ed4e9d6f4272dd1005450f",
+    "event_group": "241643"
+  },
+  {
+    "article_id": 54283,
+    "symbol": "BSE:920038",
+    "label": "待核实",
+    "rationale": "减持预披露",
+    "title_sha256": "57ba6812b9383adb7d7ebc7895e2d82da89211b5f7e88a2b8b62d0b1f3999543",
+    "event_group": "54283"
+  },
+  {
+    "article_id": 246757,
+    "symbol": "BSE:920242",
+    "label": "负面",
+    "rationale": "归母净利润下滑",
+    "title_sha256": "cdb7f586c6fc9dd95a4625e9b6b8c6465fa24d5cf66f02c50c72a337938d0a5f",
+    "event_group": "246757"
+  },
+  {
+    "article_id": 248134,
+    "symbol": "BSE:920339",
+    "label": "负面",
+    "rationale": "归母净利润下滑",
+    "title_sha256": "6d74c8f428ed1755ac06543b91007b91d836c627a2aced0da153de1e342a660a",
+    "event_group": "248134"
+  },
+  {
+    "article_id": 52891,
+    "symbol": "BSE:920455",
+    "label": "正面",
+    "rationale": "归母净利润增长",
+    "title_sha256": "29e144d4c5b248aac55423d4fae98ccbd214250833e6e1234a07566c819dca2c",
+    "event_group": "52891"
+  },
+  {
+    "article_id": 251542,
+    "symbol": "BSE:920523",
+    "label": "待核实",
+    "rationale": "再次披露减持计划",
+    "title_sha256": "cdd2f24620ad76d5ec140c53ec85096577b7e23acea9d3a2265f579434fa508f",
+    "event_group": "251542"
+  },
+  {
+    "article_id": 585304,
+    "symbol": "BSE:920593",
+    "label": "负面",
+    "rationale": "实控人已被立案",
+    "title_sha256": "2848829a6ce383b1f48fb09f01af44c63e96664bf99c14ba6d50b7c6a90a9350",
+    "event_group": "dingzhi-investigation-20261105"
+  },
+  {
+    "article_id": 405445,
+    "symbol": "SZSE:300750",
+    "label": "中性",
+    "rationale": "回购进展标题无执行细节，被立案主体为另一公司",
+    "title_sha256": "0a4303c0f94ac6fe4709af91bacb12abe2a5ea8a7c9e8239bbcdfa2f2f8c0568",
+    "event_group": "405445"
+  },
+  {
+    "article_id": 365516,
+    "symbol": "SSE:603906",
+    "label": "中性",
+    "rationale": "框架协议采购上限上调，尚无新增实际销售",
+    "title_sha256": "82d291579bc626a7fd2563880e5ee0e74723383308c9a0a86de3024895bc3485",
+    "event_group": "365516"
+  },
+  {
+    "article_id": 204797,
+    "symbol": "SZSE:300382",
+    "label": "正面",
+    "rationale": "签署配套供应协议且披露具体配套产品",
+    "title_sha256": "635ac8603471911db18ccf125f66326a453b3fdb3015c77eb29791139184672e",
+    "event_group": "204797"
+  },
+  {
+    "article_id": 575140,
+    "symbol": "SZSE:002973",
+    "label": "待核实",
+    "rationale": "预中标尚未正式落标",
+    "title_sha256": "149a6a2ae3ffdfb25e2e4f05f3765c1e9b98fbf857157f85abdf38e586c70952",
+    "event_group": "575140"
+  },
+  {
+    "article_id": 574379,
+    "symbol": "SSE:600284",
+    "label": "正面",
+    "rationale": "公告正式中标重大项目",
+    "title_sha256": "97e42b98ace37ba466a6f0c0c48f50f3c4613a2491ee831e5fdd3c12fbda3162",
+    "event_group": "574379"
+  },
+  {
+    "article_id": 577826,
+    "symbol": "SSE:601518",
+    "label": "正面",
+    "rationale": "控股子公司中标后签订合同",
+    "title_sha256": "df56694a18864f5dbd1f3cc8aa79fd96acff38c86a659c96f3531035b8c338f7",
+    "event_group": "577826"
+  },
+  {
+    "article_id": 577689,
+    "symbol": "SZSE:002090",
+    "label": "正面",
+    "rationale": "正式中标项目",
+    "title_sha256": "e51ff22e76d421ec561a2aa17d2eedc4c5d8c991dc23e5e41e79f7db5b0d3d0d",
+    "event_group": "577689"
+  },
+  {
+    "article_id": 555662,
+    "symbol": "SSE:601789",
+    "label": "正面",
+    "rationale": "全资子公司已中标工程",
+    "title_sha256": "8e87b8bd810c825a647560ac6c9efa46e0cced7e7d6e81407a1c159684a1a7be",
+    "event_group": "555662"
+  },
+  {
+    "article_id": 577895,
+    "symbol": "SZSE:002350",
+    "label": "正面",
+    "rationale": "同时公告正式中标与预中标事项",
+    "title_sha256": "087bae4cad0bc0ad84e5f46584a86b3349f98d6542ccb26a2e8e44b629b304ac",
+    "event_group": "577895"
+  },
+  {
+    "article_id": 552380,
+    "symbol": "SZSE:300274",
+    "label": "负面",
+    "rationale": "罚款待定，但已报道业绩下行",
+    "title_sha256": "7de36df575836284a3fa70169428efbf7c4836a9a5900f1fab469ff4e16146d5",
+    "event_group": "552380"
+  },
+  {
+    "article_id": 587762,
+    "symbol": "SZSE:300695",
+    "label": "待核实",
+    "rationale": "收入确认尚不明确",
+    "title_sha256": "9cd4ce98c38ae5cd2a3addb182295d75871f80d3e303ccf8a34c43a14d0a6088",
+    "event_group": "587762"
+  },
+  {
+    "article_id": 525098,
+    "symbol": "SSE:603018",
+    "label": "中性",
+    "rationale": "处罚主体为股东，标题没有公司经营影响",
+    "title_sha256": "50978fc23c37af08f673b99319747985428df60a8724e00185f0a03af8d38d96",
+    "event_group": "525098"
+  },
+  {
+    "article_id": 591159,
+    "symbol": "SZSE:300748",
+    "label": "中性",
+    "rationale": "融资买入为交易数据",
+    "title_sha256": "2771c0938d26d5d8019269e3970a61d20f6248d21a31ee0a300f03b51ab6d9f2",
+    "event_group": "591159"
+  },
+  {
+    "article_id": 574136,
+    "symbol": "SZSE:000507",
+    "label": "中性",
+    "rationale": "子公司签署备忘录",
+    "title_sha256": "97554d7be044ee0a2855847f8cd03f0eecea6623fdc5a672519dc7c2b0fc9665",
+    "event_group": "574136"
+  },
+  {
+    "article_id": 573908,
+    "symbol": "SZSE:002673",
+    "label": "中性",
+    "rationale": "常规分红实施公告",
+    "title_sha256": "7abab09a7ccabe454c900c501fc136244c4f8d0a2491b1621c5eef23f55d3800",
+    "event_group": "573908"
+  },
+  {
+    "article_id": 573045,
+    "symbol": "SZSE:300456",
+    "label": "正面",
+    "rationale": "子公司已收到批量采购订单",
+    "title_sha256": "16e9bef38e68952e15f501d399e210b23cc9721bd353ea0a0ec62a2debb6231d",
+    "event_group": "573045"
+  },
+  {
+    "article_id": 573030,
+    "symbol": "SZSE:300209",
+    "label": "正面",
+    "rationale": "签约销售算力服务器并披露金额",
+    "title_sha256": "57e871451898cdad8a9cdca3cb58a523fd6af27c491dc9b133bc8fb2af1e204c",
+    "event_group": "573030"
+  },
+  {
+    "article_id": 573040,
+    "symbol": "SZSE:000737",
+    "label": "中性",
+    "rationale": "签订生产原料采购协议，标题暂无利好或损失证据",
+    "title_sha256": "29249ad0f049bf906903cd7d83afaa796dd04bfac4cc0a5a9060a76daf31daad",
+    "event_group": "573040"
+  },
+  {
+    "article_id": 575666,
+    "symbol": "SZSE:300308",
+    "label": "待核实",
+    "rationale": "发布澄清公告，标题无可确认经营事件",
+    "title_sha256": "ef32dfe8b948896b99a1e4783a4e215fbba3bd03063d5d609911c3206ef4c6ae",
+    "event_group": "575666"
+  },
+  {
+    "article_id": 572366,
+    "symbol": "SZSE:002920",
+    "label": "中性",
+    "rationale": "签署战略合作协议",
+    "title_sha256": "10511bce5965bec4b6cfd47f8bbb7e29588b69785455f257d18b17c45631066d",
+    "event_group": "572366"
+  },
+  {
+    "article_id": 529766,
+    "symbol": "SSE:600820",
+    "label": "中性",
+    "rationale": "签署战略合作协议",
+    "title_sha256": "46570067b5bcf26286fb40de35214f20ba19c2f7dbd7f5014210dbedd72d1e5a",
+    "event_group": "529766"
+  },
+  {
+    "article_id": 556911,
+    "symbol": "SZSE:300324",
+    "label": "待核实",
+    "rationale": "否认已有合作",
+    "title_sha256": "756f070098f0238856b36a4aa8988af9e5534f5ee4d7c98e5adf7daabc33f93a",
+    "event_group": "556911"
+  },
+  {
+    "article_id": 566540,
+    "symbol": "SZSE:300466",
+    "label": "待核实",
+    "rationale": "暂无合作",
+    "title_sha256": "28bce24ea914c6a2d7ed2b8b826db655bb18d618c8c368a64c873fa9f3fd58ec",
+    "event_group": "566540"
+  },
+  {
+    "article_id": 585261,
+    "symbol": "SZSE:300660",
+    "label": "中性",
+    "rationale": "被立案的是鼎智科技，标题无江苏雷利的经营后果",
+    "title_sha256": "e69d2f29bbf477778c01819769b3996d832348c641cdf4408b3f03076bc7f7a9",
+    "event_group": "dingzhi-investigation-20261105"
+  },
+  {
+    "article_id": 547170,
+    "symbol": "SZSE:301428",
+    "label": "待核实",
+    "rationale": "公司说明暂无合作",
+    "title_sha256": "8348cf08a1ddb18926517fab921b7a0e444bdc5d1c22a78f3d89e4eb80c700ef",
+    "event_group": "547170"
+  },
+  {
+    "article_id": 548694,
+    "symbol": "HKEX:00728",
+    "label": "中性",
+    "rationale": "战略合作，未披露履约收益",
+    "title_sha256": "56c0f332b5ad5085a64cfdf9b99e2ba97b700a4fc395b88b4f45d0563d3e8d4c",
+    "event_group": "548694"
+  },
+  {
+    "article_id": 591346,
+    "symbol": "HKEX:03750",
+    "label": "中性",
+    "rationale": "备忘录为12月11日同一换电合作",
+    "title_sha256": "0c934fcdc2dd28cad6ca884cbed8c8f7092e3c93d11d56244251db9fa05d13eb",
+    "event_group": "catl-changan-swap-20261211"
+  },
+  {
+    "article_id": 534796,
+    "symbol": "SZSE:300308",
+    "label": "正面",
+    "rationale": "明确完成股份注销",
+    "title_sha256": "a71bed17fe71d84d6c0f685343041b06f0b300560bc1d5ecc9d7b5adf3045860",
+    "event_group": "534796"
+  }
+]

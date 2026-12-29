@@ -1,0 +1,526 @@
+{
+  "source": [
+    {
+      "value": "reuters",
+      "label": "Reuters"
+    },
+    {
+      "value": "business_wire",
+      "label": "BusinessWire"
+    },
+    {
+      "value": "fx168",
+      "label": "FX168"
+    },
+    {
+      "value": "gelonghui",
+      "label": "Gelonghui"
+    },
+    {
+      "value": "globenewswire",
+      "label": "GlobeNewswire"
+    },
+    {
+      "value": "prnewswire",
+      "label": "PR Newswire"
+    },
+    {
+      "value": "panews",
+      "label": "PANews"
+    },
+    {
+      "value": "acn",
+      "label": "Asian Corporate Newswire"
+    },
+    {
+      "value": "cointelegraph",
+      "label": "Cointelegraph"
+    }
+  ],
+  "market": [
+    {
+      "value": "stock",
+      "label": "股票"
+    },
+    {
+      "value": "index",
+      "label": "指数"
+    },
+    {
+      "value": "bond",
+      "label": "政府债券"
+    },
+    {
+      "value": "economic",
+      "label": "经济"
+    }
+  ],
+  "activity": [
+    {
+      "value": "press_release",
+      "label": "新闻发布"
+    },
+    {
+      "value": "financial_statement",
+      "label": "财务报表"
+    },
+    {
+      "value": "insider_trading",
+      "label": "内幕交易"
+    },
+    {
+      "value": "esg",
+      "label": "ESG与监管"
+    },
+    {
+      "value": "recommendation",
+      "label": "分析师"
+    }
+  ],
+  "country": [
+    {
+      "value": "g20",
+      "label": "经济体 Top 20"
+    },
+    {
+      "value": "ao",
+      "label": "安哥拉",
+      "image": "/assets/news-filter-country-ao.svg"
+    },
+    {
+      "value": "ar",
+      "label": "阿根廷",
+      "image": "/assets/6a839a009015a2ad-AR.svg"
+    },
+    {
+      "value": "au",
+      "label": "澳大利亚",
+      "image": "/assets/e365545c14633aad-AU.svg"
+    },
+    {
+      "value": "at",
+      "label": "奥地利",
+      "image": "/assets/ca614c58c6049d5a-AT.svg"
+    },
+    {
+      "value": "bh",
+      "label": "巴林",
+      "image": "/assets/aecd00032130c28a-BH.svg"
+    },
+    {
+      "value": "bd",
+      "label": "孟加拉国",
+      "image": "/assets/5dcaf9a8bd6be300-BD.svg"
+    },
+    {
+      "value": "be",
+      "label": "比利时",
+      "image": "/assets/43ded61900ef424d-BE.svg"
+    },
+    {
+      "value": "bw",
+      "label": "博兹瓦纳",
+      "image": "/assets/news-filter-country-bw.svg"
+    },
+    {
+      "value": "bg",
+      "label": "保加利亚",
+      "image": "/assets/b6344bf8f3606303-BG.svg"
+    },
+    {
+      "value": "br",
+      "label": "巴西",
+      "image": "/assets/083fcf374c80e12e-BR.svg"
+    },
+    {
+      "value": "us",
+      "label": "美国",
+      "image": "/assets/d67f04f247197f5c-US.svg"
+    },
+    {
+      "value": "ca",
+      "label": "加拿大",
+      "image": "/assets/efca6f76d756e5e3-CA.svg"
+    },
+    {
+      "value": "cl",
+      "label": "智利",
+      "image": "/assets/d47dd41e522051c4-CL.svg"
+    },
+    {
+      "value": "cn",
+      "label": "中国",
+      "image": "/assets/7303ab24661c5848-CN.svg"
+    },
+    {
+      "value": "co",
+      "label": "哥伦比亚",
+      "image": "/assets/b6eb900136c9aee6-CO.svg"
+    },
+    {
+      "value": "hr",
+      "label": "克罗地亚",
+      "image": "/assets/da0a8c5cf4845ca8-HR.svg"
+    },
+    {
+      "value": "cy",
+      "label": "塞浦路斯",
+      "image": "/assets/f7ba18d0e38ba4d2-CY.svg"
+    },
+    {
+      "value": "cz",
+      "label": "捷克",
+      "image": "/assets/687606d9e8e5e3f1-CZ.svg"
+    },
+    {
+      "value": "dk",
+      "label": "丹麦",
+      "image": "/assets/8da92450b984f6e3-DK.svg"
+    },
+    {
+      "value": "eg",
+      "label": "埃及",
+      "image": "/assets/f574d6c3f2148bf2-EG.svg"
+    },
+    {
+      "value": "ee",
+      "label": "爱沙尼亚",
+      "image": "/assets/8a654b7d80f24ef2-EE.svg"
+    },
+    {
+      "value": "et",
+      "label": "埃塞尔比亚",
+      "image": "/assets/news-filter-country-et.svg"
+    },
+    {
+      "value": "eu",
+      "label": "欧盟",
+      "image": "/assets/5a06695baba61527-EU.svg"
+    },
+    {
+      "value": "fi",
+      "label": "芬兰",
+      "image": "/assets/e69a4f6792b32f72-FI.svg"
+    },
+    {
+      "value": "fr",
+      "label": "法国",
+      "image": "/assets/f72bedb469634a2f-FR.svg"
+    },
+    {
+      "value": "de",
+      "label": "德国",
+      "image": "/assets/37eb8de134f61e1a-DE.svg"
+    },
+    {
+      "value": "gh",
+      "label": "加纳",
+      "image": "/assets/news-filter-country-gh.svg"
+    },
+    {
+      "value": "gr",
+      "label": "希腊",
+      "image": "/assets/c96ff32501e0a229-GR.svg"
+    },
+    {
+      "value": "hk",
+      "label": "中国香港",
+      "image": "/assets/87be529f3e56a477-HK.svg"
+    },
+    {
+      "value": "hu",
+      "label": "匈牙利",
+      "image": "/assets/7368a477ca56e592-HU.svg"
+    },
+    {
+      "value": "is",
+      "label": "冰岛",
+      "image": "/assets/b19ec4e6a9695bca-IS.svg"
+    },
+    {
+      "value": "in",
+      "label": "印度",
+      "image": "/assets/ba8758b32be88585-IN.svg"
+    },
+    {
+      "value": "id",
+      "label": "印度尼西亚",
+      "image": "/assets/da999d8a5dc80b75-ID.svg"
+    },
+    {
+      "value": "ie",
+      "label": "爱尔兰",
+      "image": "/assets/38778de1bbb28094-IE.svg"
+    },
+    {
+      "value": "il",
+      "label": "以色列",
+      "image": "/assets/a1243f15ef500f41-IL.svg"
+    },
+    {
+      "value": "it",
+      "label": "意大利",
+      "image": "/assets/c58b1632429e6d27-IT.svg"
+    },
+    {
+      "value": "jp",
+      "label": "日本",
+      "image": "/assets/1a9272f51e166114-JP.svg"
+    },
+    {
+      "value": "ke",
+      "label": "肯尼亚",
+      "image": "/assets/e1dafe2a4c14a6ac-KE.svg"
+    },
+    {
+      "value": "kr",
+      "label": "韩国",
+      "image": "/assets/c3d2f1fd97a842af-KR.svg"
+    },
+    {
+      "value": "kw",
+      "label": "科威特",
+      "image": "/assets/2fa8e48dd0656114-KW.svg"
+    },
+    {
+      "value": "lv",
+      "label": "拉脱维亚",
+      "image": "/assets/651602917b0480ca-LV.svg"
+    },
+    {
+      "value": "lt",
+      "label": "立陶宛",
+      "image": "/assets/73b094733524e678-LT.svg"
+    },
+    {
+      "value": "lu",
+      "label": "卢森堡",
+      "image": "/assets/dadb602750630d78-LU.svg"
+    },
+    {
+      "value": "lk",
+      "label": "斯里兰卡",
+      "image": "/assets/08e6f999c7200b5b-LK.svg"
+    },
+    {
+      "value": "mw",
+      "label": "马拉维",
+      "image": "/assets/news-filter-country-mw.svg"
+    },
+    {
+      "value": "my",
+      "label": "马来西亚",
+      "image": "/assets/7e4ea6a0530c5dbb-MY.svg"
+    },
+    {
+      "value": "mu",
+      "label": "毛里求斯",
+      "image": "/assets/3ee11c0f487c34cc-MU.svg"
+    },
+    {
+      "value": "mx",
+      "label": "墨西哥",
+      "image": "/assets/931c5e7aafa1614f-MX.svg"
+    },
+    {
+      "value": "ma",
+      "label": "摩洛哥",
+      "image": "/assets/5af7f2328314dd9b-MA.svg"
+    },
+    {
+      "value": "mz",
+      "label": "莫桑比克",
+      "image": "/assets/news-filter-country-mz.svg"
+    },
+    {
+      "value": "na",
+      "label": "纳米比亚",
+      "image": "/assets/news-filter-country-na.svg"
+    },
+    {
+      "value": "nl",
+      "label": "荷兰",
+      "image": "/assets/d35335be713bd294-NL.svg"
+    },
+    {
+      "value": "nz",
+      "label": "新西兰",
+      "image": "/assets/f985e9624458ac74-NZ.svg"
+    },
+    {
+      "value": "ng",
+      "label": "尼日利亚",
+      "image": "/assets/f484e41f258f840c-NG.svg"
+    },
+    {
+      "value": "no",
+      "label": "挪威",
+      "image": "/assets/15eaa496e22c472f-NO.svg"
+    },
+    {
+      "value": "om",
+      "label": "阿曼",
+      "image": "/assets/news-filter-country-om.svg"
+    },
+    {
+      "value": "pk",
+      "label": "巴基斯坦",
+      "image": "/assets/b117a1b0a845f44b-PK.svg"
+    },
+    {
+      "value": "pe",
+      "label": "秘鲁",
+      "image": "/assets/cf1b6b75040f4a48-PE.svg"
+    },
+    {
+      "value": "ph",
+      "label": "菲律宾",
+      "image": "/assets/f39cb183939cf30c-PH.svg"
+    },
+    {
+      "value": "pl",
+      "label": "波兰",
+      "image": "/assets/95c044a80418164b-PL.svg"
+    },
+    {
+      "value": "pt",
+      "label": "葡萄牙",
+      "image": "/assets/eedfa0f0194fc1c7-PT.svg"
+    },
+    {
+      "value": "qa",
+      "label": "卡塔尔",
+      "image": "/assets/dc170560c962a6b6-QA.svg"
+    },
+    {
+      "value": "ro",
+      "label": "罗马尼亚",
+      "image": "/assets/683096e02f9b6191-RO.svg"
+    },
+    {
+      "value": "ru",
+      "label": "俄罗斯",
+      "image": "/assets/3946b9a4f6e0a86a-RU.svg"
+    },
+    {
+      "value": "rw",
+      "label": "卢旺达",
+      "image": "/assets/00d5101f097c1350-RW.svg"
+    },
+    {
+      "value": "sa",
+      "label": "沙特阿拉伯",
+      "image": "/assets/ac10e8c94f98771f-SA.svg"
+    },
+    {
+      "value": "rs",
+      "label": "塞尔维亚",
+      "image": "/assets/16b735b0b45e2345-RS.svg"
+    },
+    {
+      "value": "sc",
+      "label": "塞舌尔",
+      "image": "/assets/news-filter-country-sc.svg"
+    },
+    {
+      "value": "sg",
+      "label": "新加坡",
+      "image": "/assets/ac91f442227fe185-SG.svg"
+    },
+    {
+      "value": "si",
+      "label": "斯洛文尼亚",
+      "image": "/assets/616f66b758c11845-SI.svg"
+    },
+    {
+      "value": "sk",
+      "label": "斯洛伐克",
+      "image": "/assets/f36a7975ef0c6b72-SK.svg"
+    },
+    {
+      "value": "za",
+      "label": "南非",
+      "image": "/assets/5582be3d38bbc1f1-ZA.svg"
+    },
+    {
+      "value": "es",
+      "label": "西班牙",
+      "image": "/assets/8ddf8d2e1d6da08a-ES.svg"
+    },
+    {
+      "value": "se",
+      "label": "瑞典",
+      "image": "/assets/63fc6ee983a555a9-SE.svg"
+    },
+    {
+      "value": "ch",
+      "label": "瑞士",
+      "image": "/assets/adcecd8ca296ca79-CH.svg"
+    },
+    {
+      "value": "tw",
+      "label": "中国台湾",
+      "image": "/assets/797f36d44883dedc-TW.svg"
+    },
+    {
+      "value": "tz",
+      "label": "坦桑尼亚",
+      "image": "/assets/news-filter-country-tz.svg"
+    },
+    {
+      "value": "th",
+      "label": "泰国",
+      "image": "/assets/a33300b222ea3712-TH.svg"
+    },
+    {
+      "value": "tn",
+      "label": "突尼斯",
+      "image": "/assets/6603f4afdcc3f10b-TN.svg"
+    },
+    {
+      "value": "tr",
+      "label": "土耳其",
+      "image": "/assets/8eccb7cac3c4ad14-TR.svg"
+    },
+    {
+      "value": "ug",
+      "label": "乌干达",
+      "image": "/assets/news-filter-country-ug.svg"
+    },
+    {
+      "value": "ua",
+      "label": "乌克兰",
+      "image": "/assets/7a3a4f68173d613d-UA.svg"
+    },
+    {
+      "value": "ae",
+      "label": "阿拉伯联合酋长国",
+      "image": "/assets/909a20dc31f8e5a6-AE.svg"
+    },
+    {
+      "value": "gb",
+      "label": "英国",
+      "image": "/assets/9676a7ad53e2c25e-GB.svg"
+    },
+    {
+      "value": "ve",
+      "label": "委内瑞拉",
+      "image": "/assets/4b87eb7f8a0f7e2a-VE.svg"
+    },
+    {
+      "value": "vn",
+      "label": "越南",
+      "image": "/assets/3fb2882851ff54ec-VN.svg"
+    },
+    {
+      "value": "zm",
+      "label": "赞比亚",
+      "image": "/assets/news-filter-country-zm.svg"
+    },
+    {
+      "value": "zw",
+      "label": "津巴布韦",
+      "image": "/assets/news-filter-country-zw.svg"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<!-- 中国香港区旗的圆形标识，用于市场地区选择器。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-label="中国香港区旗">
+  <circle cx="28" cy="28" r="28" fill="#de2910" />
+  <g fill="#fff">
+    <ellipse cx="28" cy="17" rx="4.3" ry="10.4" />
+    <ellipse cx="28" cy="17" rx="4.3" ry="10.4" transform="rotate(72 28 28)" />
+    <ellipse cx="28" cy="17" rx="4.3" ry="10.4" transform="rotate(144 28 28)" />
+    <ellipse cx="28" cy="17" rx="4.3" ry="10.4" transform="rotate(216 28 28)" />
+    <ellipse cx="28" cy="17" rx="4.3" ry="10.4" transform="rotate(288 28 28)" />
+  </g>
+  <circle cx="28" cy="28" r="2.8" fill="#de2910" />
+</svg>

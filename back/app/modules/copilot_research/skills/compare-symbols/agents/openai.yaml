@@ -1,0 +1,4 @@
+interface:
+  display_name: "比较标的"
+  short_description: "按统一口径比较证券表现"
+  default_prompt: "$compare-symbols 比较当前标的与同行近三个月的表现。"

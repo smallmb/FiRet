@@ -1,0 +1,667 @@
+/* 保持原站布局，只恢复脱离原站运行时后需要的可见状态。 */
+html { scroll-behavior: smooth; }
+.replica-dialog { border: 1px solid #e0e3eb; border-radius: 16px; padding: 28px; width: min(560px, calc(100vw - 32px)); color: #131722; background: #fff; font: 16px Arial,sans-serif; }
+.replica-dialog::backdrop { background: #0008; backdrop-filter: blur(4px); }
+.replica-dialog input { width: 100%; padding: 14px; margin: 18px 0; box-sizing: border-box; border: 1px solid #b2b5be; border-radius: 8px; font: inherit; }
+.replica-close { float: right; border: 0; background: #f0f3fa; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; }
+.replica-results a { display: block; padding: 12px; color: #131722; text-decoration: none; border-radius: 8px; }
+.replica-results a:hover { background: #f0f3fa; }
+/* 菜单宽度包含内边距与边框，保证窄屏中的新闻入口不会被裁切。 */
+.replica-menu { box-sizing: border-box; position: fixed; top: 64px; left: 20%; width: min(680px, 90vw); padding: 24px; z-index: 2000; border: 1px solid #e0e3eb; border-radius: 12px; background: white; box-shadow: 0 12px 40px #0002; color: #131722; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.replica-menu a { color: inherit; padding: 14px; border-radius: 6px; font: 16px Arial,sans-serif; text-decoration: none; }
+.replica-menu a:hover { background: #f0f3fa; }
+@media(max-width: 700px) { .replica-menu { left: 5%; grid-template-columns: repeat(2,1fr); } }
+
+/* 页头下拉态沿用背景识别结果，避免深色主视觉上的导航文字悬停后变成黑字。 */
+.tv-header--promo:not(.tv-header--light-bg) .tv-header__main-menu-item.i-dropped > a,
+.tv-header--promo:not(.tv-header--light-bg) .tv-header__main-menu-item > a:hover { color: #fff; }
+.tv-header--promo.tv-header--light-bg .tv-header__main-menu-item.i-dropped > a,
+.tv-header--promo.tv-header--light-bg .tv-header__main-menu-item > a:hover { color: var(--color-cold-gray-900); }
+
+/* 中文字形交给系统回退，字体栈与原站保持一致。 */
+
+/* 页眉根据主题和横幅背景显示 FiReT 全标，并在窄屏切换为简标。 */
+html {
+  --firet-header-logo-full: url("/assets/firet-logo-full-black.svg");
+  --firet-header-logo-short: url("/assets/firet-logo-short-black.svg");
+}
+html[data-theme="dark"], html.theme-dark {
+  --firet-header-logo-full: url("/assets/firet-logo-full-white.svg");
+  --firet-header-logo-short: url("/assets/firet-logo-short-white.svg");
+}
+.tv-header--promo:not(.tv-header--light-bg) {
+  --firet-header-logo-full: url("/assets/firet-logo-full-white.svg");
+  --firet-header-logo-short: url("/assets/firet-logo-short-white.svg");
+}
+.tv-header__logo-text { display: none !important; }
+.tv-header__link--logo { height: 44px; }
+.tv-header__link--logo .tv-header__icon {
+  align-items: center;
+  display: inline-flex;
+  height: 40px;
+  justify-content: center;
+  overflow: visible;
+  width: 152px;
+}
+.tv-header__link--logo .tv-header__icon > svg { display: none !important; }
+.tv-header__link--logo .tv-header__icon::after {
+  background: var(--firet-header-logo-full) center / contain no-repeat;
+  content: "";
+  display: block;
+  height: 44px;
+  width: 152px;
+}
+@media (max-width: 767px) {
+  .tv-header__link--logo { height: 36px; }
+  .tv-header__link--logo .tv-header__icon { height: 36px; width: 36px; }
+  .tv-header__link--logo .tv-header__icon::after {
+    background-image: var(--firet-header-logo-short);
+    height: 36px;
+    width: 36px;
+  }
+}
+.logoWrapper-s9vf589d { height: 44px; width: 158px; }
+.logoWrapper-s9vf589d .logo-s9vf589d {
+  background: var(--firet-header-logo-full) center / contain no-repeat !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+
+/* 首页主图表按原站断点显示对应尺寸的静态快照。 */
+.replica-chart-picture, .replica-chart-picture img { display: block; width: 100%; height: 320px; }
+.replica-chart-picture img { object-fit: cover; }
+@media (min-width: 1280px) { .replica-chart-picture, .replica-chart-picture img { height: 440px; } }
+/* 窄屏卡片不显示独立的操作按钮行，与原站移动版保持一致。 */
+@media (max-width: 767px) { .buttons-lrryjqtG { display: none !important; } }
+
+/* 隐藏页面右侧的竖向滚动条提示，保留滚轮、触控板和键盘滚动。 */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* 项目启动首页的上证分时图采用红色走势、浅色填充和原站轴标。 */
+#main-market-summary .replica-home-market-chart { overflow: visible; cursor: crosshair; touch-action: pan-y; }
+#main-market-summary .replica-shanghai-gridline { stroke: #f0f3fa; stroke-width: 1; }
+#main-market-summary .replica-shanghai-axis-label,
+#main-market-summary .replica-shanghai-time-label { fill: #434651; font: 11px Arial, sans-serif; }
+#main-market-summary .replica-shanghai-time-label { font-weight: 500; }
+#main-market-summary .replica-shanghai-crosshair {
+  stroke: #d4d6dc;
+  stroke-width: 1;
+  pointer-events: none;
+}
+#main-market-summary .replica-shanghai-hover-point {
+  fill: #f23645;
+  stroke: #fff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+#main-market-summary .replica-shanghai-tooltip {
+  position: absolute;
+  z-index: 5;
+  width: 104px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #292929;
+  box-shadow: 0 2px 5px #0003;
+  color: #fff;
+  font: 12px/1.35 Arial, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#main-market-summary .replica-shanghai-tooltip[hidden] { display: none; }
+#main-market-summary .replica-shanghai-tooltip strong,
+#main-market-summary .replica-shanghai-tooltip span { display: block; }
+#main-market-summary .replica-shanghai-tooltip strong { margin-bottom: 4px; font-size: 13px; }
+#main-market-summary .replica-shanghai-tooltip span { color: #c6c6c6; }
+#main-market-summary [data-qa-id="symbol-overview-chart-market-status"] {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  background: #f0f3fa;
+  color: #787b86;
+}
+#main-market-summary .replica-market-status-neutral {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+
+/* 市场总览和中国页共用的指数摘要样式。 */
+#indices-market-summary.replica-market-overview {
+  --market-overview-red: #f23645;
+  --market-overview-fill: #fde3e6;
+  --market-overview-selected: #f2f2f2;
+  --market-overview-ink: #131722;
+  --market-overview-muted: #787b86;
+  --market-overview-grid: #f4f5f6;
+}
+
+#indices-market-summary.replica-market-overview .container-kz7Qdx_U {
+  position: relative;
+  margin-bottom: 0;
+}
+
+#indices-market-summary.replica-market-overview .container-COWSdxt7 {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+#indices-market-summary.replica-market-overview .items-COWSdxt7 {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 8px 0;
+  margin: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+#indices-market-summary.replica-market-overview .items-COWSdxt7::-webkit-scrollbar {
+  display: none;
+}
+
+#indices-market-summary.replica-market-overview .offsetZone-COWSdxt7,
+#indices-market-summary.replica-market-overview [class*="leftScrollButton"] {
+  display: none !important;
+}
+
+#indices-market-summary.replica-market-overview [class*="rightScrollButton"] {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 2px;
+  display: block;
+  transform: translateY(-50%);
+}
+
+#indices-market-summary.replica-market-overview .wrapper-lvPkGYkk {
+  flex: 0 0 calc((100% - 96px) / 5);
+  min-width: 190px;
+  scroll-snap-align: start;
+}
+
+#indices-market-summary.replica-market-overview .container-Nw17R6N6.containerWithHover-Nw17R6N6 {
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+#indices-market-summary.replica-market-overview .containerSelected-Nw17R6N6 {
+  border-color: transparent;
+  border-radius: 64px;
+  background: var(--market-overview-selected) !important;
+}
+
+#indices-market-summary.replica-market-overview .container-lvPkGYkk {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas: none;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 4px 8px;
+  align-items: center;
+  min-height: 64px;
+  height: auto;
+  padding: 8px 12px;
+}
+
+/* 覆盖快照模板中为迷你图预留的网格区域，报价和图标在窄屏也保持完整。 */
+#indices-market-summary.replica-market-overview .logo-lvPkGYkk {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+#indices-market-summary.replica-market-overview .title-lvPkGYkk {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+#indices-market-summary.replica-market-overview .chart-lvPkGYkk {
+  display: none;
+}
+
+#indices-market-summary.replica-market-overview .valueAndChangeContainer-lvPkGYkk {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+#indices-market-summary.replica-market-overview .js-symbol-last,
+#indices-market-summary.replica-market-overview .js-symbol-change-pt {
+  font-variant-numeric: tabular-nums;
+}
+
+#indices-market-summary.replica-market-overview .js-symbol-change-pt {
+  color: var(--market-overview-red);
+}
+
+#indices-market-summary.replica-market-overview .chart-kz7Qdx_U {
+  display: none !important;
+}
+
+/* 数据说明参与正常排版，移动端自动换行且不遮挡图表。 */
+.replica-chart-data-note {
+  margin: 8px 0;
+  color: #787b86;
+  font: 12px/1.6 Arial, "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-chart-frame {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  margin-top: 10px;
+  overflow: visible;
+  background: #fff;
+  touch-action: pan-y;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-gridline {
+  stroke: var(--market-overview-grid);
+  stroke-width: 1;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-axis-label,
+#indices-market-summary.replica-market-overview .market-overview-time-label {
+  fill: var(--market-overview-ink);
+  font: 12px Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-time-label {
+  font-weight: 500;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-crosshair {
+  stroke: #bfc2c9;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-hover-point {
+  fill: #fff;
+  stroke: var(--market-overview-red);
+  stroke-width: 2.5;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-last-price rect {
+  fill: var(--market-overview-red);
+}
+
+#indices-market-summary.replica-market-overview .market-overview-last-price text {
+  fill: #fff;
+  font: 600 12px Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-tooltip {
+  position: absolute;
+  z-index: 4;
+  min-width: 96px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #292929;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+  color: #fff;
+  font: 12px/1.35 Arial, sans-serif;
+  pointer-events: none;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-tooltip[hidden] {
+  display: none;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-tooltip strong,
+#indices-market-summary.replica-market-overview .market-overview-tooltip span {
+  display: block;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-tooltip strong {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-tooltip span {
+  color: #c6c6c6;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 14px;
+  margin: 8px 0 76px;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-ranges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-range {
+  min-width: 54px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--market-overview-ink);
+  cursor: pointer;
+  font: 600 14px/1 Arial, sans-serif;
+  white-space: nowrap;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-range:hover,
+#indices-market-summary.replica-market-overview .market-overview-action:hover {
+  background: #f2f2f2;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-range.is-active {
+  background: #f2f2f2;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-range-message {
+  flex: 1 1 auto;
+  color: var(--market-overview-muted);
+  font: 12px/1.4 Arial, sans-serif;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-action {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #e0e3eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #434651;
+  cursor: pointer;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-action svg {
+  width: 20px;
+  height: 20px;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-action.is-active {
+  background: #f2f2f2;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-code {
+  width: 40px;
+  font: 15px/1 monospace;
+}
+
+#indices-market-summary.replica-market-overview .market-overview-chart-frame.is-expanded {
+  position: fixed;
+  z-index: 1000;
+  inset: 16px 24px;
+  width: auto;
+  height: calc(100vh - 32px);
+  margin: 0;
+  padding: 24px;
+  border: 1px solid #e0e3eb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 50px rgb(0 0 0 / 24%);
+}
+
+@media (max-width: 767px) {
+  #indices-market-summary.replica-market-overview .items-COWSdxt7 {
+    gap: 12px;
+  }
+
+  #indices-market-summary.replica-market-overview .wrapper-lvPkGYkk {
+    flex-basis: min(72vw, 290px);
+    min-width: 220px;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-chart-frame {
+    height: 260px;
+    margin-top: 6px;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-axis-label,
+  #indices-market-summary.replica-market-overview .market-overview-time-label {
+    font-size: 12px;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-ranges {
+    max-width: 100%;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-range {
+    min-width: 48px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-range-message {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-actions {
+    margin-left: auto;
+  }
+
+  #indices-market-summary.replica-market-overview .market-overview-chart-frame.is-expanded {
+    inset: 8px;
+    height: calc(100vh - 16px);
+    padding: 12px;
+  }
+}
+
+/* 账号浮层复刻：保持截图中的尺寸、分隔线、登录蓝色及胶囊开关。 */
+.replica-account-menu { position:fixed; z-index:10000; box-sizing:border-box; width:310px; max-width:calc(100vw - 16px); padding:8px; border-radius:8px; background:#fff; color:#0f0f0f; box-shadow:0 2px 5px #0004,0 0 2px #0002; font:20px/28px Arial,"Microsoft YaHei",sans-serif; }
+.replica-account-menu a,.replica-account-menu button { display:flex; align-items:center; box-sizing:border-box; width:100%; height:48px; margin:0; padding:0 16px; border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; text-decoration:none; text-align:left; cursor:pointer; }
+.replica-account-menu a:hover,.replica-account-menu button:hover { background:#f2f2f2; }
+.replica-account-menu a:focus-visible,.replica-account-menu button:focus-visible { outline:2px solid #2962ff; outline-offset:-2px; }
+.replica-account-menu .replica-account-login { height:48px; gap:8px; color:#2962ff; }
+.replica-account-divider { height:1px; margin:8px 0; background:#e5e5e5; }
+.replica-account-menu .replica-account-theme { justify-content:space-between; }
+.replica-account-toggle { position:relative; width:44px; height:24px; border-radius:20px; background:#999; }
+.replica-account-toggle::after { content:""; position:absolute; top:4px; left:4px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
+.replica-account-theme[aria-checked="true"] .replica-account-toggle { background:#2962ff; }
+.replica-account-theme[aria-checked="true"] .replica-account-toggle::after { transform:translateX(20px); }
+.js-header-user-menu-button[aria-expanded="true"] { background:#f2f2f2; border-radius:50%; }
+html[data-theme="dark"] .replica-account-menu { background:#1e222d; color:#dbdbdb; }
+html[data-theme="dark"] .replica-account-divider { background:#434651; }
+html[data-theme="dark"] .replica-account-menu a:hover,html[data-theme="dark"] .replica-account-menu button:hover { background:#2a2e39; }
+
+/* 语言选择器使用紧凑的锚点下拉面板，避免通用导航菜单撑成大片空白。 */
+.replica-menu.replica-language-menu {
+  box-sizing: border-box;
+  display: flex;
+  width: min(224px, calc(100vw - 16px));
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.replica-language-heading {
+  padding: 7px 10px 5px;
+  color: #787b86;
+  font: 12px/1.4 Arial, "Microsoft YaHei", sans-serif;
+}
+
+.replica-language-option {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #131722;
+  cursor: pointer;
+  font: 14px/1.4 Arial, "Microsoft YaHei", sans-serif;
+  text-align: left;
+}
+
+.replica-language-option:hover,
+.replica-language-option:focus-visible,
+.replica-language-option.is-selected {
+  background: #f0f3fa;
+  outline: none;
+}
+
+.replica-language-check {
+  color: #2962ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .replica-menu.replica-language-menu {
+  border-color: #434651;
+  background: #1e222d;
+  color: #dbdbdb;
+}
+
+html[data-theme="dark"] .replica-language-option {
+  color: #dbdbdb;
+}
+
+html[data-theme="dark"] .replica-language-option:hover,
+html[data-theme="dark"] .replica-language-option:focus-visible,
+html[data-theme="dark"] .replica-language-option.is-selected {
+  background: #2a2e39;
+}
+
+/* 限制页脚装饰图的占位，防止背景溢出并遮挡页面内容。 */
+.root-s9vf589d {
+  position: relative !important;
+  overflow: clip !important;
+  isolation: isolate;
+}
+
+.root-s9vf589d .backgroundImage-s9vf589d {
+  inset-inline-start: auto !important;
+  inset-inline-end: 0 !important;
+  bottom: 0 !important;
+  width: clamp(180px, 30vw, 360px) !important;
+  height: clamp(120px, 20vw, 240px) !important;
+  background-size: contain !important;
+  background-position: right bottom !important;
+  opacity: 0.42 !important;
+}
+
+/* 首页删除图表展示屏后把滚动场景压缩为一屏，避免留下空白停留区。 */
+html.replica-home-page body.search-page .scene-t5gkLVwT {
+  height: var(--space-scene-viewport-height, 100vh);
+}
+
+/* 首页只展示深海首屏，隐藏原模板为下方内容预留的白色圆角衔接块。 */
+body.index-page .corners-EasLUFKF {
+  display: none !important;
+}
+
+/* 首页插入深海画布并移除原模板的地球影像层。 */
+html.replica-home-page body.search-page.index-page [class*="illustrationWrapper-"] {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+html.replica-home-page body.search-page.index-page .replica-home-shark-ocean {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html.replica-home-page body.search-page.index-page [class*="illustration-"] video,
+html.replica-home-page body.search-page.index-page [class*="videoTopFade-"] {
+  display: none !important;
+}
+
+html.replica-home-page body.search-page.index-page [class*="contentTrack-"] {
+  position: relative;
+  z-index: 1;
+}
+
+html.replica-home-page body.search-page.index-page [class*="scrollArrow-"] {
+  z-index: 2;
+}
+
+/* 桌面首页只展示单屏首屏：预留导航栏高度，并锁定根页面避免滚动。 */
+@media (min-width: 768px) {
+  html.replica-home-page,
+  html.replica-home-page body.search-page.index-page {
+    box-sizing: border-box;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  html.replica-home-page body.search-page.index-page .tv-main {
+    box-sizing: border-box;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  html.replica-home-page body.search-page.index-page .tv-header-promo-backdrop,
+  html.replica-home-page body.search-page.index-page .wrapper-EasLUFKF,
+  html.replica-home-page body.search-page.index-page .scene-t5gkLVwT {
+    box-sizing: border-box;
+    height: calc(100vh - 64px) !important;
+    min-height: calc(100vh - 64px) !important;
+    max-height: calc(100vh - 64px) !important;
+  }
+}

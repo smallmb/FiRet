@@ -1,0 +1,4 @@
+interface:
+  display_name: "监视列表扫描"
+  short_description: "比较自选标的的趋势与形态"
+  default_prompt: "$watchlist-scan 检查我的自选标的有哪些值得进一步研究的走势。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "下周预告"
+  short_description: "整理下周关注事项与关键价位"
+  default_prompt: "$week-ahead 整理下周值得关注的市场事件和标的价位。"

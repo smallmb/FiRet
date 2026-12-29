@@ -1,0 +1,76 @@
+.dashboardContainer-RMg9PIrZ {
+  /* 中等屏幕收紧卡片间距，宽屏继续沿用 TradingView 的留白。 */
+  gap: clamp(16px, 1.3vw, 24px);
+}
+
+.firet-tv-news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 16px;
+}
+
+.firet-tv-news-card {
+  display: block;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 66px;
+  overflow: hidden;
+  border-bottom: 1px solid #2a2e39;
+  color: inherit;
+  text-decoration: none;
+}
+
+.firet-tv-news-card:hover .firet-tv-news-title {
+  color: #2962ff;
+}
+
+.firet-tv-news-meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: #787b86;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.firet-tv-news-source,
+.firet-tv-news-meta time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.firet-tv-news-source {
+  color: #a3a6b0;
+}
+
+.firet-tv-news-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #d1d4dc;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 1199px) {
+  .breadthContainer-RMg9PIrZ .list-W09HHIXm > .divider-W09HHIXm {
+    margin-block: 8px;
+  }
+
+  .firet-tv-news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .firet-tv-news-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}

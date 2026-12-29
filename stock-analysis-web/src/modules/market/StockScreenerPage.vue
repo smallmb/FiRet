@@ -1,0 +1,223 @@
+<script setup lang="ts">
+
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { Primitive, TabsRoot, TabsList, TabsTrigger } from 'reka-ui'
+import '../../styles/typography.css'
+import { useRoute } from 'vue-router'
+import type { ApiResponse } from '../../platform/api-types'
+import { getScreenerLogo, getStockScreener, type ScreenerStock, type ScreenerResult } from './screener-api'
+import { CATEGORIES, CATEGORY_LABELS, PAGE_SIZE, RANK_LABELS, RANK_TITLES, SORTABLE_FIELDS } from './screener'
+import pageStyles from './screener-styles.json'
+import commonStyles from '../../layout/common-styles.json'
+import ScreenerTable from './ScreenerTable.vue'
+import SiteFooter from '../../layout/SiteFooter.vue'
+
+const stylesheets = pageStyles.filter(href => !commonStyles.includes(href))
+const route = useRoute()
+// 独立筛选器与市场榜单复用后端排序、分页和字段集合。
+const standalone = computed(() => route.name === 'native-screener')
+const filterText = ref('')
+const filtered = computed(() => items.value.filter(row => (row.code + row.name).includes(filterText.value.trim())))
+const rank = computed(() => {
+  // 明确榜单路径优先；所有股票模板继续识别旧的查询参数链接。
+  const pathRank = String(route.params.rank || 'all-stocks')
+  const value = pathRank === 'all-stocks' && typeof route.query.screener_rank === 'string'
+    ? route.query.screener_rank : pathRank
+  return Object.hasOwn(RANK_TITLES, value) ? value : 'all-stocks'
+})
+const title = computed(() => RANK_TITLES[rank.value]!)
+const category = ref('overview')
+const columns = computed(() => CATEGORIES[category.value]!)
+const sort = ref('TickerUniversal')
+const order = ref<'asc' | 'desc'>('asc')
+const items = ref<ScreenerStock[]>([])
+const total = ref(0)
+const page = ref(0)
+const hasMore = ref(false)
+const busy = ref(false)
+const error = ref('')
+const notice = ref('暂无符合条件的股票')
+const emptyMessage = computed(() => error.value || notice.value)
+const provenance = ref<ApiResponse<ScreenerResult> | null>(null)
+let controller: AbortController | undefined
+const logoController = new AbortController()
+const logoTimers = new Set<ReturnType<typeof setTimeout>>()
+
+// 缺图仅预热首屏少量股票，复查任务、请求和延时均随页面卸载取消。
+async function warmLogos(batch: ScreenerStock[]): Promise<void> {
+  for (const item of batch.filter(stock => !stock.logo_url).slice(0, 8)) {
+    const check = async (attempt: number) => {
+      const response = await getScreenerLogo(item.symbol, logoController.signal)
+      if (logoController.signal.aborted) return
+      const url = response.data?.logo_url
+      if (url?.startsWith('/api/v1/market/logos/')) {
+        const current = items.value.find(stock => stock.symbol === item.symbol)
+        if (current) current.logo_url = url
+      } else if (response.data?.prewarming && attempt < 2) {
+        const timer = setTimeout(() => { logoTimers.delete(timer); void check(attempt + 1) }, attempt ? 2500 : 1200)
+        logoTimers.add(timer)
+      }
+    }
+    void check(0)
+  }
+}
+
+async function loadPage(append = false): Promise<void> {
+  if (append && (busy.value || !hasMore.value)) return
+  controller?.abort()
+  const current = new AbortController()
+  controller = current
+  busy.value = true
+  error.value = ''
+  if (!append) {
+    items.value = []
+    total.value = 0
+    page.value = 0
+    hasMore.value = false
+    provenance.value = null
+  }
+  try {
+    const response = await getStockScreener({
+      rank: rank.value, category: category.value, sort: sort.value, order: order.value,
+      page: append ? page.value + 1 : 1, page_size: PAGE_SIZE,
+    }, current.signal)
+    // 只接受最后一次请求；快速切换分类或榜单时旧结果不得覆盖新状态。
+    if (current.signal.aborted || controller !== current) return
+    if (!response.data || response.status === 'failed') throw new Error('暂时无法获取股票数据，请重试')
+    const data = response.data
+    items.value = append ? [...items.value, ...data.items] : data.items
+    total.value = data.total
+    page.value = data.page
+    hasMore.value = data.has_more
+    notice.value = data.rank_available === false ? (data.rank_notice || '该榜单暂无可用数据') : '暂无符合条件的股票'
+    provenance.value = response
+    void warmLogos(data.items)
+  } catch {
+    if (!current.signal.aborted && controller === current) error.value = '暂时无法获取股票数据，请重试'
+  } finally {
+    if (controller === current) busy.value = false
+  }
+}
+
+function selectCategory(value: string): void {
+  if (!Object.hasOwn(CATEGORIES, value) || value === category.value) return
+  category.value = value
+  sort.value = 'TickerUniversal'
+  order.value = 'asc'
+  void loadPage()
+}
+
+function sortBy(field: string): void {
+  if (!SORTABLE_FIELDS.has(field)) return
+  order.value = sort.value === field ? (order.value === 'asc' ? 'desc' : 'asc')
+    : ['TickerUniversal', 'Sector'].includes(field) ? 'asc' : 'desc'
+  sort.value = field
+  void loadPage()
+}
+
+watch(rank, () => {
+  document.title = `${title.value} — 中国股市 — 交易视界`
+  category.value = 'overview'
+  sort.value = 'TickerUniversal'
+  order.value = 'asc'
+  void loadPage()
+}, { immediate: true })
+
+onBeforeUnmount(() => {
+  controller?.abort()
+  logoController.abort()
+  logoTimers.forEach(timer => clearTimeout(timer))
+})
+</script>
+
+<template>
+  <link v-for="href in stylesheets" :key="href" rel="stylesheet" :href="href" />
+  <!-- 保留原页面布局，表格和列表交互由 Vue 组件管理。 -->
+<div class="tv-main stock-screener-page">
+<div class="js-container-android-notification"></div>
+<div class="js-container-ios-notification"></div>
+<main aria-label="主要内容" class="tv-content" id="tv-content" tabindex="-1">
+<section v-if="standalone" class="region-view page-document min-h-screen px-5 pt-[calc(var(--site-header-height,64px)+12px)]">
+  <h1 class="text-sm font-normal">股票筛选器</h1>
+  <div class="flex flex-wrap items-center gap-3 py-4">
+    <select aria-label="股票范围" class="rounded-lg border-0 bg-surface py-2 text-2xl font-semibold text-ink" :value="rank" @change="$router.replace({query:{screener_rank:($event.target as HTMLSelectElement).value}})">
+      <option v-for="(label,key) in RANK_LABELS" :key="key" :value="key">{{label}}</option>
+    </select>
+    <input v-model="filterText" type="search" placeholder="在已加载股票中搜索" class="rounded-lg border-0 bg-hovered px-4 py-2 text-base text-ink" />
+  </div>
+  <TabsRoot :model-value="category" @update:model-value="selectCategory(String($event))">
+    <TabsList aria-label="数据分类" class="flex gap-1 overflow-auto pb-3">
+      <TabsTrigger v-for="(label,key) in CATEGORY_LABELS" :key="key" :value="key" class="cursor-pointer rounded-lg border-0 bg-transparent px-4 py-2 text-base whitespace-nowrap text-ink hover:bg-hovered data-[state=active]:bg-hovered">{{label}}</TabsTrigger>
+    </TabsList>
+  </TabsRoot>
+  <div class="overflow-auto">
+    <ScreenerTable :busy="busy" :columns="columns" :items="filtered" :message="filterText?'已加载股票中没有匹配项':emptyMessage" :order="order" :sort="sort" :total="filterText?filtered.length:total" @sort="sortBy"/>
+  </div>
+  <Primitive v-if="busy || error || hasMore" as="button" class="my-5 w-full cursor-pointer rounded-lg border-0 bg-hovered py-3 text-base text-ink" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
+</section>
+<div v-else class="js-market-page-screener-tab-container"  data-props-id="Royngm" data-render-mode="modern">
+<div class="marketHeader-ehTTl5sc withBreadcrumbs-ehTTl5sc">
+<div class="pageHead-RmPELyLI">
+<div class="landingHeader-RZE78cDu withBreadcrumbs-RZE78cDu">
+<nav aria-label="面包屑导航" class="breadcrumbsContainer-nhIKRd5K breadcrumbsContainerScroll-nhIKRd5K">
+<ul class="breadcrumbsList-nhIKRd5K breadcrumbs-RZE78cDu">
+<li class="breadcrumbsListItem-nhIKRd5K"><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="'/markets/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">市场</span></span></a></li>
+<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="'/markets/china/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">中国</span></span></a></li>
+<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="'/markets/stocks-china/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">股票</span></span></a></li>
+<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a aria-current="page" class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children currentPage-Zbu2hlfp textButton-_C3FMGUx link-_C3FMGUx dimmed-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" href="#" tabindex="-1"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">{{ title }}</span></span></a></li></ul></nav>
+<div class="category-RZE78cDu category-ehTTl5sc"><button class="button-JgOVUs5f"><img alt="" class="logo-VCNKubWq xsmall-VCNKubWq flag-JgOVUs5f wrapper-hct2yJvK skeleton-VCNKubWq" src="https://s3-symbol-logo.tradingview.com/country/CN.svg"/>
+<div class="container-O6hwAvjv">
+<h2 class="header-JgOVUs5f"><span class="noBreak-eLOYnvAP">中国股票<div class="arrowWrap-JgOVUs5f"><span aria-hidden="true" class="iconXSmall-JgOVUs5f" role="img"><svg height="12" viewBox="0 0 12 12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="m1.02 4.76 1.3-1.52L6 6.36l3.69-3.12 1.29 1.52L6 8.98 1.02 4.76Z" fill="currentColor"></path></svg></span><span aria-hidden="true" class="iconSmall-JgOVUs5f" role="img"><svg height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m.6 6.063 1.8-2.126L8 8.675l5.6-4.738 1.8 2.126L8 12.325.6 6.063z" fill="currentColor"></path></svg></span></div></span></h2></div></button></div>
+<div class="container-O6hwAvjv">
+<div class="btnContainer-q4dkGMX6"><button class="headerBtn-q4dkGMX6">
+<div class="container-O6hwAvjv">
+<h2 class="header-q4dkGMX6"><span class="noBreak-eLOYnvAP">行情<div class="arrowWrap-q4dkGMX6"><span aria-hidden="true" class="iconSmall-q4dkGMX6" role="img"><svg height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m.6 6.063 1.8-2.126L8 8.675l5.6-4.738 1.8 2.126L8 12.325.6 6.063z" fill="currentColor"></path></svg></span><span aria-hidden="true" class="iconLarge-q4dkGMX6" role="img"><svg height="28" viewBox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg"><path d="m.271 11.698 4.458-5.396L14 13.96l9.271-7.658 4.458 5.396L14 23.04.271 11.698z" fill="currentColor"></path></svg></span></div></span></h2></div></button></div></div></div></div></div>
+<div class="container-BO1ZFYXY container-RNbPlPs_ withStickyButton-RNbPlPs_" data-query-type="media">
+<div class="containerDesktopTabs-y9wjuz_B">
+<div class="scrollWrap-hrQV_BZs overflowWrap-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
+<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in RANK_LABELS" :key="key" :aria-selected="rank === key"
+  :class="{ 'selected-Wa6TmGN3': rank === key }"
+  class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
+  :data-overflow-tooltip-text="label" :href="'/markets/stocks-china/market-movers-all-stocks/' + (key === 'all-stocks' ? '' : '?screener_rank=' + key)"
+  :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="'/screener/'"><span class="content-LEXhwY2Z"><span class="content-Wa6TmGN3">在筛选器中创建更多列表</span></span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div></div>
+<div class="containerMobileTabs-y9wjuz_B">
+<div class="scrollWrap-hrQV_BZs overflowScroll-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
+<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in RANK_LABELS" :key="key" :aria-selected="rank === key"
+  :class="{ 'selected-Wa6TmGN3': rank === key }"
+  class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
+  :data-overflow-tooltip-text="label" :href="'/markets/stocks-china/market-movers-all-stocks/' + (key === 'all-stocks' ? '' : '?screener_rank=' + key)"
+  :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a></div></div>
+<div class="containerMobileLinks-y9wjuz_B"><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="'/screener/'" id="create-more-lists" role="link"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div>
+<div class="panel-RNbPlPs_">
+<h1 class="titlePanel-RNbPlPs_">{{ title }}</h1>
+<div class="descriptionPanel-RNbPlPs_">股票是可替代的金融工具，代表公司的所有权。交易者投资股票是为了利用买卖价格或股息之间的差异。查看下面的所有中国股票，按字母顺序排序。</div></div>
+<div class="content-RNbPlPs_">
+<div :data-as-of="provenance?.as_of || ''" :data-data-mode="provenance?.data_mode || 'unavailable'" class="root-aXX5cqHh" data-query-type="media">
+<div class="marketHeader-d3fq3Ht9">
+<div class="columnSetWrapper-qZiFS062">
+<div class="scrollWrap-FaV0bK7e" data-name="square-tabs-buttons" style="--ui-lib-private-squareTabs-gap:8px">
+<div aria-orientation="horizontal" class="squareTabs-FaV0bK7e small-RKKTRhZ6 small-FaV0bK7e" id="market-screener-header-columnset-tabs" role="tablist"><button :data-cursor-hint="label" :aria-description="label" v-for="(label, key) in CATEGORY_LABELS" :key="key" :aria-label="label" :id="key" @click="selectCategory(key)"
+  :aria-selected="category === key" :class="{ 'selected-RKKTRhZ6': category === key }"
+  class="squareTabButton-RKKTRhZ6 squareTabButton-FaV0bK7e small-RKKTRhZ6 small-FaV0bK7e" role="tab" tabindex="0">
+  <span class="tabContent-RKKTRhZ6"><span class="content-FaV0bK7e">{{ label }}</span></span>
+  <span aria-hidden="true" class="tabHiddenContent-RKKTRhZ6"><span class="content-FaV0bK7e">{{ label }}</span></span>
+</button></div></div></div></div>
+<div class="shadow-yMjdFTAn">
+<div class="tableWrapSticky-RWJTYtFF withColumnSetsBar-RWJTYtFF"></div>
+<div class="">
+<div class="">
+<div class="scrollWrap-F_MkGfxD">
+<div class="stretch-Hjrma5sD">
+<ScreenerTable :busy="busy" :columns="columns" :items="items" :message="emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"></ScreenerTable></div></div></div></div></div></div>
+<div class="stickyBlock-RNbPlPs_">
+<div class="fakeContent-RNbPlPs_"></div><a class="stickyButton-RNbPlPs_ roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX black-bRjlnCjX primary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="'/screener/'"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-RNbPlPs_" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div>
+<div class="loadMoreWrapper-J9sCnI8o" v-if="busy || error || hasMore"><button :disabled="busy" @click="loadPage(!error)" class="button-PkqifcG3 button-mLEhCrVw xlarge-mLEhCrVw gray-mLEhCrVw secondary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="加载更多" tabindex="0"><span class="content-mLEhCrVw">{{ busy ? '加载中…' : error ? '重新加载' : '加载更多' }}</span></button></div></div></div></div>
+</main>
+<SiteFooter />
+</div>
+</template>
+
+<style>
+/* 宽表与页签在自己的容器滚动，公共页头由外层布局持续保留。 */
+.stock-screener-page .scrollWrap-F_MkGfxD, .stock-screener-page .scrollWrap-FaV0bK7e { overflow-x: auto; }
+</style>

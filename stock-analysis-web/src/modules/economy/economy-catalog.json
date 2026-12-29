@@ -1,0 +1,649 @@
+{
+  "gdp": {
+    "label": "GDP",
+    "items": [
+      {
+        "code": "CNGNP",
+        "name": "国民生产总值"
+      },
+      {
+        "code": "CNGDPCP",
+        "name": "实际GDP"
+      },
+      {
+        "code": "CNGFCF",
+        "name": "固定资本形成总额"
+      },
+      {
+        "code": "CNGDPMAN",
+        "name": "制造业GDP"
+      },
+      {
+        "code": "CNGDPS",
+        "name": "服务业GDP"
+      },
+      {
+        "code": "CNGDP",
+        "name": "GDP"
+      },
+      {
+        "code": "CNGDPC",
+        "name": "建筑业GDP"
+      },
+      {
+        "code": "CNGDPT",
+        "name": "交通运输业GDP"
+      },
+      {
+        "code": "CNGDPA",
+        "name": "农业GDP"
+      },
+      {
+        "code": "CNGDPMIN",
+        "name": "采矿业GDP"
+      },
+      {
+        "code": "CNGDPPCP",
+        "name": "人均GDP购买力平价"
+      },
+      {
+        "code": "CNGDPPC",
+        "name": "人均GDP"
+      },
+      {
+        "code": "CNEAI",
+        "name": "经济活动指数"
+      },
+      {
+        "code": "CNFYGDPG",
+        "name": "全年GDP增​​长"
+      },
+      {
+        "code": "CNGDPYY",
+        "name": "GDP增长"
+      },
+      {
+        "code": "CNGDPQQ",
+        "name": "GDP增长率"
+      }
+    ]
+  },
+  "lbr": {
+    "label": "劳动",
+    "items": [
+      {
+        "code": "CNPOP",
+        "name": "人口"
+      },
+      {
+        "code": "CNEMP",
+        "name": "就业人员"
+      },
+      {
+        "code": "CNUP",
+        "name": "失业人员"
+      },
+      {
+        "code": "CNJV",
+        "name": "职位空缺"
+      },
+      {
+        "code": "CNWAG",
+        "name": "工资"
+      },
+      {
+        "code": "CNWM",
+        "name": "制造业工资"
+      },
+      {
+        "code": "CNMW",
+        "name": "最低工资"
+      },
+      {
+        "code": "CNLC",
+        "name": "劳动力成本"
+      },
+      {
+        "code": "CNRAM",
+        "name": "男性退休年龄"
+      },
+      {
+        "code": "CNRAW",
+        "name": "女性退休年龄"
+      },
+      {
+        "code": "CNUR",
+        "name": "失业率"
+      }
+    ]
+  },
+  "prce": {
+    "label": "价格",
+    "items": [
+      {
+        "code": "CNIPRI",
+        "name": "进口价格"
+      },
+      {
+        "code": "CNEP",
+        "name": "出口价格"
+      },
+      {
+        "code": "CNPPI",
+        "name": "生产者价格指数"
+      },
+      {
+        "code": "CNGDPD",
+        "name": "GDP平减指数"
+      },
+      {
+        "code": "CNCCP",
+        "name": "核心消费价格"
+      },
+      {
+        "code": "CNCPI",
+        "name": "消费者价格指数"
+      },
+      {
+        "code": "CNBCI",
+        "name": "商业状况指数"
+      },
+      {
+        "code": "CNPPIYY",
+        "name": "生产者价格指数同比"
+      },
+      {
+        "code": "CNCIR",
+        "name": "核心通胀率同比"
+      },
+      {
+        "code": "CNIRYY",
+        "name": "通胀率"
+      },
+      {
+        "code": "CNPPIMM",
+        "name": "生产者价格通胀环比"
+      },
+      {
+        "code": "CNCIRMM",
+        "name": "核心通胀率月环比"
+      },
+      {
+        "code": "CNIRMM",
+        "name": "通胀率环比"
+      },
+      {
+        "code": "CNRINF",
+        "name": "租金上涨"
+      },
+      {
+        "code": "CNFI",
+        "name": "食品通胀同比"
+      }
+    ]
+  },
+  "hlth": {
+    "label": "健康",
+    "items": []
+  },
+  "mny": {
+    "label": "金钱",
+    "items": [
+      {
+        "code": "CNBBS",
+        "name": "银行资产负债表"
+      },
+      {
+        "code": "CNM2",
+        "name": "货币供应量M2"
+      },
+      {
+        "code": "CNM3",
+        "name": "货币供应量M3"
+      },
+      {
+        "code": "CNLB",
+        "name": "银行贷款"
+      },
+      {
+        "code": "CNM1",
+        "name": "货币供应量M1"
+      },
+      {
+        "code": "CNLPS",
+        "name": "向私营板块提供的贷款"
+      },
+      {
+        "code": "CNCBBS",
+        "name": "央行资产负债表"
+      },
+      {
+        "code": "CNM0",
+        "name": "货币供应量M0"
+      },
+      {
+        "code": "CNFER",
+        "name": "外汇储备"
+      },
+      {
+        "code": "CNLIVMLF",
+        "name": "通过MLF的流动性注入"
+      },
+      {
+        "code": "CNLIVRR",
+        "name": "通过逆回购注入流动性"
+      },
+      {
+        "code": "CNCRR",
+        "name": "现金储备率"
+      },
+      {
+        "code": "CNLG",
+        "name": "贷款同比增长"
+      },
+      {
+        "code": "CNLR",
+        "name": "央行贷款利率"
+      },
+      {
+        "code": "CNLPR5Y",
+        "name": "五年期贷款基准利率"
+      },
+      {
+        "code": "CNINTR",
+        "name": "利率"
+      },
+      {
+        "code": "CN14RRR",
+        "name": "14天逆回购利率"
+      },
+      {
+        "code": "CNINBR",
+        "name": "银行同业拆借利率"
+      },
+      {
+        "code": "CNRRR",
+        "name": "反向回购利率"
+      },
+      {
+        "code": "CNDIR",
+        "name": "存款利率"
+      },
+      {
+        "code": "CNFAI",
+        "name": "固定资产投资"
+      }
+    ]
+  },
+  "trd": {
+    "label": "交易",
+    "items": [
+      {
+        "code": "CNTR",
+        "name": "旅游收入"
+      },
+      {
+        "code": "CNED",
+        "name": "外债"
+      },
+      {
+        "code": "CNEXP",
+        "name": "出口"
+      },
+      {
+        "code": "CNCURAG",
+        "name": "经常账户货物"
+      },
+      {
+        "code": "CNIMP",
+        "name": "进口"
+      },
+      {
+        "code": "CNCA",
+        "name": "经常账户"
+      },
+      {
+        "code": "CNBOT",
+        "name": "贸易差额"
+      },
+      {
+        "code": "CNFDI",
+        "name": "外商直接投资"
+      },
+      {
+        "code": "CNDIL",
+        "name": "直接投资负债"
+      },
+      {
+        "code": "CNFT",
+        "name": "货运交通"
+      },
+      {
+        "code": "CNFTH",
+        "name": "货运公路"
+      },
+      {
+        "code": "CNWES",
+        "name": "武器销售"
+      },
+      {
+        "code": "CNFTW",
+        "name": "货运水道"
+      },
+      {
+        "code": "CNFTR",
+        "name": "货运铁路"
+      },
+      {
+        "code": "CNTA",
+        "name": "游客人数"
+      },
+      {
+        "code": "CNCOP",
+        "name": "原油生产"
+      },
+      {
+        "code": "CNFTCA",
+        "name": "民航货运交通"
+      },
+      {
+        "code": "CNECE",
+        "name": "电动汽车出口"
+      },
+      {
+        "code": "CNGRES",
+        "name": "黄金储备"
+      },
+      {
+        "code": "CNTOT",
+        "name": "交易条件"
+      },
+      {
+        "code": "CNIMPYY",
+        "name": "进口同比"
+      },
+      {
+        "code": "CNEXPYY",
+        "name": "出口同比"
+      },
+      {
+        "code": "CNCAG",
+        "name": "经常账户GDP比"
+      },
+      {
+        "code": "CNTI",
+        "name": "恐怖主义指数"
+      },
+      {
+        "code": "CNCF",
+        "name": "资本流动"
+      },
+      {
+        "code": "CNCURAS",
+        "name": "经常账户服务"
+      }
+    ]
+  },
+  "gov": {
+    "label": "政府",
+    "items": [
+      {
+        "code": "CNGSP",
+        "name": "政府开支"
+      },
+      {
+        "code": "CNFE",
+        "name": "财政支出"
+      },
+      {
+        "code": "CNGR",
+        "name": "政府收入"
+      },
+      {
+        "code": "CNME",
+        "name": "军费开支"
+      },
+      {
+        "code": "CNGDG",
+        "name": "政府债务对GDP占比"
+      },
+      {
+        "code": "CNGBP",
+        "name": "预算与GDP比"
+      },
+      {
+        "code": "CNGBV",
+        "name": "政府预算值"
+      }
+    ]
+  },
+  "bsnss": {
+    "label": "商业",
+    "items": [
+      {
+        "code": "CNCPR",
+        "name": "企业利润"
+      },
+      {
+        "code": "CNIC",
+        "name": "库存变化"
+      },
+      {
+        "code": "CNCEP",
+        "name": "水泥生产"
+      },
+      {
+        "code": "CNSP",
+        "name": "钢铁生产"
+      },
+      {
+        "code": "CNTVS",
+        "name": "汽车总销量"
+      },
+      {
+        "code": "CNCAP",
+        "name": "汽车生产"
+      },
+      {
+        "code": "CNECR",
+        "name": "电动汽车登记"
+      },
+      {
+        "code": "CNCAR",
+        "name": "汽车登记"
+      },
+      {
+        "code": "CNELP",
+        "name": "电力生产"
+      },
+      {
+        "code": "CNLEI",
+        "name": "领先经济指数"
+      },
+      {
+        "code": "CNCLI",
+        "name": "综合领先指标"
+      },
+      {
+        "code": "CNCORR",
+        "name": "腐败等级"
+      },
+      {
+        "code": "CNCU",
+        "name": "产能利用率"
+      },
+      {
+        "code": "CNBCOI",
+        "name": "商业信心指数"
+      },
+      {
+        "code": "CNNO",
+        "name": "新订单"
+      },
+      {
+        "code": "CNCORPI",
+        "name": "腐败指数"
+      },
+      {
+        "code": "CNEDBR",
+        "name": "营商便利度排名"
+      },
+      {
+        "code": "CNMPRYY",
+        "name": "制造业产量同比"
+      },
+      {
+        "code": "CNIPYY",
+        "name": "工业生产同比"
+      },
+      {
+        "code": "CNMIP",
+        "name": "采矿产量同比"
+      },
+      {
+        "code": "CNIPMM",
+        "name": "工业生产环比"
+      }
+    ]
+  },
+  "cnsm": {
+    "label": "消费者",
+    "items": [
+      {
+        "code": "CNCS",
+        "name": "消费支出"
+      },
+      {
+        "code": "CNCCR",
+        "name": "消费信贷"
+      },
+      {
+        "code": "CNDPI",
+        "name": "个人可支配收入"
+      },
+      {
+        "code": "CNHDI",
+        "name": "家庭债务与收入比"
+      },
+      {
+        "code": "CNCCI",
+        "name": "消费者信心指数"
+      },
+      {
+        "code": "CNHDG",
+        "name": "家庭债务对GDP占比"
+      },
+      {
+        "code": "CNPS",
+        "name": "个人储蓄"
+      },
+      {
+        "code": "CNBLR",
+        "name": "银行贷款利率"
+      },
+      {
+        "code": "CNGASP",
+        "name": "汽油价格"
+      },
+      {
+        "code": "CNRSYY",
+        "name": "零售销售同比"
+      },
+      {
+        "code": "CNRSMM",
+        "name": "零售销售环比"
+      }
+    ]
+  },
+  "hse": {
+    "label": "住宅",
+    "items": [
+      {
+        "code": "CNNHS",
+        "name": "新住宅销售"
+      },
+      {
+        "code": "CNHST",
+        "name": "新屋开工"
+      },
+      {
+        "code": "CNHOR",
+        "name": "房屋拥有率"
+      },
+      {
+        "code": "CNHPIMM",
+        "name": "房价指数环比"
+      },
+      {
+        "code": "CNHPI",
+        "name": "房价指数"
+      },
+      {
+        "code": "CNRPP",
+        "name": "住宅物业价格"
+      },
+      {
+        "code": "CNHSYY",
+        "name": "新房销售同比"
+      },
+      {
+        "code": "CNPRIN",
+        "name": "房地产投资"
+      }
+    ]
+  },
+  "txs": {
+    "label": "税收",
+    "items": [
+      {
+        "code": "CNPITR",
+        "name": "个人所得税率"
+      },
+      {
+        "code": "CNSSR",
+        "name": "社会保障率"
+      },
+      {
+        "code": "CNSSRC",
+        "name": "公司社会保障率"
+      },
+      {
+        "code": "CNCTR",
+        "name": "企业税率"
+      },
+      {
+        "code": "CNSTR",
+        "name": "销售税率"
+      },
+      {
+        "code": "CNSSRE",
+        "name": "员工社会保障率"
+      },
+      {
+        "code": "CNWTR",
+        "name": "预扣税率"
+      }
+    ]
+  },
+  "enrg": {
+    "label": "能源",
+    "items": []
+  },
+  "clmt": {
+    "label": "气候",
+    "items": [
+      {
+        "code": "CNCO2E",
+        "name": "二氧化碳排放量"
+      },
+      {
+        "code": "CNPRCP",
+        "name": "降水"
+      },
+      {
+        "code": "CNTEMP",
+        "name": "温度"
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+/* 中国经济页复用 TradingView 指标卡片、分类标签、行情表和空状态的源站组件样式。 */
+.js-economy-country-tab-root {
+  color: var(--color-text-primary, #d1d4dc);
+  background: #000;
+  --tv-quotes-table-row-bg-hover: #222;
+}
+
+/* 桌面端沿用源站宽内容区，避免旧版 1440px 上限压窄指标表。 */
+.js-economy-country-tab-root .container-BO1ZFYXY {
+  width: auto;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 max(24px, 4.7vw) 56px;
+}
+
+/* 桌面端预留 TradingView 右侧工具栏与滚动条宽度，让表格列边界保持一致。 */
+@media (min-width: 1440px) {
+  .js-economy-country-tab-root .container-BO1ZFYXY {
+    box-sizing: border-box;
+    width: calc(100% - 60px);
+    margin: 0;
+    padding-inline: 100px;
+  }
+}
+
+/* 左侧标记覆盖在首列左缘，不参与标题和代码徽标的横向排布。 */
+.js-economy-country-tab-root .container-AMU6IPli {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 15px;
+  height: 100%;
+}
+
+.js-economy-country-tab-root .flagButton-dR7fcNpj {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 15px;
+  height: 100%;
+}
+
+.js-economy-country-tab-root .flagButton-dR7fcNpj svg {
+  width: 12px;
+  height: 13px;
+  flex: none;
+}
+
+.js-economy-country-tab-root .landingHeader-RZE78cDu {
+  margin-bottom: 80px;
+}
+
+/* 本地宏观接口未提供的发布和预测字段使用源站缺省值，不额外添加自定义表格视觉。 */
+.js-economy-country-tab-root .tv-economy-country-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.js-economy-country-tab-root #economy-country-empty[hidden],
+.js-economy-country-tab-root #economy-country-header[hidden],
+.js-economy-country-tab-root #economy-country-content[hidden] {
+  display: none !important;
+}
+
+.js-economy-country-tab-root .tv-economy-country-retry {
+  margin-inline-start: 8px;
+  border: 0;
+  padding: 0;
+  color: #2962ff;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 700px) {
+  .js-economy-country-tab-root .container-BO1ZFYXY {
+    padding-inline: 16px;
+  }
+
+  .js-economy-country-tab-root .landingHeader-RZE78cDu {
+    margin-bottom: 40px;
+  }
+}

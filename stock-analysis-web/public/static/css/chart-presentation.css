@@ -1,0 +1,67 @@
+/* 图表颜色参考 TradingView Lightweight Charts 官方暗色主题示例。 */
+:root{--tv-chart-bg:#fff;--tv-chart-text:#131722;--tv-chart-muted:#787b86;--tv-chart-name:#434651;--tv-chart-grid:#f0f3fa;--tv-chart-border:#e0e3eb;--tv-chart-tooltip:#fff;--tv-chart-hover:#f2f2f2;--tv-chart-hover-subtle:#f8f8f8;--tv-chart-shadow:#13172212;--tv-chart-up:#f23645;--tv-chart-down:#089981}
+html[data-theme="dark"],html.theme-dark{--tv-chart-bg:#131722;--tv-chart-text:#d1d4dc;--tv-chart-muted:#9598a1;--tv-chart-name:#d1d4dc;--tv-chart-grid:#242833;--tv-chart-border:#2a2e39;--tv-chart-tooltip:#1e222d;--tv-chart-hover:#2a2e39;--tv-chart-hover-subtle:#1e222d;--tv-chart-shadow:#0008}
+/* 图表叠层只展示交互信息，鼠标可继续直接操作底层画布。 */
+.tv-chart-surface{position:relative;isolation:isolate;overflow:hidden}
+/* 画布容器铺满宿主，避免动态详情的弹性布局把初始零高度保留下来。 */
+.tv-chart-surface>.tv-lightweight-charts{position:absolute;inset:0}
+.tv-chart-inspector{position:absolute;z-index:2;top:10px;left:12px;right:96px;display:flex;align-items:center;gap:13px;min-height:24px;pointer-events:none;font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--tv-chart-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv-chart-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;color:var(--tv-chart-name);font-weight:600}
+.tv-chart-field b{font-weight:500}
+.tv-chart-time{margin-left:auto;color:var(--tv-chart-muted);font-size:11px}
+.tv-chart-tooltip{position:absolute;z-index:3;pointer-events:none;padding:6px 10px;border:0;border-radius:6px;background:#303030;box-shadow:0 2px 4px #0003;color:#b8b8b8;font:10px/14px -apple-system,BlinkMacSystemFont,"Trebuchet MS","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.tv-chart-tooltip[hidden]{display:none}
+.tv-chart-tooltip strong{display:block;margin:0;color:#fff;font-size:12px;line-height:18px;font-weight:600}
+.tv-chart-tooltip>span{display:block;margin-top:4px}
+.tv-chart-tooltip>.tv-chart-tooltip-time{margin-top:0}
+/* 参考页的竖线与曲线圆点仅跟随当前采样分钟，不覆盖右侧价格轴。 */
+.tv-chart-hover-line{position:absolute;z-index:1;top:0;bottom:28px;width:1px;background:var(--tv-chart-border);pointer-events:none}
+.tv-chart-hover-marker{position:absolute;z-index:2;width:8px;height:8px;box-sizing:border-box;border:2px solid var(--tv-chart-bg);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.tv-chart-hover-line[hidden],.tv-chart-hover-marker[hidden]{display:none}
+.local-index-chart-area{height:clamp(390px,48vh,570px);min-height:390px;background:var(--tv-chart-bg);color:var(--tv-chart-text)}
+.local-index-chart-toolbar{min-height:44px;padding:0 10px;border-bottom:1px solid var(--tv-chart-border);color:var(--tv-chart-text)}
+.local-index-chart-source{font-size:11px;color:var(--tv-chart-muted)}
+.local-index-chart-styles button{font-size:12px}
+.local-index-chart-styles button[aria-pressed="true"]{color:#2962ff;background:var(--tv-chart-hover)}
+/* 周期收益按钮只保留当前选中项的底色。 */
+html.local-live-index-ready [data-qa-id^="time-range-button-"]{background:transparent!important;border-radius:8px;padding:9px 8px}
+html.local-live-index-ready [data-qa-id^="time-range-button-"]:hover{background:var(--tv-chart-hover)!important}
+html.local-live-index-ready [data-qa-id^="time-range-button-"][aria-pressed="true"]{background:var(--tv-chart-hover)!important}
+.tv-price-dialog{box-sizing:border-box;width:calc(100vw - 48px);height:calc(100vh - 48px);max-width:none;max-height:none;padding:20px 24px;border:1px solid var(--tv-chart-border);border-radius:14px;background:var(--tv-chart-bg);color:var(--tv-chart-text);box-shadow:0 12px 50px var(--tv-chart-shadow)}
+.tv-price-dialog::backdrop{background:#13172270}
+.tv-price-dialog-heading{display:flex;justify-content:space-between;align-items:center;height:36px;margin-bottom:10px;font:18px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}
+.tv-price-dialog-heading button{border:0;background:transparent;color:var(--tv-chart-muted);font-size:28px;cursor:pointer}
+.tv-price-dialog>.container-_9Gd5n9U{display:flex;flex-direction:column;height:calc(100% - 46px);overflow:visible}
+.tv-price-dialog .local-index-chart-area{flex:1;min-height:180px;height:auto}
+.tv-price-dialog a[data-event="Full chart"]{display:none}
+.tv-price-dialog .rangeWrapper-_9Gd5n9U{flex:none}
+@media(min-width:1600px){.local-index-chart-area{height:520px}}
+/* 动态股票页复用分时图表，保留桌面端固定图高与可操作的来源栏。 */
+.sd-chart-panel .local-index-chart-area{display:flex;flex-direction:column;height:430px;position:relative;min-width:0}
+.sd-chart-panel .local-index-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;min-height:48px}
+.sd-chart-panel .local-index-chart-styles{display:flex;gap:6px;flex-shrink:0}
+.sd-chart-panel .local-index-chart-styles button{border:0;border-radius:6px;background:transparent;padding:6px 10px;cursor:pointer}
+.sd-chart-panel .local-index-chart-styles button[aria-pressed=true]{background:var(--tv-chart-hover)}
+.sd-chart-panel .local-index-chart-styles button:disabled{opacity:.4;cursor:not-allowed}
+.sd-chart-panel .local-index-chart-source{font-size:11px;color:var(--tv-chart-muted);text-align:right}
+.sd-chart-panel .local-index-chart-empty{position:absolute;top:48px;bottom:30px;left:0;right:84px;display:grid;place-items:center;padding:24px;color:var(--tv-chart-muted);text-align:center}
+.sd-chart-panel .local-index-chart-empty[hidden],.sd-chart-tools[hidden]{display:none}
+/* 中国大陆与香港详情统一红涨绿跌。 */
+#symbol-detail-root[data-market=CN] .positive{color:#f23645}
+#symbol-detail-root[data-market=CN] .negative{color:#089981}
+/* 顶部采集时间作为完整短句显示，避免旧模板的首字母布局拆开中文。 */
+.local-live-index-ready .lastUpdateTime-EbdPVELD,.local-stock-chart-ready .lastUpdateTime-EbdPVELD{display:block;white-space:nowrap;width:auto;max-width:none}
+.local-live-index-ready .lastUpdateTime-EbdPVELD .js-symbol-lp-time,.local-stock-chart-ready .lastUpdateTime-EbdPVELD .js-symbol-lp-time{white-space:nowrap}
+
+/* 股票详情图表继续使用原站周期栏，图表本身按桌面证券页比例留白。 */
+.local-stock-chart-area{display:flex;flex-direction:column;position:relative;width:100%;height:320px;min-height:320px;background:var(--tv-chart-bg);color:var(--tv-chart-text)}
+.local-stock-chart-area>[data-local-stock-chart="true"]{flex:1;min-height:0;width:100%;height:100%!important}
+.local-stock-chart-empty{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:24px;background:var(--tv-chart-bg);color:var(--tv-chart-muted);font-size:13px;text-align:center;pointer-events:none}
+.local-stock-chart-empty[hidden]{display:none}
+/* 个股概览暗色图表使用纯黑底板，周期选中态与 TradingView 保持一致。 */
+html.local-stock-chart-ready.theme-dark .local-stock-chart-area,html.local-stock-chart-ready[data-theme="dark"] .local-stock-chart-area{background:#000;color:#d1d4dc}
+html.local-stock-chart-ready.theme-dark .rangeButton-zQg8sTYo.selected-zQg8sTYo,html.local-stock-chart-ready[data-theme="dark"] .rangeButton-zQg8sTYo.selected-zQg8sTYo{background-color:#222!important;color:#d1d4dc;--range-button-active-content-color:#d1d4dc}
+.sd-chart-panel .local-stock-chart-area{height:430px;min-height:240px}
+/* 桌面证券页沿用来源页为右侧浮动栏预留的60px空间，并补齐来源区块的10px底部留白。 */
+@media(min-width:1280px){.local-stock-overview [data-qa-id="symbols-comparison-chart-content"]{padding-bottom:10px}.local-stock-overview [data-qa-id="symbols-comparison-chart-content"]>div{margin-right:60px}}
+.local-symbol-data-ready [data-qa-id="market-status-badge-button"]{display:inline-flex!important}

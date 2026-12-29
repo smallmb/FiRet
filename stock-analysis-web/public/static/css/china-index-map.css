@@ -1,0 +1,16 @@
+/* 地图沿用原卡片宽度，边界、提示与图例适配浅色和深色主题。 */
+#china-index-map { position: relative; min-width: 0; --china-map-unavailable: #e9e9e9; --china-map-border: #fff; }
+.theme-dark #china-index-map, [data-theme="dark"] #china-index-map { --china-map-unavailable: #383b43; --china-map-border: #17191f; }
+#china-index-map svg { display: block; width: 100%; height: clamp(225px, 34vw, 455px); }
+#china-index-map svg.is-zoomed { cursor: grab; touch-action: none; }
+#china-index-map svg.is-dragging { cursor: grabbing; }
+.china-map-zoom { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; gap: 4px; }
+.china-map-zoom button { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid #787b8666; border-radius: 6px; background: var(--china-map-border); color: inherit; cursor: pointer; }
+.china-map-zoom button:disabled { opacity: .45; cursor: default; }
+#china-index-map path, #china-index-map circle { stroke: var(--china-map-border); stroke-width: .7; vector-effect: non-scaling-stroke; }
+#china-index-map [tabindex]:hover, #china-index-map [tabindex]:focus-visible { stroke: #787b86; stroke-width: 1.4; outline: none; }
+#china-index-map .china-map-maritime { stroke: #787b86; pointer-events: none; }
+#china-index-map output { position: absolute; z-index: 1; pointer-events: none; padding: 7px 10px; border-radius: 6px; background: #282828; color: #fff; font-size: 13px; max-width: calc(100% - 8px); }
+.china-map-legend { display: flex; margin: 12px auto 0; width: min(80%, 700px); text-align: center; font-size: 12px; }
+.china-map-legend span { flex: 1; padding-bottom: 4px; border-bottom: 7px solid var(--swatch); }
+.china-map-note { margin: 8px 0 0; text-align: center; color: #787b86; font-size: 12px; }

@@ -1,0 +1,8 @@
+"""Compatibility alias for the common durable queue worker."""
+import sys
+from app.collectors import queue_worker as _impl
+
+if __name__ == "__main__":
+    raise SystemExit(_impl.main())
+else:
+    sys.modules[__name__] = _impl

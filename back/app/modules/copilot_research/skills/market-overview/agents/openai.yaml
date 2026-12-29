@@ -1,0 +1,4 @@
+interface:
+  display_name: "市场概览"
+  short_description: "概述市场表现与主要驱动因素"
+  default_prompt: "$market-overview 概述当前市场表现和主要驱动因素。"

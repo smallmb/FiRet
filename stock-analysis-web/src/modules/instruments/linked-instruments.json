@@ -1,0 +1,2783 @@
+{
+  "COMEX-ALIV2026": {
+    "name": "10月 2026",
+    "ticker": "ALIV2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIV2026 10月 2026",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIX2026": {
+    "name": "11月 2026",
+    "ticker": "ALIX2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIX2026 11月 2026",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIZ2026": {
+    "name": "12月 2026",
+    "ticker": "ALIZ2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIZ2026 12月 2026",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIF2027": {
+    "name": "1月 2027",
+    "ticker": "ALIF2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIF2027 1月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIG2027": {
+    "name": "2月 2027",
+    "ticker": "ALIG2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIG2027 2月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIH2027": {
+    "name": "3月 2027",
+    "ticker": "ALIH2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIH2027 3月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIJ2027": {
+    "name": "4月 2027",
+    "ticker": "ALIJ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIJ2027 4月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIK2027": {
+    "name": "5月 2027",
+    "ticker": "ALIK2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIK2027 5月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIM2027": {
+    "name": "6月 2027",
+    "ticker": "ALIM2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIM2027 6月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIN2027": {
+    "name": "7月 2027",
+    "ticker": "ALIN2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIN2027 7月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-ALIQ2027": {
+    "name": "8月 2027",
+    "ticker": "ALIQ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "ALIQ2027 8月 2027",
+    "logo": "",
+    "parent": "COMEX-ALI1!"
+  },
+  "COMEX-GCV2026": {
+    "name": "10月 2026",
+    "ticker": "GCV2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCV2026 10月 2026",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCX2026": {
+    "name": "11月 2026",
+    "ticker": "GCX2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCX2026 11月 2026",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCZ2026": {
+    "name": "12月 2026",
+    "ticker": "GCZ2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCZ2026 12月 2026",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCF2027": {
+    "name": "1月 2027",
+    "ticker": "GCF2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCF2027 1月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCG2027": {
+    "name": "2月 2027",
+    "ticker": "GCG2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCG2027 2月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCH2027": {
+    "name": "3月 2027",
+    "ticker": "GCH2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCH2027 3月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCJ2027": {
+    "name": "4月 2027",
+    "ticker": "GCJ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCJ2027 4月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCK2027": {
+    "name": "5月 2027",
+    "ticker": "GCK2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCK2027 5月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCM2027": {
+    "name": "6月 2027",
+    "ticker": "GCM2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCM2027 6月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCN2027": {
+    "name": "7月 2027",
+    "ticker": "GCN2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCN2027 7月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-GCQ2027": {
+    "name": "8月 2027",
+    "ticker": "GCQ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "GCQ2027 8月 2027",
+    "logo": "",
+    "parent": "COMEX-GC1!"
+  },
+  "COMEX-HGV2026": {
+    "name": "10月 2026",
+    "ticker": "HGV2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGV2026 10月 2026",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGX2026": {
+    "name": "11月 2026",
+    "ticker": "HGX2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGX2026 11月 2026",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGZ2026": {
+    "name": "12月 2026",
+    "ticker": "HGZ2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGZ2026 12月 2026",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGF2027": {
+    "name": "1月 2027",
+    "ticker": "HGF2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGF2027 1月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGG2027": {
+    "name": "2月 2027",
+    "ticker": "HGG2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGG2027 2月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGH2027": {
+    "name": "3月 2027",
+    "ticker": "HGH2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGH2027 3月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGJ2027": {
+    "name": "4月 2027",
+    "ticker": "HGJ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGJ2027 4月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGK2027": {
+    "name": "5月 2027",
+    "ticker": "HGK2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGK2027 5月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGM2027": {
+    "name": "6月 2027",
+    "ticker": "HGM2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGM2027 6月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGN2027": {
+    "name": "7月 2027",
+    "ticker": "HGN2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGN2027 7月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-HGQ2027": {
+    "name": "8月 2027",
+    "ticker": "HGQ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "HGQ2027 8月 2027",
+    "logo": "",
+    "parent": "COMEX-HG1!"
+  },
+  "COMEX-SIV2026": {
+    "name": "10月 2026",
+    "ticker": "SIV2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIV2026 10月 2026",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIX2026": {
+    "name": "11月 2026",
+    "ticker": "SIX2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIX2026 11月 2026",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIZ2026": {
+    "name": "12月 2026",
+    "ticker": "SIZ2026",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIZ2026 12月 2026",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIF2027": {
+    "name": "1月 2027",
+    "ticker": "SIF2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIF2027 1月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIG2027": {
+    "name": "2月 2027",
+    "ticker": "SIG2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIG2027 2月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIH2027": {
+    "name": "3月 2027",
+    "ticker": "SIH2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIH2027 3月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIJ2027": {
+    "name": "4月 2027",
+    "ticker": "SIJ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIJ2027 4月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIK2027": {
+    "name": "5月 2027",
+    "ticker": "SIK2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIK2027 5月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIM2027": {
+    "name": "6月 2027",
+    "ticker": "SIM2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIM2027 6月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIN2027": {
+    "name": "7月 2027",
+    "ticker": "SIN2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIN2027 7月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "COMEX-SIQ2027": {
+    "name": "8月 2027",
+    "ticker": "SIQ2027",
+    "exchange": "COMEX",
+    "kind": "future",
+    "description": "SIQ2027 8月 2027",
+    "logo": "",
+    "parent": "COMEX-SI1!"
+  },
+  "ICEEUR-BRNZ2026": {
+    "name": "10月 2026",
+    "ticker": "BRNZ2026",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNZ2026 10月 2026",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNF2027": {
+    "name": "11月 2026",
+    "ticker": "BRNF2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNF2027 11月 2026",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNG2027": {
+    "name": "12月 2026",
+    "ticker": "BRNG2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNG2027 12月 2026",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNH2027": {
+    "name": "1月 2027",
+    "ticker": "BRNH2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNH2027 1月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNJ2027": {
+    "name": "2月 2027",
+    "ticker": "BRNJ2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNJ2027 2月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNK2027": {
+    "name": "3月 2027",
+    "ticker": "BRNK2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNK2027 3月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNM2027": {
+    "name": "4月 2027",
+    "ticker": "BRNM2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNM2027 4月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNN2027": {
+    "name": "5月 2027",
+    "ticker": "BRNN2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNN2027 5月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNQ2027": {
+    "name": "6月 2027",
+    "ticker": "BRNQ2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNQ2027 6月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNU2027": {
+    "name": "7月 2027",
+    "ticker": "BRNU2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNU2027 7月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "ICEEUR-BRNV2027": {
+    "name": "8月 2027",
+    "ticker": "BRNV2027",
+    "exchange": "ICEEUR",
+    "kind": "future",
+    "description": "BRNV2027 8月 2027",
+    "logo": "",
+    "parent": "ICEEUR-BRN1!"
+  },
+  "DUS-APCL": {
+    "name": "苹果公司债券",
+    "ticker": "APCL",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.173% YTM 到期日 2042年7月31日 票息 3.60% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833ER7": {
+    "name": "苹果公司债券",
+    "ticker": "US37833ER7",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.075% YTM 到期日 2062年8月8日 票息 4.10% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833EK2": {
+    "name": "苹果公司债券",
+    "ticker": "US37833EK2",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.055% YTM 到期日 2051年8月5日 票息 2.70% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "DUS-APC3": {
+    "name": "苹果公司债券",
+    "ticker": "APC3",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.045% YTM 到期日 2047年11月13日 票息 3.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833DQ0": {
+    "name": "苹果公司债券",
+    "ticker": "US37833DQ0",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.044% YTM 到期日 2049年9月11日 票息 2.95% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833DD9": {
+    "name": "苹果公司债券",
+    "ticker": "US37833DD9",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.044% YTM 到期日 2047年9月12日 票息 3.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833EL0": {
+    "name": "苹果公司债券",
+    "ticker": "US37833EL0",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.040% YTM 到期日 2061年8月5日 票息 2.85% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833EG1": {
+    "name": "苹果公司债券",
+    "ticker": "US37833EG1",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.033% YTM 到期日 2061年2月8日 票息 2.80% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833DW7": {
+    "name": "苹果公司债券",
+    "ticker": "US37833DW7",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.031% YTM 到期日 2050年5月11日 票息 2.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "MUN-US37833EF3": {
+    "name": "苹果公司债券",
+    "ticker": "US37833EF3",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.028% YTM 到期日 2051年2月8日 票息 2.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AAPL"
+  },
+  "AMEX-VTI": {
+    "name": "Vanguard Morningstar Total Stock Market ETF",
+    "ticker": "VTI",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VTI Vanguard Morningstar Total Stock Market ETF 重量 0.13% 市值 ‪2.95 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-VOO": {
+    "name": "Vanguard S&P 500 ETF",
+    "ticker": "VOO",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VOO Vanguard S&P 500 ETF 重量 0.14% 市值 ‪2.44 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-IVV": {
+    "name": "iShares 核心 S&P 500 ETF",
+    "ticker": "IVV",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IVV iShares 核心 S&P 500 ETF 重量 0.11% 市值 ‪992.78 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-SPY": {
+    "name": "道富银行 SPDR S&P 500 ETF",
+    "ticker": "SPY",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "SPY 道富银行 SPDR S&P 500 ETF 重量 0.12% 市值 ‪982.45 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-VUG": {
+    "name": "先锋晨星成长ETF",
+    "ticker": "VUG",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VUG 先锋晨星成长ETF 重量 0.27% 市值 ‪1.05 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NYSE-VRT"
+  },
+  "NASDAQ-QQQ": {
+    "name": "景顺QQQ信托系列一",
+    "ticker": "QQQ",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "QQQ 景顺QQQ信托系列一 重量 3.33% 市值 ‪16.08 B‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-TSLA"
+  },
+  "AMEX-VGT": {
+    "name": "先锋信息技术ETF",
+    "ticker": "VGT",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VGT 先锋信息技术ETF 重量 17.59% 市值 ‪31.37 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-NVDA"
+  },
+  "AMEX-XLK": {
+    "name": "道富科技精选行业 SPDR ETF",
+    "ticker": "XLK",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "XLK 道富科技精选行业 SPDR ETF 重量 15.22% 市值 ‪19.03 B‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NASDAQ-NVDA"
+  },
+  "AMEX-SPYM": {
+    "name": "道富 SPDR 投资组合 S&P 500 ETF",
+    "ticker": "SPYM",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "SPYM 道富 SPDR 投资组合 S&P 500 ETF 重量 0.12% 市值 ‪223.01 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NYSE-VRT"
+  },
+  "LSE-0A3D": {
+    "name": "iShares 核心 S&P 500 UCITS ETF",
+    "ticker": "0A3D",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "0A3D iShares 核心 S&P 500 UCITS ETF 重量 1.72% 市值 ‪2.76 B‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-TSLA"
+  },
+  "LSE-GSPX": {
+    "name": "iShares 核心 S&P 500 UCITS ETF",
+    "ticker": "GSPX",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "GSPX iShares 核心 S&P 500 UCITS ETF 重量 5.91% 市值 ‪9.47 B‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-MSFT"
+  },
+  "FINRA-AMD5426832": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD5426832",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.094% YTM 到期日 2052年6月1日 票息 4.39% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD6485085": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD6485085",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.946% YTM 到期日 2036年8月17日 票息 5.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD6485088": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD6485088",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.697% YTM 到期日 2033年8月17日 票息 5.25% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD6485086": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD6485086",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.504% YTM 到期日 2031年8月17日 票息 5.00% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD5426831": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD5426831",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.467% YTM 到期日 2032年6月1日 票息 3.92% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD6026360": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD6026360",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.004% YTM 到期日 2028年3月24日 票息 4.32% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "FINRA-AMD6485087": {
+    "name": "超微半导体公司债券",
+    "ticker": "AMD6485087",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "4.852% YTM 到期日 2029年8月17日 票息 4.60% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMD"
+  },
+  "NASDAQ-SOXX": {
+    "name": "iShares半导体ETF",
+    "ticker": "SOXX",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "SOXX iShares半导体ETF 重量 7.70% 市值 ‪3.72 B‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-MU"
+  },
+  "NASDAQ-QQQM": {
+    "name": "景顺纳斯达克 100 ETF",
+    "ticker": "QQQM",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "QQQM 景顺纳斯达克 100 ETF 重量 3.33% 市值 ‪3.68 B‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-TSLA"
+  },
+  "NASDAQ-SMH": {
+    "name": "VanEck 半导体ETF",
+    "ticker": "SMH",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "SMH VanEck 半导体ETF 重量 20.15% 市值 ‪14.32 B‬",
+    "logo": "/assets/abef85f76aa7c458-vaneck.svg",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-AMZN6336479": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6336479",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.758% YTM 到期日 2076年3月13日 票息 6.05% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6237342": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6237342",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.757% YTM 到期日 2065年11月20日 票息 5.55% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6336483": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6336483",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.737% YTM 到期日 2066年3月13日 票息 5.95% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6448294": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6448294",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.731% YTM 到期日 2066年7月9日 票息 6.25% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "GETTEX-A4E0Z9": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "A4E0Z9",
+    "exchange": "GETTEX",
+    "kind": "bond",
+    "description": "6.669% YTM 到期日 2045年9月14日 票息 6.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6336481": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6336481",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.579% YTM 到期日 2056年3月13日 票息 5.80% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6448293": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6448293",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.570% YTM 到期日 2056年7月9日 票息 6.10% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN6237344": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN6237344",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.565% YTM 到期日 2055年11月20日 票息 5.45% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN5396185": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN5396185",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.528% YTM 到期日 2062年4月13日 票息 4.10% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "FINRA-AMZN4531868": {
+    "name": "Amazon.com, Inc.债券",
+    "ticker": "AMZN4531868",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.497% YTM 到期日 2057年8月22日 票息 4.25% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AMZN"
+  },
+  "LSE-CSPX": {
+    "name": "iShares 核心 S&P 500 UCITS ETF",
+    "ticker": "CSPX",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "CSPX iShares 核心 S&P 500 UCITS ETF 重量 0.20% 市值 ‪318.91 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NYSE-BA"
+  },
+  "AMEX-XLY": {
+    "name": "道富非必需消费品精选行业 SPDR ETF",
+    "ticker": "XLY",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "XLY 道富非必需消费品精选行业 SPDR ETF 重量 19.15% 市值 ‪4.28 B‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NASDAQ-TSLA"
+  },
+  "FINRA-AVGO6213514": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6213514",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.664% YTM 到期日 2051年2月15日 票息 3.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6209464": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6209464",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.607% YTM 到期日 2041年2月15日 票息 3.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6276420": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6276420",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.507% YTM 到期日 2056年1月15日 票息 5.70% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6183496": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6183496",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.436% YTM 到期日 2038年2月15日 票息 4.90% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6183495": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6183495",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.395% YTM 到期日 2036年2月15日 票息 4.80% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6461739": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6461739",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.387% YTM 到期日 2035年11月15日 票息 3.14% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO5393109": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO5393109",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.357% YTM 到期日 2037年5月15日 票息 4.93% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6461468": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6461468",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.355% YTM 到期日 2036年11月15日 票息 3.19% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO6276537": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO6276537",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.346% YTM 到期日 2036年1月15日 票息 4.95% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FINRA-AVGO5905169": {
+    "name": "Broadcom Inc.债券",
+    "ticker": "AVGO5905169",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.310% YTM 到期日 2034年10月15日 票息 4.80% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-AVGO"
+  },
+  "AMEX-VYM": {
+    "name": "先锋高股息收益率指数ETF",
+    "ticker": "VYM",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VYM 先锋高股息收益率指数ETF 重量 6.94% 市值 ‪6.65 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-AVGO"
+  },
+  "AMEX-IWF": {
+    "name": "iShares Russell 1000 成长 ETF",
+    "ticker": "IWF",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IWF iShares Russell 1000 成长 ETF 重量 0.24% 市值 ‪300.33 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-VIG": {
+    "name": "先锋股息增值ETF",
+    "ticker": "VIG",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VIG 先锋股息增值ETF 重量 4.32% 市值 ‪5.49 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-AVGO"
+  },
+  "FWB-USU2069EAB6": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "USU2069EAB6",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "15.108% YTM 到期日 2031年2月1日 票息 9.00% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "FWB-USU2069EAE0": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "USU2069EAE0",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "15.088% YTM 到期日 2032年7月15日 票息 9.63% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "FWB-USU2069EAC4": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "USU2069EAC4",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "14.940% YTM 到期日 2031年10月1日 票息 9.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "FWB-XS333313928": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "XS333313928",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "14.343% YTM 到期日 2032年7月15日 票息 8.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "FWB-US21873SAD0": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "US21873SAD0",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2031年12月1日 票息 1.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "FWB-US21873SAL2": {
+    "name": "CoreWeave, Inc.债券",
+    "ticker": "US21873SAL2",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2033年4月1日 票息 2.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-CRWV"
+  },
+  "AMEX-VO": {
+    "name": "Vanguard Morningstar Mid-Cap ETF",
+    "ticker": "VO",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VO Vanguard Morningstar Mid-Cap ETF 重量 0.92% 市值 ‪1.99 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-VXF": {
+    "name": "先锋扩展市场ETF",
+    "ticker": "VXF",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VXF 先锋扩展市场ETF 重量 2.50% 市值 ‪2.34 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "AMEX-VOT": {
+    "name": "Vanguard Morningstar Mid-Cap Growth ETF",
+    "ticker": "VOT",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VOT Vanguard Morningstar Mid-Cap Growth ETF 重量 2.20% 市值 ‪729.35 M‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NYSE-VRT"
+  },
+  "CBOE-ARKK": {
+    "name": "ARK创新ETF",
+    "ticker": "ARKK",
+    "exchange": "CBOE",
+    "kind": "etf",
+    "description": "ARKK ARK创新ETF 重量 2.50% 市值 ‪160.76 M‬",
+    "logo": "/assets/7a8e95baced02359-ark-etf-tr.svg",
+    "parent": "NASDAQ-CRWV"
+  },
+  "AMEX-BAI": {
+    "name": "iShares 人工智能创新及科技活跃ETF",
+    "ticker": "BAI",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "BAI iShares 人工智能创新及科技活跃ETF 重量 1.22% 市值 ‪156.42 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-CRWV"
+  },
+  "AMEX-ARTY": {
+    "name": "iShares未来人工智能 & 科技ETF",
+    "ticker": "ARTY",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "ARTY iShares未来人工智能 & 科技ETF 重量 3.14% 市值 ‪120.90 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-CRWV"
+  },
+  "AMEX-IWP": {
+    "name": "iShares Russell 中型成长 ETF",
+    "ticker": "IWP",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IWP iShares Russell 中型成长 ETF 重量 1.78% 市值 ‪339.17 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-HOOD"
+  },
+  "MUN-AU3CB033874": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "AU3CB033874",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "7.029% YTM 到期日 2046年8月27日 票息 6.90% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FWB-XS328556251": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "XS328556251",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "6.832% YTM 到期日 2058年2月13日 票息 5.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FWB-XS328567504": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "XS328567504",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "6.804% YTM 到期日 2126年2月13日 票息 6.13% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6224229": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6224229",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.630% YTM 到期日 2075年11月15日 票息 5.70% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6476916": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6476916",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.623% YTM 到期日 2066年8月15日 票息 6.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6308427": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6308427",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.588% YTM 到期日 2066年2月15日 票息 5.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "MUN-XS328556227": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "XS328556227",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.560% YTM 到期日 2041年11月13日 票息 5.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6065579": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6065579",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.551% YTM 到期日 2065年5月15日 票息 5.30% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6065578": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6065578",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.467% YTM 到期日 2055年5月15日 票息 5.25% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FINRA-GOOG6308428": {
+    "name": "Alphabet Inc (Google) Class A债券",
+    "ticker": "GOOG6308428",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.462% YTM 到期日 2056年2月15日 票息 5.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-GOOGL"
+  },
+  "FWB-US770700AA0": {
+    "name": "罗宾汉市场公司债券",
+    "ticker": "US770700AA0",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2029年10月1日 票息 0% (零)",
+    "logo": "",
+    "parent": "NASDAQ-HOOD"
+  },
+  "AMEX-XLF": {
+    "name": "道富金融精选行业 SPDR ETF",
+    "ticker": "XLF",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "XLF 道富金融精选行业 SPDR ETF 重量 0.95% 市值 ‪490.19 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NASDAQ-HOOD"
+  },
+  "AMEX-IWR": {
+    "name": "iShares Russell 中型股 ETF",
+    "ticker": "IWR",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IWR iShares Russell 中型股 ETF 重量 0.06% 市值 ‪36.28 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "FWB-US46270CAL3": {
+    "name": "IREN Limited债券",
+    "ticker": "US46270CAL3",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2033年12月1日 票息 1.00% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-IREN"
+  },
+  "FINRA-IREN6548018": {
+    "name": "IREN Limited债券",
+    "ticker": "IREN6548018",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "— YTM 到期日 2031年7月1日 票息 0% (零)",
+    "logo": "",
+    "parent": "NASDAQ-IREN"
+  },
+  "LSE-BCHN": {
+    "name": "Invesco CoinShares 全球区块链 UCITS ETF Accum Shs USD",
+    "ticker": "BCHN",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "BCHN Invesco CoinShares 全球区块链 UCITS ETF Accum Shs USD 重量 2.18% 市值 ‪22.24 M‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "XETR-CBUT": {
+    "name": "iShares 区块链技术 UCITS ETF Accum Shs 美元",
+    "ticker": "CBUT",
+    "exchange": "XETR",
+    "kind": "etf",
+    "description": "CBUT iShares 区块链技术 UCITS ETF Accum Shs 美元 重量 7.12% 市值 ‪19.33 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "AMEX-IWD": {
+    "name": "iShares Russell 1000 价值 ETF",
+    "ticker": "IWD",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IWD iShares Russell 1000 价值 ETF 重量 0.02% 市值 ‪18.28 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "NASDAQ-BKCH": {
+    "name": "Global X Blockchain ETF",
+    "ticker": "BKCH",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "BKCH Global X Blockchain ETF 重量 8.62% 市值 ‪17.18 M‬",
+    "logo": "/assets/57f9deac84a00c06-global-x.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "AMEX-SPDW": {
+    "name": "道富 SPDR 投资组合发达国家（美国除外）ETF",
+    "ticker": "SPDW",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "SPDW 道富 SPDR 投资组合发达国家（美国除外）ETF 重量 0.04% 市值 ‪15.35 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "NASDAQ-DAPP": {
+    "name": "VanEck 数字化转型 ETF",
+    "ticker": "DAPP",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "DAPP VanEck 数字化转型 ETF 重量 5.11% 市值 ‪12.33 M‬",
+    "logo": "/assets/abef85f76aa7c458-vaneck.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "AMEX-IWS": {
+    "name": "iShares Russell 中盘价值 ETF",
+    "ticker": "IWS",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IWS iShares Russell 中盘价值 ETF 重量 0.08% 市值 ‪12.26 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "AMEX-IYW": {
+    "name": "iShares U.S. Technology ETF",
+    "ticker": "IYW",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IYW iShares U.S. Technology ETF 重量 0.05% 市值 ‪11.75 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "AMEX-IVES": {
+    "name": "Dan IVES Wedbush 人工智能革命 ETF",
+    "ticker": "IVES",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "IVES Dan IVES Wedbush 人工智能革命 ETF 重量 1.27% 市值 ‪11.71 M‬",
+    "logo": "/assets/a5c8fa9648765dad-wedbush-series-trust-dan-ives-wedbush-ai-revolution-etf.svg",
+    "parent": "NASDAQ-IREN"
+  },
+  "FINRA-FB5868810": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5868810",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.387% YTM 到期日 2064年8月15日 票息 5.55% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB6221365": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB6221365",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.367% YTM 到期日 2065年11月15日 票息 5.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB5868809": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5868809",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.236% YTM 到期日 2054年8月15日 票息 5.40% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB5581330": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5581330",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.233% YTM 到期日 2053年5月15日 票息 5.60% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB6383871": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB6383871",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.230% YTM 到期日 2056年5月15日 票息 6.30% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB6221364": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB6221364",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.221% YTM 到期日 2055年11月15日 票息 5.63% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB6383870": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB6383870",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.216% YTM 到期日 2066年5月15日 票息 6.45% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB5522241": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5522241",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.199% YTM 到期日 2062年8月15日 票息 4.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB5522214": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5522214",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.102% YTM 到期日 2052年8月15日 票息 4.45% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "FINRA-FB5581331": {
+    "name": "Meta Platforms, Inc.债券",
+    "ticker": "FB5581331",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.096% YTM 到期日 2063年5月15日 票息 5.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-META"
+  },
+  "AMEX-XLC": {
+    "name": "道富通信服务精选行业 SPDR ETF",
+    "ticker": "XLC",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "XLC 道富通信服务精选行业 SPDR ETF 重量 21.48% 市值 ‪4.75 B‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NASDAQ-META"
+  },
+  "FWB-MSFE": {
+    "name": "微软公司债券",
+    "ticker": "MSFE",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "6.098% YTM 到期日 2060年6月1日 票息 2.68% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "MUN-US594918BE3": {
+    "name": "微软公司债券",
+    "ticker": "US594918BE3",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.097% YTM 到期日 2055年2月12日 票息 4.00% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "MUN-US594918BU7": {
+    "name": "微软公司债券",
+    "ticker": "US594918BU7",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.095% YTM 到期日 2056年8月8日 票息 3.95% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "FINRA-MSFT5152920": {
+    "name": "微软公司债券",
+    "ticker": "MSFT5152920",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.082% YTM 到期日 2052年3月17日 票息 2.92% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "FINRA-MSFT5152696": {
+    "name": "微软公司债券",
+    "ticker": "MSFT5152696",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.077% YTM 到期日 2062年3月17日 票息 3.04% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "MUN-MSFJ": {
+    "name": "微软公司债券",
+    "ticker": "MSFJ",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.050% YTM 到期日 2055年11月3日 票息 4.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "FINRA-MSFT5828004": {
+    "name": "微软公司债券",
+    "ticker": "MSFT5828004",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.039% YTM 到期日 2050年9月15日 票息 2.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "DUS-MSFM": {
+    "name": "微软公司债券",
+    "ticker": "MSFM",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.028% YTM 到期日 2057年2月6日 票息 4.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "DUS-US594918AU8": {
+    "name": "微软公司债券",
+    "ticker": "US594918AU8",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.019% YTM 到期日 2043年5月1日 票息 3.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "MUN-US594918BD5": {
+    "name": "微软公司债券",
+    "ticker": "US594918BD5",
+    "exchange": "MUN",
+    "kind": "bond",
+    "description": "6.013% YTM 到期日 2045年2月12日 票息 3.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSFT"
+  },
+  "FINRA-MSTR6034213": {
+    "name": "策略公司债券",
+    "ticker": "MSTR6034213",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "— YTM 到期日 2031年3月15日 票息 0.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FINRA-MSTR6322465": {
+    "name": "策略公司债券",
+    "ticker": "MSTR6322465",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "— YTM 到期日 2030年3月1日 票息 0% (零)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FINRA-MSTR6032672": {
+    "name": "策略公司债券",
+    "ticker": "MSTR6032672",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "— YTM 到期日 2030年3月15日 票息 0.63% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FWB-US594972AN1": {
+    "name": "策略公司债券",
+    "ticker": "US594972AN1",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2032年6月15日 票息 2.25% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FINRA-MSTR6242992": {
+    "name": "策略公司债券",
+    "ticker": "MSTR6242992",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "— YTM 到期日 2029年12月1日 票息 0% (零)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FWB-US594972AQ4": {
+    "name": "策略公司债券",
+    "ticker": "US594972AQ4",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "— YTM 到期日 2028年9月15日 票息 0.63% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MSTR"
+  },
+  "CBOE-MSTU": {
+    "name": "T-Rex 2X Long MSTR Daily Target ETF",
+    "ticker": "MSTU",
+    "exchange": "CBOE",
+    "kind": "etf",
+    "description": "MSTU T-Rex 2X Long MSTR Daily Target ETF 重量 71.88% 市值 ‪1.33 B‬",
+    "logo": "/assets/26d850c107d1209e-t-rex.svg",
+    "parent": "NASDAQ-MSTR"
+  },
+  "AMEX-VTV": {
+    "name": "Vanguard Morningstar Value ETF",
+    "ticker": "VTV",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VTV Vanguard Morningstar Value ETF 重量 4.57% 市值 ‪11.46 B‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-MU"
+  },
+  "TSX-MSTE": {
+    "name": "Harvest Strategy Inc. 增强型高收入股票 ETF",
+    "ticker": "MSTE",
+    "exchange": "TSX",
+    "kind": "etf",
+    "description": "MSTE Harvest Strategy Inc. 增强型高收入股票 ETF 重量 129.69% 市值 ‪478.35 M‬",
+    "logo": "/assets/a889c049ba8e1037-harvest.svg",
+    "parent": "NASDAQ-MSTR"
+  },
+  "AMEX-VOE": {
+    "name": "Vanguard Morningstar Mid-Cap Value ETF",
+    "ticker": "VOE",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "VOE Vanguard Morningstar Mid-Cap Value ETF 重量 0.95% 市值 ‪348.47 M‬",
+    "logo": "/assets/7c1709d360775e3f-vanguard.svg",
+    "parent": "NASDAQ-MSTR"
+  },
+  "AMEX-CGGR": {
+    "name": "资本集团成长ETF",
+    "ticker": "CGGR",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "CGGR 资本集团成长ETF 重量 1.21% 市值 ‪313.96 M‬",
+    "logo": "/assets/4ca552f22167f3b3-capital-core-equity-etf.svg",
+    "parent": "NASDAQ-MSTR"
+  },
+  "CBOE-IGV": {
+    "name": "iShares 扩展科技软件板块 ETF",
+    "ticker": "IGV",
+    "exchange": "CBOE",
+    "kind": "etf",
+    "description": "IGV iShares 扩展科技软件板块 ETF 重量 1.70% 市值 ‪244.67 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-MSTR"
+  },
+  "FINRA-MU5283110": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5283110",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.259% YTM 到期日 2051年11月1日 票息 3.48% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU5283109": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5283109",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.138% YTM 到期日 2041年11月1日 票息 3.37% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU5537465": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5537465",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.930% YTM 到期日 2033年2月9日 票息 5.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU6062157": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU6062157",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.837% YTM 到期日 2035年11月1日 票息 6.05% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU5980483": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5980483",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.735% YTM 到期日 2035年1月15日 票息 5.80% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU5283108": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5283108",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.555% YTM 到期日 2032年4月15日 票息 2.70% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-MU5568332": {
+    "name": "Micron Technology, Inc.债券",
+    "ticker": "MU5568332",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.490% YTM 到期日 2033年9月15日 票息 5.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-MU"
+  },
+  "FINRA-NVDA6427665": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA6427665",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.670% YTM 到期日 2056年6月15日 票息 5.63% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA6427664": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA6427664",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.529% YTM 到期日 2046年6月15日 票息 5.55% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA4971918": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA4971918",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.283% YTM 到期日 2050年4月1日 票息 3.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA4971919": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA4971919",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.240% YTM 到期日 2060年4月1日 票息 3.70% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA4971917": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA4971917",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.090% YTM 到期日 2040年4月1日 票息 3.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA6427659": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA6427659",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.926% YTM 到期日 2036年6月15日 票息 4.95% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA6427660": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA6427660",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.733% YTM 到期日 2033年6月15日 票息 4.75% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA6427661": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA6427661",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.501% YTM 到期日 2031年6月15日 票息 4.50% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA4971916": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA4971916",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.358% YTM 到期日 2030年4月1日 票息 2.85% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "FINRA-NVDA5203205": {
+    "name": "英伟达公司债券",
+    "ticker": "NVDA5203205",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.353% YTM 到期日 2031年6月15日 票息 2.00% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-NVDA"
+  },
+  "DUS-US84615QAG8": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "US84615QAG8",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "7.935% YTM 到期日 2046年7月15日 票息 6.60% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "DUS-US84615QAJ2": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "US84615QAJ2",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "7.913% YTM 到期日 2056年7月15日 票息 6.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "FINRA-SPCX6434763": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "SPCX6434763",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.849% YTM 到期日 2056年7月15日 票息 6.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "FINRA-SPCX6434768": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "SPCX6434768",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.726% YTM 到期日 2046年7月15日 票息 6.60% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "DUS-US84615QAE3": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "US84615QAE3",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "7.359% YTM 到期日 2036年7月15日 票息 5.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "DUS-US84615QAC7": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "US84615QAC7",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "7.328% YTM 到期日 2033年7月15日 票息 5.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "FINRA-SPCX6434604": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "SPCX6434604",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "7.287% YTM 到期日 2036年7月15日 票息 5.88% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "DUS-US84615QAA1": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "US84615QAA1",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.927% YTM 到期日 2031年7月15日 票息 5.35% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "FINRA-SPCX6434767": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "SPCX6434767",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.919% YTM 到期日 2033年7月15日 票息 5.65% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "FWB-USU8531HAA8": {
+    "name": "Space Exploration Technologies Corp债券",
+    "ticker": "USU8531HAA8",
+    "exchange": "FWB",
+    "kind": "bond",
+    "description": "6.882% YTM 到期日 2031年7月15日 票息 5.35% (固定)",
+    "logo": "",
+    "parent": "NASDAQ-SPCX"
+  },
+  "LSE-CNDX": {
+    "name": "iShares 纳斯达克 100 UCITS ETF 美元",
+    "ticker": "CNDX",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "CNDX iShares 纳斯达克 100 UCITS ETF 美元 重量 2.74% 市值 ‪856.76 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "XETR-NQSE": {
+    "name": "iShares 纳斯达克 100 UCITS ETF",
+    "ticker": "NQSE",
+    "exchange": "XETR",
+    "kind": "etf",
+    "description": "NQSE iShares 纳斯达克 100 UCITS ETF 重量 2.74% 市值 ‪856.76 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "NASDAQ-JEPQ": {
+    "name": "摩根大通纳斯达克股票溢价收入 ETF",
+    "ticker": "JEPQ",
+    "exchange": "NASDAQ",
+    "kind": "etf",
+    "description": "JEPQ 摩根大通纳斯达克股票溢价收入 ETF 重量 1.98% 市值 ‪717.56 M‬",
+    "logo": "/assets/4249e1ae52d6f03f-jpmorgan.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "LSE-EQGB": {
+    "name": "Invesco EQQQ Nasdaq-100 UCITS ETF 英镑 Hdg Acc",
+    "ticker": "EQGB",
+    "exchange": "LSE",
+    "kind": "etf",
+    "description": "EQGB Invesco EQQQ Nasdaq-100 UCITS ETF 英镑 Hdg Acc 重量 2.73% 市值 ‪582.47 M‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "SIX-EQCH": {
+    "name": "Invesco EQQQ Nasdaq-100 UCITS ETF 瑞士法郎 Hdg Acc",
+    "ticker": "EQCH",
+    "exchange": "SIX",
+    "kind": "etf",
+    "description": "EQCH Invesco EQQQ Nasdaq-100 UCITS ETF 瑞士法郎 Hdg Acc 重量 2.73% 市值 ‪582.47 M‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "XETR-EQEU": {
+    "name": "Invesco EQQQ Nasdaq-100 UCITS ETF 欧元 Hdg Acc",
+    "ticker": "EQEU",
+    "exchange": "XETR",
+    "kind": "etf",
+    "description": "EQEU Invesco EQQQ Nasdaq-100 UCITS ETF 欧元 Hdg Acc 重量 2.73% 市值 ‪582.47 M‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NASDAQ-SPCX"
+  },
+  "NYMEX-CLZ2026": {
+    "name": "11月 2026",
+    "ticker": "CLZ2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLZ2026 11月 2026",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLF2027": {
+    "name": "12月 2026",
+    "ticker": "CLF2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLF2027 12月 2026",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLG2027": {
+    "name": "1月 2027",
+    "ticker": "CLG2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLG2027 1月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLH2027": {
+    "name": "2月 2027",
+    "ticker": "CLH2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLH2027 2月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLJ2027": {
+    "name": "3月 2027",
+    "ticker": "CLJ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLJ2027 3月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLK2027": {
+    "name": "4月 2027",
+    "ticker": "CLK2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLK2027 4月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLM2027": {
+    "name": "5月 2027",
+    "ticker": "CLM2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLM2027 5月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLN2027": {
+    "name": "6月 2027",
+    "ticker": "CLN2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLN2027 6月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLQ2027": {
+    "name": "7月 2027",
+    "ticker": "CLQ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLQ2027 7月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLU2027": {
+    "name": "8月 2027",
+    "ticker": "CLU2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLU2027 8月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-CLV2027": {
+    "name": "9月 2027",
+    "ticker": "CLV2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "CLV2027 9月 2027",
+    "logo": "",
+    "parent": "NYMEX-CL1!"
+  },
+  "NYMEX-HOX2026": {
+    "name": "10月 2026",
+    "ticker": "HOX2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOX2026 10月 2026",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOZ2026": {
+    "name": "11月 2026",
+    "ticker": "HOZ2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOZ2026 11月 2026",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOF2027": {
+    "name": "12月 2026",
+    "ticker": "HOF2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOF2027 12月 2026",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOG2027": {
+    "name": "1月 2027",
+    "ticker": "HOG2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOG2027 1月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOH2027": {
+    "name": "2月 2027",
+    "ticker": "HOH2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOH2027 2月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOJ2027": {
+    "name": "3月 2027",
+    "ticker": "HOJ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOJ2027 3月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOK2027": {
+    "name": "4月 2027",
+    "ticker": "HOK2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOK2027 4月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOM2027": {
+    "name": "5月 2027",
+    "ticker": "HOM2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOM2027 5月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HON2027": {
+    "name": "6月 2027",
+    "ticker": "HON2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HON2027 6月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOQ2027": {
+    "name": "7月 2027",
+    "ticker": "HOQ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOQ2027 7月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-HOU2027": {
+    "name": "8月 2027",
+    "ticker": "HOU2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "HOU2027 8月 2027",
+    "logo": "",
+    "parent": "NYMEX-HO1!"
+  },
+  "NYMEX-NGX2026": {
+    "name": "10月 2026",
+    "ticker": "NGX2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGX2026 10月 2026",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGZ2026": {
+    "name": "11月 2026",
+    "ticker": "NGZ2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGZ2026 11月 2026",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGF2027": {
+    "name": "12月 2026",
+    "ticker": "NGF2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGF2027 12月 2026",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGG2027": {
+    "name": "1月 2027",
+    "ticker": "NGG2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGG2027 1月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGH2027": {
+    "name": "2月 2027",
+    "ticker": "NGH2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGH2027 2月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGJ2027": {
+    "name": "3月 2027",
+    "ticker": "NGJ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGJ2027 3月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGK2027": {
+    "name": "4月 2027",
+    "ticker": "NGK2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGK2027 4月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGM2027": {
+    "name": "5月 2027",
+    "ticker": "NGM2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGM2027 5月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGN2027": {
+    "name": "6月 2027",
+    "ticker": "NGN2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGN2027 6月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGQ2027": {
+    "name": "7月 2027",
+    "ticker": "NGQ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGQ2027 7月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-NGU2027": {
+    "name": "8月 2027",
+    "ticker": "NGU2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "NGU2027 8月 2027",
+    "logo": "",
+    "parent": "NYMEX-NG1!"
+  },
+  "NYMEX-PAZ2026": {
+    "name": "12月 2026",
+    "ticker": "PAZ2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAZ2026 12月 2026",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAH2027": {
+    "name": "3月 2027",
+    "ticker": "PAH2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAH2027 3月 2027",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAM2027": {
+    "name": "6月 2027",
+    "ticker": "PAM2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAM2027 6月 2027",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAU2027": {
+    "name": "9月 2027",
+    "ticker": "PAU2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAU2027 9月 2027",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAZ2027": {
+    "name": "12月 2027",
+    "ticker": "PAZ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAZ2027 12月 2027",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAH2028": {
+    "name": "3月 2028",
+    "ticker": "PAH2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAH2028 3月 2028",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAM2028": {
+    "name": "6月 2028",
+    "ticker": "PAM2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAM2028 6月 2028",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAU2028": {
+    "name": "9月 2028",
+    "ticker": "PAU2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAU2028 9月 2028",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAZ2028": {
+    "name": "12月 2028",
+    "ticker": "PAZ2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAZ2028 12月 2028",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PAH2029": {
+    "name": "3月 2029",
+    "ticker": "PAH2029",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PAH2029 3月 2029",
+    "logo": "",
+    "parent": "NYMEX-PA1!"
+  },
+  "NYMEX-PLV2026": {
+    "name": "10月 2026",
+    "ticker": "PLV2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLV2026 10月 2026",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLF2027": {
+    "name": "1月 2027",
+    "ticker": "PLF2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLF2027 1月 2027",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLJ2027": {
+    "name": "4月 2027",
+    "ticker": "PLJ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLJ2027 4月 2027",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLN2027": {
+    "name": "7月 2027",
+    "ticker": "PLN2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLN2027 7月 2027",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLV2027": {
+    "name": "10月 2027",
+    "ticker": "PLV2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLV2027 10月 2027",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLF2028": {
+    "name": "1月 2028",
+    "ticker": "PLF2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLF2028 1月 2028",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLJ2028": {
+    "name": "4月 2028",
+    "ticker": "PLJ2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLJ2028 4月 2028",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLN2028": {
+    "name": "7月 2028",
+    "ticker": "PLN2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLN2028 7月 2028",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLV2028": {
+    "name": "10月 2028",
+    "ticker": "PLV2028",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLV2028 10月 2028",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLF2029": {
+    "name": "1月 2029",
+    "ticker": "PLF2029",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLF2029 1月 2029",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-PLJ2029": {
+    "name": "4月 2029",
+    "ticker": "PLJ2029",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "PLJ2029 4月 2029",
+    "logo": "",
+    "parent": "NYMEX-PL1!"
+  },
+  "NYMEX-RBX2026": {
+    "name": "10月 2026",
+    "ticker": "RBX2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBX2026 10月 2026",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBZ2026": {
+    "name": "11月 2026",
+    "ticker": "RBZ2026",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBZ2026 11月 2026",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBF2027": {
+    "name": "12月 2026",
+    "ticker": "RBF2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBF2027 12月 2026",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBG2027": {
+    "name": "1月 2027",
+    "ticker": "RBG2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBG2027 1月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBH2027": {
+    "name": "2月 2027",
+    "ticker": "RBH2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBH2027 2月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBJ2027": {
+    "name": "3月 2027",
+    "ticker": "RBJ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBJ2027 3月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBK2027": {
+    "name": "4月 2027",
+    "ticker": "RBK2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBK2027 4月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBM2027": {
+    "name": "5月 2027",
+    "ticker": "RBM2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBM2027 5月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBN2027": {
+    "name": "6月 2027",
+    "ticker": "RBN2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBN2027 6月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBQ2027": {
+    "name": "7月 2027",
+    "ticker": "RBQ2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBQ2027 7月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "NYMEX-RBU2027": {
+    "name": "8月 2027",
+    "ticker": "RBU2027",
+    "exchange": "NYMEX",
+    "kind": "future",
+    "description": "RBU2027 8月 2027",
+    "logo": "",
+    "parent": "NYMEX-RB1!"
+  },
+  "FINRA-BA5946120": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA5946120",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.620% YTM 到期日 2064年5月1日 票息 7.01% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4983331": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4983331",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.593% YTM 到期日 2060年5月1日 票息 5.93% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4214072": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4214072",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.520% YTM 到期日 2045年3月1日 票息 3.50% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "DUS-US97023BV6": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "US97023BV6",
+    "exchange": "DUS",
+    "kind": "bond",
+    "description": "6.515% YTM 到期日 2047年3月1日 票息 3.65% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA5964674": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA5964674",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.479% YTM 到期日 2054年5月1日 票息 6.86% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4983330": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4983330",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.473% YTM 到期日 2050年5月1日 票息 5.81% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4829131": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4829131",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.447% YTM 到期日 2049年5月1日 票息 3.90% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4762315": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4762315",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.424% YTM 到期日 2048年11月1日 票息 3.85% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA.IV": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA.IV",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.420% YTM 到期日 2043年10月15日 票息 6.88% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-BA4602171": {
+    "name": "Boeing Company (The)债券",
+    "ticker": "BA4602171",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.415% YTM 到期日 2048年3月1日 票息 3.63% (固定)",
+    "logo": "",
+    "parent": "NYSE-BA"
+  },
+  "AMEX-DIA": {
+    "name": "道富 SPDR 道琼斯工业平均指数 ETF 信托",
+    "ticker": "DIA",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "DIA 道富 SPDR 道琼斯工业平均指数 ETF 信托 重量 1.91% 市值 ‪875.51 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NYSE-BA"
+  },
+  "CBOE-ITA": {
+    "name": "iShares U.S. Aerospace & 国防ETF",
+    "ticker": "ITA",
+    "exchange": "CBOE",
+    "kind": "etf",
+    "description": "ITA iShares U.S. Aerospace & 国防ETF 重量 6.80% 市值 ‪819.24 M‬",
+    "logo": "/assets/e993040262ca6e1b-ishares.svg",
+    "parent": "NYSE-BA"
+  },
+  "AMEX-XLI": {
+    "name": "道富工业精选行业 SPDR ETF",
+    "ticker": "XLI",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "XLI 道富工业精选行业 SPDR ETF 重量 1.50% 市值 ‪463.76 M‬",
+    "logo": "/assets/28b45da51d43d278-spdr-sandp500-etf-tr.svg",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-PPA": {
+    "name": "景顺航空航天 & 国防ETF",
+    "ticker": "PPA",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "PPA 景顺航空航天 & 国防ETF 重量 7.79% 市值 ‪578.02 M‬",
+    "logo": "/assets/3ab118246fcb733c-invesco.svg",
+    "parent": "NYSE-BA"
+  },
+  "FINRA-VTVI6320680": {
+    "name": "Vertiv Holdings, LLC债券",
+    "ticker": "VTVI6320680",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.510% YTM 到期日 2066年3月15日 票息 5.95% (固定)",
+    "logo": "",
+    "parent": "NYSE-VRT"
+  },
+  "FINRA-VTVI6320679": {
+    "name": "Vertiv Holdings, LLC债券",
+    "ticker": "VTVI6320679",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.367% YTM 到期日 2056年3月15日 票息 5.80% (固定)",
+    "logo": "",
+    "parent": "NYSE-VRT"
+  },
+  "FINRA-VTVI6320681": {
+    "name": "Vertiv Holdings, LLC债券",
+    "ticker": "VTVI6320681",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "6.313% YTM 到期日 2046年3月15日 票息 5.65% (固定)",
+    "logo": "",
+    "parent": "NYSE-VRT"
+  },
+  "FINRA-VTVI6320678": {
+    "name": "Vertiv Holdings, LLC债券",
+    "ticker": "VTVI6320678",
+    "exchange": "FINRA",
+    "kind": "bond",
+    "description": "5.903% YTM 到期日 2036年3月15日 票息 4.85% (固定)",
+    "logo": "",
+    "parent": "NYSE-VRT"
+  },
+  "AMEX-JEPI": {
+    "name": "摩根大通股票溢价收入 ETF",
+    "ticker": "JEPI",
+    "exchange": "AMEX",
+    "kind": "etf",
+    "description": "JEPI 摩根大通股票溢价收入 ETF 重量 1.11% 市值 ‪437.56 M‬",
+    "logo": "/assets/4249e1ae52d6f03f-jpmorgan.svg",
+    "parent": "NYSE-VRT"
+  },
+  "SSE-601398": {
+    "name": "工商银行",
+    "ticker": "601398",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601398 工商银行",
+    "logo": "/assets/39fe75f5900287ad-industrial-and-commercial-bank-of-china.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601288": {
+    "name": "农业银行",
+    "ticker": "601288",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601288 农业银行",
+    "logo": "/assets/96643ab39277711f-agricultural-bank-of-china.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601857": {
+    "name": "中国石油",
+    "ticker": "601857",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601857 中国石油",
+    "logo": "/assets/063bb2894429b4cf-petrochina.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601939": {
+    "name": "建设银行",
+    "ticker": "601939",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601939 建设银行",
+    "logo": "/assets/ab8dfabdcfe1abac-china-construction-bank.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601988": {
+    "name": "中国银行",
+    "ticker": "601988",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601988 中国银行",
+    "logo": "/assets/bc4b6a1ee128cc80-bank-of-china.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-600519": {
+    "name": "贵州茅台",
+    "ticker": "600519",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "600519 贵州茅台",
+    "logo": "/assets/08cc6f273788739a-moutai.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-600941": {
+    "name": "中国移动",
+    "ticker": "600941",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "600941 中国移动",
+    "logo": "/assets/f10799d69ea56df8-china-mobile.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-600036": {
+    "name": "招商银行",
+    "ticker": "600036",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "600036 招商银行",
+    "logo": "/assets/6292f46b19a72e45-china-merchants-bank.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601088": {
+    "name": "中国神华",
+    "ticker": "601088",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601088 中国神华",
+    "logo": "/assets/11c30211424c98c6-china-shenhua.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-600938": {
+    "name": "中国海油",
+    "ticker": "600938",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "600938 中国海油",
+    "logo": "/assets/b4415791878e7c1a-cnooc-limited.svg",
+    "parent": "SSE-000001"
+  },
+  "SSE-601138": {
+    "name": "工业富联",
+    "ticker": "601138",
+    "exchange": "SSE",
+    "kind": "stock",
+    "description": "601138 工业富联",
+    "logo": "/assets/b12bd84c64687f01-foxconn-industrial-internet.svg",
+    "parent": "SSE-000001"
+  }
+}

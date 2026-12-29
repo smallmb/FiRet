@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FiReT · AI 入口样式预览</title>
+<style>
+*{box-sizing:border-box} :root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark;--bg:#0c0d10;--card:#15171c;--header:#101216;--text:#e8eaf0;--muted:#9298a6;--line:#282b34;--hover:#242730;--accent:#a99cff;--accent-bg:#27223e}
+:root[data-theme="light"]{color-scheme:light;--bg:#f5f6f8;--card:#fff;--header:#fff;--text:#20232b;--muted:#646b79;--line:#dfe2e8;--hover:#eef0f4;--accent:#6350c8;--accent-bg:#f0edff}
+body{margin:0;background:var(--bg);color:var(--text)} main{max-width:1120px;margin:0 auto;padding:42px 28px 50px} .intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}h1{font-size:30px;letter-spacing:-.04em;margin:8px 0 7px}p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}.theme{display:flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--card);flex-shrink:0}button{font:inherit;color:inherit;cursor:pointer}.theme button{border:0;background:transparent;border-radius:6px;font-size:13px;padding:6px 12px}.theme button[aria-pressed="true"]{background:var(--hover);font-weight:600}
+.option{border:1px solid var(--line);border-radius:15px;background:var(--card);margin:0 0 17px;overflow:hidden}.description{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px 13px}.description h2{font-size:17px;margin:0 0 3px;font-weight:650}.description p{font-size:13px}.number{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;white-space:nowrap}.preview{padding:0 12px 12px}.header{height:65px;border:1px solid var(--line);border-radius:10px;background:var(--header);display:flex;align-items:center;gap:20px;padding:0 17px}.logo{font-size:25px;font-weight:750;letter-spacing:-.06em;white-space:nowrap}.logo b{font-size:23px;margin-right:6px;color:#8e9fff}.search{display:flex;align-items:center;gap:7px;color:var(--muted);background:var(--hover);border-radius:20px;padding:7px 12px;font-size:13px;min-width:120px}.nav{display:flex;gap:20px;font-size:14px;font-weight:600}.spacer{flex:1}.icons{display:flex;gap:14px;align-items:center;color:var(--muted)}svg{display:block;flex-shrink:0;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.entry{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s;color:var(--text)}.entry:focus-visible,.theme button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.linear{width:36px;height:36px;border:1px solid transparent;border-radius:9px;background:var(--hover)}.linear:hover{border-color:var(--muted)}.geist{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--header);font-size:13px;font-weight:600}.geist:hover{background:var(--hover);border-color:var(--muted)}.incident{height:36px;padding:0 12px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:9px;background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:650}.incident:hover{border-color:var(--accent)}.foot{font-size:12px;color:var(--muted);margin-top:18px}.foot a{color:var(--accent)}.selected{border-color:var(--accent)}
+@media(max-width:700px){main{padding:24px 12px}.header{gap:10px;padding:0 10px}.search,.icons,.nav span:last-child{display:none}.nav{gap:10px}.logo{font-size:20px}.description{padding:12px}.intro{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<!-- 预览中的按钮只用于比较外观，不修改 FiReT 配置。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.8L19.5 11l-5.7 2.2L12 19l-1.8-5.8L4.5 11l5.7-2.2L12 3Z"/><path d="M19 2v5m-2.5-2.5h5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></symbol>
+</svg>
+<main>
+<div class="intro"><div><div class="eyebrow">FIRET / INTERFACE STUDY</div><h1>AI 入口样式预览</h1><p>三个方案均保留点击后在当前页面打开侧栏的交互。</p></div><div class="theme" aria-label="预览主题"><button data-mode="dark" aria-pressed="true">深色</button><button data-mode="light" aria-pressed="false">浅色</button></div></div>
+<section class="option"><div class="description"><div><h2>极简图标</h2><p>仅保留星形，导航最清爽，悬停显示名称。</p></div><span class="number">方案 A</span></div><div class="preview"><div class="header"><div class="logo"><b>◢</b>FiReT</div><div class="search"><svg width="17" height="17"><use href="#search"/></svg>搜索　Ctrl K</div><div class="nav"><span>市场</span><span>股票</span><span>新闻</span></div><div class="spacer"></div><div class="icons"><svg width="20" height="20"><use href="#globe"/></svg><svg width="20" height="20"><use href="#user"/></svg></div><button class="entry linear" title="AI 助手" aria-label="AI 助手"><svg width="19" height="19"><use href="#spark"/></svg></button></div></div></section>
+<section class="option"><div class="description"><div><h2>描边胶囊</h2><p>细边框搭配图标和 AI 字样，视觉轻量，入口容易识别。</p></div><span class="number">方案 B</span></div><div class="preview"><div class="header"><div class="logo"><b>◢</b>FiReT</div><div class="search"><svg width="17" height="17"><use href="#search"/></svg>搜索　Ctrl K</div><div class="nav"><span>市场</span><span>股票</span><span>新闻</span></div><div class="spacer"></div><div class="icons"><svg width="20" height="20"><use href="#globe"/></svg><svg width="20" height="20"><use href="#user"/></svg></div><button class="entry geist" title="AI 助手"><svg width="16" height="16"><use href="#spark"/></svg>AI</button></div></div></section>
+<section class="option"><div class="description"><div><h2>柔和强调</h2><p>低饱和紫色底与圆角，突出助手入口。</p></div><span class="number">方案 C</span></div><div class="preview"><div class="header"><div class="logo"><b>◢</b>FiReT</div><div class="search"><svg width="17" height="17"><use href="#search"/></svg>搜索　Ctrl K</div><div class="nav"><span>市场</span><span>股票</span><span>新闻</span></div><div class="spacer"></div><div class="icons"><svg width="20" height="20"><use href="#globe"/></svg><svg width="20" height="20"><use href="#user"/></svg></div><button class="entry incident" title="AI 助手"><svg width="17" height="17"><use href="#spark"/></svg>AI 助手</button></div></div></section>
+<p class="foot">参考方向 <a href="https://linear.app/brand">Linear</a> · <a href="https://vercel.com/geist/introduction">Vercel Geist</a> · <a href="https://incident.io">incident.io</a>。点击深色或浅色可切换预览。</p>
+</main>
+<script>
+// 仅切换预览主题，不连接模型服务。
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+  document.documentElement.dataset.theme=button.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+}));
+</script>
+</body>
+</html>

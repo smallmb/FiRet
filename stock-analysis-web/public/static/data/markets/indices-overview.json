@@ -1,0 +1,256 @@
+{
+  "description": "本地指数展示目录；报价和图表数据由项目的 AKShare 接口提供。",
+  "timezone": "Asia/Shanghai",
+  "symbols": [
+    {
+      "name": "上证综合指数",
+      "href": "/symbols/SSE-000001/",
+      "logo": "/assets/13fcd0522c0c80e1-sse-composite.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000001"
+        },
+        "1个月": {
+          "symbol": "SSE:000001"
+        },
+        "3个月": {
+          "symbol": "SSE:000001"
+        },
+        "1年": {
+          "symbol": "SSE:000001"
+        },
+        "5年": {
+          "symbol": "SSE:000001"
+        },
+        "全部": {
+          "symbol": "SSE:000001"
+        }
+      }
+    },
+    {
+      "name": "深证成指",
+      "href": "/symbols/SZSE-399001/",
+      "logo": "/assets/cda96cb46922aced-szse-component-index.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SZSE:399001"
+        },
+        "1个月": {
+          "symbol": "SZSE:399001"
+        },
+        "3个月": {
+          "symbol": "SZSE:399001"
+        },
+        "1年": {
+          "symbol": "SZSE:399001"
+        },
+        "5年": {
+          "symbol": "SZSE:399001"
+        },
+        "全部": {
+          "symbol": "SZSE:399001"
+        }
+      }
+    },
+    {
+      "name": "SZSE综合指数",
+      "href": "/symbols/SZSE-399106/",
+      "logo": "/assets/ede0279a1dcbec00-szse-composite-index.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SZSE:399106"
+        },
+        "1个月": {
+          "symbol": "SZSE:399106"
+        },
+        "3个月": {
+          "symbol": "SZSE:399106"
+        },
+        "1年": {
+          "symbol": "SZSE:399106"
+        },
+        "5年": {
+          "symbol": "SZSE:399106"
+        },
+        "全部": {
+          "symbol": "SZSE:399106"
+        }
+      }
+    },
+    {
+      "name": "中证1000",
+      "href": "/symbols/SSE-000852/",
+      "logo": "/assets/1c1e7e5b175f0b63-csi-1000-index-futures.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000852"
+        },
+        "1个月": {
+          "symbol": "SSE:000852"
+        },
+        "3个月": {
+          "symbol": "SSE:000852"
+        },
+        "1年": {
+          "symbol": "SSE:000852"
+        },
+        "5年": {
+          "symbol": "SSE:000852"
+        },
+        "全部": {
+          "symbol": "SSE:000852"
+        }
+      }
+    },
+    {
+      "name": "上证A股",
+      "href": "/symbols/SSE-000002/",
+      "logo": "/assets/13fcd0522c0c80e1-sse-composite.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000002"
+        },
+        "1个月": {
+          "symbol": "SSE:000002"
+        },
+        "3个月": {
+          "symbol": "SSE:000002"
+        },
+        "1年": {
+          "symbol": "SSE:000002"
+        },
+        "5年": {
+          "symbol": "SSE:000002"
+        },
+        "全部": {
+          "symbol": "SSE:000002"
+        }
+      }
+    },
+    {
+      "name": "SSE 100",
+      "href": "/symbols/SSE-000132/",
+      "logo": "/assets/e401791943cfb2a3-sse-100-index.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000132"
+        },
+        "1个月": {
+          "symbol": "SSE:000132"
+        },
+        "3个月": {
+          "symbol": "SSE:000132"
+        },
+        "1年": {
+          "symbol": "SSE:000132"
+        },
+        "5年": {
+          "symbol": "SSE:000132"
+        },
+        "全部": {
+          "symbol": "SSE:000132"
+        }
+      }
+    },
+    {
+      "name": "沪深300",
+      "href": "/symbols/SSE-000300/",
+      "logo": "/assets/3924fa9a13aab368-csi-300-index-futures.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000300"
+        },
+        "1个月": {
+          "symbol": "SSE:000300"
+        },
+        "3个月": {
+          "symbol": "SSE:000300"
+        },
+        "1年": {
+          "symbol": "SSE:000300"
+        },
+        "5年": {
+          "symbol": "SSE:000300"
+        },
+        "全部": {
+          "symbol": "SSE:000300"
+        }
+      }
+    },
+    {
+      "name": "中证全股",
+      "href": "/symbols/SSE-000985/",
+      "logo": "/assets/13fcd0522c0c80e1-sse-composite.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000985"
+        },
+        "1个月": {
+          "symbol": "SSE:000985"
+        },
+        "3个月": {
+          "symbol": "SSE:000985"
+        },
+        "1年": {
+          "symbol": "SSE:000985"
+        },
+        "5年": {
+          "symbol": "SSE:000985"
+        },
+        "全部": {
+          "symbol": "SSE:000985"
+        }
+      }
+    },
+    {
+      "name": "上证中型股",
+      "href": "/symbols/SSE-000044/",
+      "logo": "/assets/13fcd0522c0c80e1-sse-composite.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000044"
+        },
+        "1个月": {
+          "symbol": "SSE:000044"
+        },
+        "3个月": {
+          "symbol": "SSE:000044"
+        },
+        "1年": {
+          "symbol": "SSE:000044"
+        },
+        "5年": {
+          "symbol": "SSE:000044"
+        },
+        "全部": {
+          "symbol": "SSE:000044"
+        }
+      }
+    },
+    {
+      "name": "上证小盘股",
+      "href": "/symbols/SSE-000045/",
+      "logo": "/assets/13fcd0522c0c80e1-sse-composite.svg",
+      "ranges": {
+        "1天": {
+          "symbol": "SSE:000045"
+        },
+        "1个月": {
+          "symbol": "SSE:000045"
+        },
+        "3个月": {
+          "symbol": "SSE:000045"
+        },
+        "1年": {
+          "symbol": "SSE:000045"
+        },
+        "5年": {
+          "symbol": "SSE:000045"
+        },
+        "全部": {
+          "symbol": "SSE:000045"
+        }
+      }
+    }
+  ]
+}

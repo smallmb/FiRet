@@ -1,0 +1,39 @@
+/* 沿用 TradingView 新闻布局，并接入接口状态和本地卡片适配。 */
+@import url("/assets/2e138dc7ca1c20d5-33838.992b79ee36a07f08df28.css");
+@import url("/assets/4766c8a0e3a6bcad-40591.8749edce64a7e2de2583.css");
+@import url("/assets/26b16dd8ef3ef0fb-48314.c57238934a2f7a36a0c0.css");
+@import url("/assets/419145e1dc0c75b9-64844.5a12a0d2938473c22f4c.css");
+@import url("/assets/62346ec370de05a4-22031.2410306b61c77676d0db.css");
+@import url("/assets/b731baa6aa7df69c-82215.37931dfc29a3319fe531.css");
+.news-overview-document { --no-background: var(--color-bg-primary, #fff); --no-text: var(--color-text-primary, #131722); }
+.news-overview-document #tv-content { padding-top: 0; }
+#news-overview-page { position: relative; color: var(--no-text); }
+.news-overview-document .tv-header__main-menu-item > a:not([data-main-menu-root-track-id="news"]) { color: var(--no-text); }
+#news-overview-page [hidden] { display: none !important; }
+.no-app { min-height: 55vh; }
+.no-app .tabsContainer-V7CasGya { min-width: 0; max-width: 100%; }
+.no-app .scrollWrap-FaV0bK7e { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.no-app .squareTabs-FaV0bK7e { width: max-content; min-width: 100%; }
+.no-preview-note { color: var(--color-text-secondary); font-size: 12px; line-height: 20px; margin-top: 16px; }
+.no-empty { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 20px; border: 1px solid var(--color-container-fill-primary-neutral-extra-light); border-radius: 12px; }
+.no-empty strong { font-size: 18px; }
+.no-empty p { color: var(--color-text-secondary); font-size: 14px; margin-top: 10px; line-height: 1.7; }
+.no-loading { min-height: 200px; display: grid; place-items: center; color: var(--color-text-secondary); }
+.no-retry { border: 0; border-radius: 8px; padding: 9px 18px; margin-top: 16px; background: var(--color-text-primary); color: var(--no-background); cursor: pointer; }
+.no-letter { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 50%; background: #2962ff; color: #fff; font: 11px/18px sans-serif; }
+.no-card time { white-space: nowrap; }
+.no-card .stack-TnC9To13 { list-style: none; padding: 0; margin-block: 0; }
+.no-card:focus-visible, #news-overview-page button:focus-visible, .no-section-nav a:focus-visible { outline: 2px solid #2962ff; outline-offset: 2px; }
+.no-app .widget-Dv_ZmMJd { scroll-margin-top: 157px; }
+.no-story-list { margin-top: 24px; }
+.no-story-list .tableHead-qunhoEtn { padding-inline: 20px; }
+.no-flow-link { display: inline-flex; align-items: center; gap: 8px; margin-block: 28px; color: #2962ff; }
+.no-back { display: inline-block; margin-bottom: 20px; color: var(--color-text-secondary); }
+.no-category-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.no-category .no-story-list { max-width: 100%; }
+.no-category .breadcrumbsList-nhIKRd5K { align-items: center; }
+.no-heading-label { display: inline-flex; align-items: center; }
+.no-app .no-preview-note { max-width: 900px; }
+.no-category-tabs .roundTabButton-Wa6TmGN3 { white-space: nowrap; }
+.no-story-list .no-letter { flex: 0 0 18px; }
+@media (max-width: 767px) { .no-empty { min-height: 200px; } .no-story-list .tableHead-qunhoEtn { display: none; } }

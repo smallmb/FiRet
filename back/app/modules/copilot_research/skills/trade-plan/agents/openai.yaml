@@ -1,0 +1,4 @@
+interface:
+  display_name: "交易计划"
+  short_description: "整理入场条件、目标和风险"
+  default_prompt: "$trade-plan 为当前标的整理有条件的交易计划。"

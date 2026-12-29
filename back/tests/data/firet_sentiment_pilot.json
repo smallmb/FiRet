@@ -1,0 +1,135 @@
+[
+  {
+    "article_id": 583969,
+    "symbol": "SZSE:300750",
+    "label": "正面",
+    "rationale": "共同中标储能项目",
+    "title_sha256": "c1c8f1c7532862c92a40644f4423c3a3611bd93e3dc746523c5433c9ab8f90a2"
+  },
+  {
+    "article_id": 517310,
+    "symbol": "SSE:603993",
+    "label": "正面",
+    "rationale": "已执行股份回购",
+    "title_sha256": "8588b0649a240fbb03ced9f0d1f95f490c3f90b9fa470304adc9742d072759cb"
+  },
+  {
+    "article_id": 24201,
+    "symbol": "HKEX:00700",
+    "label": "正面",
+    "rationale": "已执行股份回购",
+    "title_sha256": "5bd150e1eceb862d51c158975d74ce59ffb010bcf38234e017c0aad7e0287819"
+  },
+  {
+    "article_id": 589600,
+    "symbol": "SZSE:300725",
+    "label": "正面",
+    "rationale": "营收和净利润增长",
+    "title_sha256": "14b5de8980ce6ae7aa6bbef5bff98c95a00d665f115ceae6b92bd4dfb0d9a30f"
+  },
+  {
+    "article_id": 473324,
+    "symbol": "SZSE:002351",
+    "label": "正面",
+    "rationale": "实际净利润增长",
+    "title_sha256": "15450b5d7a53c3d05fef5f871da51d391b02d549acccacebeb163c307fb40f98"
+  },
+  {
+    "article_id": 94866,
+    "symbol": "SSE:601288",
+    "label": "中性",
+    "rationale": "分红派息实施公告",
+    "title_sha256": "9b761b811174a85ce68ce0298c97dd58053caf895212de96b3a03c6e5254ef64"
+  },
+  {
+    "article_id": 591311,
+    "symbol": "SZSE:300750",
+    "label": "中性",
+    "rationale": "交易融资数据",
+    "title_sha256": "f0f05700ff87f59fa8c6fef9a4ec96015a77407e84613f0e6e008123c6c45472"
+  },
+  {
+    "article_id": 591360,
+    "symbol": "SZSE:300750",
+    "label": "中性",
+    "rationale": "战略合作披露，标题无收益证据",
+    "title_sha256": "da0b16bf3f40f73eef0bea1e5b42cb74eb3b218d441fe0a114017835e3a83c01"
+  },
+  {
+    "article_id": 525569,
+    "symbol": "SZSE:000521",
+    "label": "负面",
+    "rationale": "净利润下降",
+    "title_sha256": "7b6ed1b221cd7914a95f28b8c092fdd9010c9870068aa72a4bc934241e70597f"
+  },
+  {
+    "article_id": 496512,
+    "symbol": "SZSE:000968",
+    "label": "负面",
+    "rationale": "全资子公司遭罚",
+    "title_sha256": "47b3151660d93ad98a9b189f52c4719df60503aa2b376727c1a681d1827d65a6"
+  },
+  {
+    "article_id": 451782,
+    "symbol": "SSE:688246",
+    "label": "负面",
+    "rationale": "披露公司被立案和亏损",
+    "title_sha256": "3a842a41b30f7efd513709d867c54714f3a1b0e9e220a905945b101fd496b8b1"
+  },
+  {
+    "article_id": 318331,
+    "symbol": "SSE:601288",
+    "label": "负面",
+    "rationale": "分支机构受处罚",
+    "title_sha256": "355bcf4457ed97bbd6c1b84cd712eda40f0f53c70fa9b49abcb1262161329754"
+  },
+  {
+    "article_id": 549591,
+    "symbol": "SSE:605255",
+    "label": "负面",
+    "rationale": "实际控制人遭立案",
+    "title_sha256": "02f6f80e17da15be3be57ab76969d6cf620bc9bdcaa754d639ebc0c796b62d39"
+  },
+  {
+    "article_id": 368241,
+    "symbol": "SZSE:300750",
+    "label": "待核实",
+    "rationale": "蔚来业绩指引与宁德时代股价同文，标题缺少目标公司经营证据",
+    "title_sha256": "a1835ffd36004d72aecae9df07b858d608baa069ee0261b84ca5f885e11124fc"
+  },
+  {
+    "article_id": 272182,
+    "symbol": "SZSE:300750",
+    "label": "待核实",
+    "rationale": "否认直接合作",
+    "title_sha256": "a949c4a86208252b2a0a2598ea2cc6cd2f57f707b891d4c77116e38ced75637f"
+  },
+  {
+    "article_id": 348373,
+    "symbol": "SSE:603993",
+    "label": "待核实",
+    "rationale": "否认签署协议",
+    "title_sha256": "59a80e95a68d395781f071d47b4fb47b909ffd4347e83b9d115c97dacedf9a99"
+  },
+  {
+    "article_id": 551814,
+    "symbol": "SZSE:002674",
+    "label": "待核实",
+    "rationale": "行政处罚预告尚非最终决定",
+    "title_sha256": "d2cb66f7e989506f458f04a5db060cd4738d9d7d04a3bbefb6bf81ba5ac718c6"
+  },
+  {
+    "article_id": 462402,
+    "symbol": "SSE:601288",
+    "label": "中性",
+    "rationale": "采购方为农业银行，中标主体为广电运通",
+    "title_sha256": "15fced563971e12e2f60a7dfaa6ac1e493b9c506933dbe80ddb75aad413a1400"
+  },
+  {
+    "article_id": 369293,
+    "symbol": "SSE:603993",
+    "label": "中性",
+    "rationale": "融资买入为交易数据",
+    "title_sha256": "2f69e3a2bf51be1728c18ca8bbdfd870444e320a6c2f75b5b8d4c2c3ba7e1493"
+  }
+]

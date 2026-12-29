@@ -1,0 +1,3 @@
+"""Legacy migration/import compatibility: models defined exactly once in their owners."""
+from app.modules.instruments.exchange_models import _StockDimensionColumns, AStockDimension, HKStockDimension, _IndexDimensionColumns, MainlandIndexDimension, HKIndexDimension
+from app.modules.quotes.models import _QuoteColumns, _StockQuoteColumns, AStockQuote, HKStockQuote, MainlandIndexQuote, HKIndexQuote, _StockDailyBarColumns, AStockDailyBar, HKStockDailyBar, _IndexDailyBarColumns, MainlandIndexDailyBar, HKIndexDailyBar, _IntradayBarColumns, _intraday_constraints, AStockIntradayBar, HKStockIntradayBar, MainlandIndexIntradayBar, HKIndexIntradayBar

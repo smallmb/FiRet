@@ -1,0 +1,126 @@
+/* 副导航空数据页沿用来源页面的字号、灰度和响应式容器留白。 */
+html[data-stock-empty-tab] #js-category-content > :not(.js-symbol-page-header-root) > .container-BO1ZFYXY {
+  box-sizing: border-box;
+  padding-inline: max(20px, var(--adaptive-mf-container-padding, 20px)) !important;
+}
+
+@media (min-width: 1024px) {
+  html[data-stock-empty-tab] #js-category-content > :not(.js-symbol-page-header-root) > .container-BO1ZFYXY {
+    padding-inline: max(32px, var(--adaptive-mf-container-padding, 32px)) !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  html[data-stock-empty-tab] #js-category-content > :not(.js-symbol-page-header-root) > .container-BO1ZFYXY {
+    padding-inline: max(40px, var(--adaptive-mf-container-padding, 40px)) !important;
+  }
+}
+
+html[data-stock-empty-tab] .js-symbol-page-header-root.local-stock-empty-tab-header {
+  width: calc(100% - 60px);
+}
+
+html[data-stock-empty-tab] .local-stock-empty-tab-header .symbol-EbdPVELD > .logo-EbdPVELD {
+  position: relative;
+  display: flex;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 150px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+html[data-stock-empty-tab] .local-stock-empty-tab-header [data-local-company-logo="true"] {
+  position: relative;
+  display: flex !important;
+  flex: 0 0 150px !important;
+  width: 150px !important;
+  height: 150px !important;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+html[data-stock-empty-tab] .local-stock-empty-tab-header .local-overview-logo-empty:not([hidden]) {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #787b8626;
+  color: #8b91a1;
+}
+
+html[data-stock-empty-tab] .stock-tab-empty-state {
+  display: grid;
+  min-height: 160px;
+  padding: 24px;
+  place-items: center;
+  box-sizing: border-box;
+  color: var(--tv-color-text-secondary, #787b86);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+html[data-stock-empty-tab] .stock-tab-empty-state-compact {
+  min-height: 80px;
+  padding: 16px;
+}
+
+html[data-stock-empty-tab] .stock-tab-empty-gauge {
+  width: 100%;
+  min-height: 158px;
+  padding: 0;
+}
+
+html[data-stock-empty-tab] .stock-tab-empty-seasonals {
+  min-height: 260px;
+}
+
+html[data-stock-empty-tab] .stock-tab-empty-cell {
+  height: 180px;
+  color: var(--tv-color-text-secondary, #787b86);
+  text-align: center !important;
+}
+
+/* G2 只负责绘制数据，尺寸和位置沿用原站的财务图表容器。 */
+.local-financial-g2-host,
+.local-financial-ownership-g2 {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 100px;
+}
+
+.local-financial-chart-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 100px;
+  place-items: center;
+  color: var(--tv-color-text-secondary, #787b86);
+  font-size: 12px;
+}
+
+/* 本地页面的 body 是独立滚动容器；激活时固定行情条，复现原站滚动后停靠在导航下方的效果。 */
+html[data-stock-empty-tab="financials-overview"] .js-sticky-symbol-header-container.i-active {
+  position: fixed;
+  inset-inline: 0;
+  top: 72px;
+  width: 100%;
+  margin-block-start: 0;
+}
+
+html[data-stock-empty-tab="financials-overview"] .js-sticky-symbol-header-container .container-EK_M1WK2 {
+  border-color: #303030;
+}
+
+@media (max-width: 767px) {
+  html[data-stock-empty-tab] .js-symbol-page-header-root.local-stock-empty-tab-header {
+    width: 100%;
+  }
+}

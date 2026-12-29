@@ -1,0 +1,141 @@
+/* 动态证券详情页与其他市场快照使用同一主题偏好，不覆盖原浅色视觉。 */
+html.theme-dark {
+  color-scheme: dark;
+  background: #131722;
+  color: #d1d4dc;
+}
+html.theme-dark body,
+html.theme-dark .sd-topbar,
+html.theme-dark .sd-page,
+html.theme-dark .sd-shell,
+html.theme-dark .sd-chart-panel,
+html.theme-dark .sd-chart-plot,
+html.theme-dark .sd-side-card,
+html.theme-dark .sd-module-card,
+html.theme-dark .sd-related-card,
+html.theme-dark .sd-side-symbol,
+html.theme-dark .sd-empty-state,
+html.theme-dark .sd-more-menu,
+html.theme-dark .sd-loading,
+html.theme-dark .sd-not-found,
+html.theme-dark .sd-financial-card,
+html.theme-dark .sd-gauge > span,
+html.theme-dark .sd-gauge > small {
+  background-color: #131722;
+  color: #d1d4dc;
+}
+html.theme-dark .sd-search,
+html.theme-dark .sd-secondary-button,
+html.theme-dark .sd-icon-button,
+html.theme-dark .sd-chart-tool:hover,
+html.theme-dark .sd-chart-tool.is-selected,
+html.theme-dark .sd-range:hover,
+html.theme-dark .sd-range.is-selected,
+html.theme-dark .sd-subnav a:hover,
+html.theme-dark .sd-subnav a.is-active,
+html.theme-dark .sd-toggle:hover,
+html.theme-dark .sd-toggle.is-active,
+html.theme-dark .sd-inline-icon,
+html.theme-dark .sd-data-note,
+html.theme-dark .sd-idea-avatar,
+html.theme-dark .sd-module-chart {
+  background-color: #2a2e39;
+  color: #d1d4dc;
+}
+html.theme-dark .sd-instrument-logo,
+html.theme-dark .sd-related-mark {
+  background-color: #232b3b;
+}
+html.theme-dark .sd-topbar,
+html.theme-dark .sd-chart-panel,
+html.theme-dark .sd-chart-toolbar,
+html.theme-dark .sd-chart-footer,
+html.theme-dark .sd-chart-tools,
+html.theme-dark .sd-price-strip,
+html.theme-dark .sd-tabs,
+html.theme-dark .sd-section,
+html.theme-dark .sd-module-card,
+html.theme-dark .sd-side-card,
+html.theme-dark .sd-secondary-button,
+html.theme-dark .sd-icon-button,
+html.theme-dark .sd-more-menu,
+html.theme-dark .sd-related-card,
+html.theme-dark .sd-side-symbol,
+html.theme-dark .sd-empty-state,
+html.theme-dark .sd-financial-card,
+html.theme-dark .sd-data-table th,
+html.theme-dark .sd-data-table td,
+html.theme-dark .sd-metric,
+html.theme-dark .sd-inline-empty,
+html.theme-dark .sd-idea-placeholder,
+html.theme-dark .sd-subnav,
+html.theme-dark .sd-subpage-heading,
+html.theme-dark .sd-financial-row,
+html.theme-dark .sd-facts > div,
+html.theme-dark .sd-news-item,
+html.theme-dark .sd-side-link,
+html.theme-dark .sd-faq,
+html.theme-dark .sd-loading,
+html.theme-dark .sd-not-found {
+  border-color: #2a2e39;
+}
+html.theme-dark .sd-chart-plot {
+  background-image: linear-gradient(to bottom, #2a2e39 1px, transparent 1px);
+}
+html.theme-dark .sd-module-grid {
+  background-image: linear-gradient(to bottom, #2a2e39 1px, transparent 1px);
+}
+html.theme-dark .sd-data-table thead th,
+html.theme-dark .sd-metric:hover,
+html.theme-dark .sd-financial-card:hover,
+html.theme-dark .sd-related-card:hover,
+html.theme-dark .sd-side-symbol:hover {
+  background: #1e222d;
+}
+html.theme-dark .sd-tab.is-active,
+html.theme-dark .sd-tab:hover,
+html.theme-dark .sd-subnav a.is-active,
+html.theme-dark .sd-toolbar-actions button,
+html.theme-dark .sd-data-table tbody td,
+html.theme-dark .sd-technical-counts strong,
+html.theme-dark .sd-chart-tool.is-selected,
+html.theme-dark .sd-range.is-selected {
+  color: #d1d4dc;
+}
+html.theme-dark .sd-search,
+html.theme-dark .sd-price-meta,
+html.theme-dark .sd-chart-source,
+html.theme-dark .sd-breadcrumbs,
+html.theme-dark .sd-instrument-subtitle,
+html.theme-dark .sd-tab,
+html.theme-dark .sd-range,
+html.theme-dark .sd-subnav a,
+html.theme-dark .sd-toggle,
+html.theme-dark .sd-data-table thead th,
+html.theme-dark .sd-news-item span,
+html.theme-dark .sd-muted,
+html.theme-dark .sd-footer,
+html.theme-dark .sd-side-facts dt,
+html.theme-dark .sd-chart-empty,
+html.theme-dark .sd-section-heading > a {
+  color: #9598a1;
+}
+html.theme-dark .sd-start,
+html.theme-dark .sd-not-found a {
+  background: #d1d4dc !important;
+  color: #131722;
+}
+html.theme-dark .sd-chart-plot.has-candle {
+  background-image: none;
+}
+html.theme-dark .sd-gauge-arc {
+  border-color: #343a47;
+  border-left-color: #454b58;
+  border-right-color: #454b58;
+}
+html.theme-dark .sd-single-candle line:not(.sd-candle-wick) {
+  stroke: #2a2e39;
+}
+html.theme-dark .sd-single-candle text {
+  fill: #9598a1;
+}

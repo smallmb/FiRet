@@ -1,0 +1,58 @@
+/* 原站主栏为右侧工具栏预留 60px；同视口组件宽度保持一致。 */
+@media (min-width:1024px) {
+  .market-components-ready main.tv-content { width:calc(100% - 60px); }
+}
+.market-components-ready { --tv-chart-bg:#fff;--tv-chart-text:#0f0f0f;--tv-chart-hover:#f2f2f2;--tv-chart-hover-subtle:#f2f2f2;--tv-chart-up:#089981;--tv-chart-down:#f23645; }
+html.market-components-ready[data-theme="dark"],html.market-components-ready.theme-dark { --color-cold-gray-800:#222;--color-bg-primary-hover:#222;--tv-chart-bg:#000;--tv-chart-text:#dbdbdb;--tv-chart-hover:#222;--tv-chart-hover-subtle:#222;--tv-chart-tooltip:#222; }
+/* 原生排行列表不再叠加第二套卡片，保留六行的完整组件高度。 */
+.market-components-ready .market-mover-logo { display:grid;grid-area:logo;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--color-bg-secondary);font-size:16px;color:var(--color-content-primary-neutral); }
+.market-components-ready .market-summary-note { position:absolute;top:100%;left:0;right:0;display:flex;justify-content:space-between;gap:20px;margin-top:12px;color:var(--tv-chart-muted);font-size:11px;line-height:18px; }
+.market-components-ready .market-summary-note a { color:inherit; }
+.market-components-ready #stocks-market-summary { position:relative; }
+/* 原站零高度按钮依赖伪元素接收鼠标，显式铺满同一区域以兼容键盘和自动化点击。 */
+.market-components-ready .market-index-card .control-lvPkGYkk,
+.market-components-ready [data-stock-symbol] .control-lvPkGYkk,
+.market-components-ready #world-economy-market-summary .control-lvPkGYkk { position:absolute;inset:0;width:100%;height:100%; }
+.market-components-ready .market-summary-empty { position:absolute;inset:0;display:grid;place-items:center;color:var(--tv-chart-muted);background:var(--tv-chart-bg);font-size:14px; }
+.market-components-ready .market-summary-empty[hidden] { display:none; }
+/* 移除 IPO 后保留原财报列宽，防止日历被自动铺满整个分区。 */
+.market-components-ready .market-earnings-container { container-name:content-container;container-type:inline-size;--layout-widget-container-mf-laptop-columns:2;--layout-widget-container-mf-desktop-medium-columns:2;--layout-widget-container-mf-laptop-widgetbar-columns:1; }
+@media (min-width:1280px) {
+  .market-components-ready .market-earnings-container { width:calc((100% - 64px)/2);margin-bottom:80px; }
+}
+/* 中国地区页宽屏为六张指数卡片，保持原站实测的 272px 最小宽度。 */
+@media (min-width:1920px) {
+  .market-components-ready #indices-market-summary .market-index-ribbon { --filmstrip-visible-items:6;--filmstrip-item-min-width:272px; }
+}
+.market-stock-dialog { width:calc(100vw - 48px);height:calc(100vh - 48px);max-width:none;max-height:none;box-sizing:border-box;padding:24px;background:var(--tv-chart-bg);color:var(--tv-chart-text);border:1px solid var(--tv-chart-border);border-radius:16px; }
+.market-stock-dialog::backdrop { background:#0007; }
+.market-stock-dialog>button { display:block;margin-left:auto;border:0;background:transparent;color:inherit;font-size:28px;cursor:pointer; }
+.market-stock-dialog .wrapper-EZcxVJOG { display:flex;flex-direction:column;height:calc(100% - 48px); }
+.market-stock-dialog .chartContainer-EZcxVJOG { flex:1;min-height:120px;height:auto; }
+.market-stock-dialog .chart-EZcxVJOG { height:100%; }
+/* 尺寸与间距按 TradingView 指数卡片实测值设置。 */
+.container-ZX0qbvAP:has(> .market-quote-indicator) { display: flex; }
+.market-index-name:has(~ .market-quote-indicator) { flex: 0 1 auto; min-width: 0; }
+.market-quote-indicator { position: relative; z-index: 2; display: inline-flex; flex: none; color: #707070; cursor: help; }
+.market-quote-indicator[data-quote-indicator="delay"] { align-self: stretch; align-items: flex-start; color: #ff9800; font-size: 10px; font-weight: 600; line-height: 16px; }
+.market-quote-indicator[data-quote-indicator="status"] { order: 1; align-items: center; justify-content: center; width: 18px; height: 18px; }
+.container-ZX0qbvAP:has(> [data-quote-indicator="delay"]) > [data-quote-indicator="status"] { margin-inline-start: 4px; }
+.market-quote-indicator[data-quote-indicator="status"] .tv-market-status__icon--for-ticker-card { display: block; width: 10px; height: 4px; border-radius: 2px; background: currentColor; }
+.market-quote-indicator[data-quote-indicator="status"].tv-market-status--market { color: var(--color-minty-green-300, #42bda8); }
+.market-quote-indicator[data-quote-indicator="status"].tv-market-status--market .tv-market-status__icon--for-ticker-card { width: 6px; height: 6px; border-radius: 50%; }
+.market-quote-indicator:hover { background: #787b8626; border-radius: 4px; }
+.market-quote-tooltip { position: fixed; inset: auto; margin: 0; border: 0; border-radius: 2px; padding: 3px 8px; background: #222; color: #fff; font-size: 13px; font-weight: 400; line-height: 18px; pointer-events: none; white-space: nowrap; overflow: visible; }
+.market-quote-tooltip::after { position: absolute; top: 100%; left: var(--quote-tip-arrow, 50%); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #222; content: ''; }
+/* 社区趋势沿用原版卡片尺寸，标识留在标题行内。 */
+/* 中国市场主栏保留原站右侧 45px 空间，保证赢家输家组件宽度一致。 */
+html.market-components-ready:has(.js-markets-country-page-init-ssr),
+html.market-components-ready:has(.js-markets-country-page-init-ssr) body { scrollbar-width: auto; }
+html.market-components-ready:has(.js-markets-country-page-init-ssr)::-webkit-scrollbar,
+html.market-components-ready:has(.js-markets-country-page-init-ssr) body::-webkit-scrollbar { display: revert; width: revert; height: revert; }
+html.market-components-ready:has(.js-markets-country-page-init-ssr) main.tv-content { width: calc(100% - 45px); }
+[data-an-widget-id="trend-symbols"] .market-quote-indicator { align-self: center; margin-inline-start: 4px; }
+[data-an-widget-id="trend-symbols"] .market-quote-indicator[data-quote-indicator="delay"] { align-self: stretch; }
+[data-an-widget-id="trend-symbols"] .js-symbol-change-pt { color: #f23645; }
+[data-an-widget-id="trend-symbols"] .js-symbol-change-pt.is-negative { color: #089981; }
+.community-trends-status { color: #787b86; font-size: 13px; }
+.community-trends-status[hidden] { display: none; }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-labelledby="firet-title">
+  <title id="firet-title">FiReT 简标 黑色</title>
+  <rect width="180" height="180" fill="#FFFFFF"/>
+  <g transform="translate(3 4) scale(0.24)">
+    <g fill="#0B0B0B">
+      <rect x="91" y="65" width="230" height="65" rx="28"/>
+      <rect x="370" y="65" width="283" height="65" rx="28"/>
+      <rect x="385" y="327" width="149" height="43" rx="21"/>
+      <circle cx="189" cy="159" r="10"/>
+      <circle cx="506" cy="159" r="10"/>
+      <circle cx="128" cy="502" r="62"/>
+    </g>
+    <path d="M 405 115 L 300 580" fill="none" stroke="#0B0B0B" stroke-width="100" stroke-linecap="round"/>
+  </g>
+</svg>

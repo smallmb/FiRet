@@ -1,0 +1,4 @@
+interface:
+  display_name: "行情走势分析"
+  short_description: "梳理价格变化与量价关系"
+  default_prompt: "$market-trend 分析当前标的近五个交易日的走势。"

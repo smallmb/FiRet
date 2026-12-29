@@ -1,0 +1,4 @@
+interface:
+  display_name: "财报回顾"
+  short_description: "核对财报数据和披露时间"
+  default_prompt: "$earnings-review 回顾当前标的最近一期财报及主要变化。"

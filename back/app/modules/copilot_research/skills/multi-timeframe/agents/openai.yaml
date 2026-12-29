@@ -1,0 +1,4 @@
+interface:
+  display_name: "多时间段检查"
+  short_description: "比较不同周期的方向与冲突"
+  default_prompt: "$multi-timeframe 比较当前标的日线、周线和月线的趋势。"

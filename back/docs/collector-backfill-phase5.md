@@ -1,0 +1,6 @@
+# Local backfill
+Keep five existing roles running. Add app.collectors.news.archive --schedule --days 90.
+News archive uses a separate advisory lock, one worker, 10 minute historical A-share announcement batches (one date per batch), and 5 minute per-symbol recent A-share news search. Committed sync_log categories preserve progress. Empty and failed responses retry after 24 hours; no claims of complete historic news. The existing RSSHub collector remains independent.
+Announcement date-only timestamps use local midnight for ordering; the summary explicitly states no exact release time. Articles retain actual URLs and deduplication. Stock news coverage is limited to results supplied by the upstream search API.
+Company and technical queues retain existing lease and retry policies. No extra competing workers. Existing history backfill and EOD stock catch-up continue. Remaining gaps include HK major shareholders, some HK indices, historical news beyond upstream availability, and daily interior gaps. No claim of full coverage.
+Run infra/start-collectors.ps1 -Roles news_archive to resume after a local restart. The script's default roles include the archive. Logs: back/var/logs/news-archive-*.log. Windows shutdown stops Python collectors; start them again after boot.

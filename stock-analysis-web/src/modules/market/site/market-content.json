@@ -1,0 +1,440 @@
+{
+  "corporate-bonds-rates-highest-yield": [
+    {
+      "name": "小米佳时国际有限公司 4.1% 2051 年 7 月 14 日",
+      "href": "/symbols/DUS-USY77108AF8/",
+      "text": "X 小米佳时国际有限公司 4.1% 2051 年 7 月 14 日 USY77108AF8 6.70% 2051年7月14日",
+      "logo": "",
+      "code": "USY77108AF8",
+      "yield": "6.70%",
+      "maturity": "2051年7月14日"
+    },
+    {
+      "name": "腾讯控股有限公司 6.75% 2046年10月21日",
+      "href": "/symbols/FWB-US88032XBH6/",
+      "text": "腾讯控股有限公司 6.75% 2046年10月21日 US88032XBH6 6.58% 2046年10月21日",
+      "logo": "/assets/00b92ebc33a168f5-tencent.svg",
+      "code": "US88032XBH6",
+      "yield": "6.58%",
+      "maturity": "2046年10月21日"
+    },
+    {
+      "name": "腾讯控股有限公司 5.6% 2046年6月16日",
+      "href": "/symbols/FWB-US88032XBF0/",
+      "text": "腾讯控股有限公司 5.6% 2046年6月16日 US88032XBF0 6.54% 2046年6月16日",
+      "logo": "/assets/00b92ebc33a168f5-tencent.svg",
+      "code": "US88032XBF0",
+      "yield": "6.54%",
+      "maturity": "2046年6月16日"
+    },
+    {
+      "name": "阿里巴巴集团控股有限公司 4.4% 2057 年 12 月 6 日",
+      "href": "/symbols/DUS-US1609WAW2/",
+      "text": "阿里巴巴集团控股有限公司 4.4% 2057 年 12 月 6 日 US1609WAW2 6.52% 2057年12月6日",
+      "logo": "/assets/5def079eb5dcf9a6-alibaba.svg",
+      "code": "US1609WAW2",
+      "yield": "6.52%",
+      "maturity": "2057年12月6日"
+    },
+    {
+      "name": "阿里巴巴集团控股有限公司 4.2% 2047 年 12 月 6 日",
+      "href": "/symbols/MUN-AHLE/",
+      "text": "阿里巴巴集团控股有限公司 4.2% 2047 年 12 月 6 日 AHLE 6.51% 2047年12月6日",
+      "logo": "/assets/5def079eb5dcf9a6-alibaba.svg",
+      "code": "AHLE",
+      "yield": "6.51%",
+      "maturity": "2047年12月6日"
+    },
+    {
+      "name": "阿里巴巴集团控股有限公司 3.25% 2061 年 2 月 9 日",
+      "href": "/symbols/MUN-US1609WBA9/",
+      "text": "阿里巴巴集团控股有限公司 3.25% 2061 年 2 月 9 日 US1609WBA9 6.51% 2061年2月9日",
+      "logo": "/assets/5def079eb5dcf9a6-alibaba.svg",
+      "code": "US1609WBA9",
+      "yield": "6.51%",
+      "maturity": "2061年2月9日"
+    },
+    {
+      "name": "腾讯控股有限公司 4.525% 2049年4月11日",
+      "href": "/symbols/MUN-US88032XAQ7/",
+      "text": "腾讯控股有限公司 4.525% 2049年4月11日 US88032XAQ7 6.47% 2049年4月11日",
+      "logo": "/assets/00b92ebc33a168f5-tencent.svg",
+      "code": "US88032XAQ7",
+      "yield": "6.47%",
+      "maturity": "2049年4月11日"
+    },
+    {
+      "name": "美团 5.125% 2035 年 11 月 5 日",
+      "href": "/symbols/FINRA-MPNGF6218781/",
+      "text": "美团 5.125% 2035 年 11 月 5 日 MPNGF6218781 6.45% 2035年11月5日",
+      "logo": "/assets/9b23a30e21c7beda-meituan.svg",
+      "code": "MPNGF6218781",
+      "yield": "6.45%",
+      "maturity": "2035年11月5日"
+    },
+    {
+      "name": "腾讯控股有限公司 3.24% 2050年6月3日",
+      "href": "/symbols/SWB-US88032XAV64/",
+      "text": "腾讯控股有限公司 3.24% 2050年6月3日 US88032XAV64 6.45% 2050年6月3日",
+      "logo": "/assets/00b92ebc33a168f5-tencent.svg",
+      "code": "US88032XAV64",
+      "yield": "6.45%",
+      "maturity": "2050年6月3日"
+    },
+    {
+      "name": "阿里巴巴集团控股有限公司 5.625% 2054年11月26日",
+      "href": "/symbols/FINRA-BABA6205752/",
+      "text": "阿里巴巴集团控股有限公司 5.625% 2054年11月26日 BABA6205752 6.45% 2054年11月26日",
+      "logo": "/assets/5def079eb5dcf9a6-alibaba.svg",
+      "code": "BABA6205752",
+      "yield": "6.45%",
+      "maturity": "2054年11月26日"
+    }
+  ],
+  "country-top-etfs-most-traded": [
+    {
+      "name": "短融交易型基金海富通",
+      "href": "/symbols/SSE-511360/",
+      "text": "短融交易型基金海富通 511360",
+      "logo": "/assets/79370be73bb1c02d-hft.svg"
+    },
+    {
+      "name": "公司债交易型基金南方",
+      "href": "/symbols/SSE-511070/",
+      "text": "公司债交易型基金南方 511070",
+      "logo": "/assets/55e4f019679ad619-china-southern.svg"
+    },
+    {
+      "name": "中韩半导体交易型基金华泰柏瑞",
+      "href": "/symbols/SSE-513310/",
+      "text": "中韩半导体交易型基金华泰柏瑞 513310",
+      "logo": "/assets/cf7606e866c77dcb-huatai-securities-coltd.svg"
+    },
+    {
+      "name": "科创债交易型基金汇添富",
+      "href": "/symbols/SSE-551520/",
+      "text": "科创债交易型基金汇添富 551520",
+      "logo": "/assets/b80fab8715c45759-china-csi.svg"
+    },
+    {
+      "name": "信用债交易型基金华夏",
+      "href": "/symbols/SSE-511200/",
+      "text": "信用债交易型基金华夏 511200",
+      "logo": "/assets/c2261e6d8812d3af-china-asset-mgt-co.svg"
+    },
+    {
+      "name": "创业板",
+      "href": "/symbols/SZSE-159915/",
+      "text": "创业板 159915",
+      "logo": "/assets/f34f63adfab5ac12-e-fund.svg"
+    },
+    {
+      "name": "科创债基",
+      "href": "/symbols/SZSE-159600/",
+      "text": "科创债基 159600",
+      "logo": "/assets/241733fcba7bd29d-harvest-capital-manag-pu-ltd.svg"
+    },
+    {
+      "name": "科创债交易型基金华夏",
+      "href": "/symbols/SSE-551550/",
+      "text": "科创债交易型基金华夏 551550",
+      "logo": "/assets/c2261e6d8812d3af-china-asset-mgt-co.svg"
+    },
+    {
+      "name": "科创50",
+      "href": "/symbols/SSE-588000/",
+      "text": "科创50 588000",
+      "logo": "/assets/c2261e6d8812d3af-china-asset-mgt-co.svg"
+    },
+    {
+      "name": "科创债交易型基金易方达",
+      "href": "/symbols/SSE-551500/",
+      "text": "科创债交易型基金易方达 551500",
+      "logo": "/assets/f34f63adfab5ac12-e-fund.svg"
+    },
+    {
+      "name": "科创债工",
+      "href": "/symbols/SZSE-159116/",
+      "text": "科创债工 159116",
+      "logo": "/assets/95e56486bb49c733-icbc-turkey.svg"
+    },
+    {
+      "name": "科创债FG",
+      "href": "/symbols/SZSE-159200/",
+      "text": "科创债FG 159200",
+      "logo": "/assets/1a308280f9b1c9f8-fullgoal-fund-management-co.svg"
+    }
+  ],
+  "stocks-upcoming-earnings": [
+    {
+      "name": "今天 002625 光启技术 实际 — 预估 —",
+      "href": "/symbols/SZSE-002625/",
+      "text": "今天 002625 光启技术 实际 — 预估 —",
+      "logo": "/assets/c86c3ffa00850b9c-kuang-chi-technolo.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 002517 恺英网络 实际 — 预估 0.37 人民币",
+      "href": "/symbols/SZSE-002517/",
+      "text": "今天 002517 恺英网络 实际 — 预估 0.37 人民币",
+      "logo": "/assets/5772000353c923e9-kingnet-network-co.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 688277 天智航医疗 实际 — 预估 −0.16 人民币",
+      "href": "/symbols/SSE-688277/",
+      "text": "今天 688277 天智航医疗 实际 — 预估 −0.16 人民币",
+      "logo": "/assets/4072eec4d211dc2a-tinavi-medical-technologies-coltd.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 300068 ST南都 实际 — 预估 —",
+      "href": "/symbols/SZSE-300068/",
+      "text": "今天 300068 ST南都 实际 — 预估 —",
+      "logo": "/assets/fc58e38fd54880fd-zhejiang-narada-po.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 301327 华宝新能 实际 — 预估 —",
+      "href": "/symbols/SZSE-301327/",
+      "text": "今天 301327 华宝新能 实际 — 预估 —",
+      "logo": "/assets/51c37793afbaf83f-shenzhen-hello-tec.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 605365 立达信 实际 — 预估 —",
+      "href": "/symbols/SSE-605365/",
+      "text": "今天 605365 立达信 实际 — 预估 —",
+      "logo": "/assets/48847dfe4277e47a-leedarson-iot-technology.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 002536 飞龙股份 实际 — 预估 —",
+      "href": "/symbols/SZSE-002536/",
+      "text": "今天 002536 飞龙股份 实际 — 预估 —",
+      "logo": "/assets/7614fc08b7942cbb-feilong-auto-compo.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    },
+    {
+      "name": "今天 601118 海南橡胶 实际 — 预估 —",
+      "href": "/symbols/SSE-601118/",
+      "text": "今天 601118 海南橡胶 实际 — 预估 —",
+      "logo": "/assets/48c8036463798c8e-china-hainan-rubber-industry-coltd.svg",
+      "date": "2026年10月29日 GMT+0 12:00"
+    }
+  ],
+  "economy-gdp": [
+    {
+      "name": "GDP",
+      "href": "/symbols/ECONOMICS-CNGDP/",
+      "text": "GDP 19.5 T 美元",
+      "logo": ""
+    },
+    {
+      "name": "实际GDP",
+      "href": "/symbols/ECONOMICS-CNGDPCP/",
+      "text": "实际GDP 105.87 T 人民币",
+      "logo": ""
+    },
+    {
+      "name": "国民生产总值",
+      "href": "/symbols/ECONOMICS-CNGNP/",
+      "text": "国民生产总值 139.37 T 人民币",
+      "logo": ""
+    },
+    {
+      "name": "人均GDP购买力平价",
+      "href": "/symbols/ECONOMICS-CNGDPPCP/",
+      "text": "人均GDP购买力平价 25.07 K 美元",
+      "logo": ""
+    },
+    {
+      "name": "GDP增长",
+      "href": "/symbols/ECONOMICS-CNGDPYY/",
+      "text": "GDP增长 4.5%",
+      "logo": ""
+    },
+    {
+      "name": "GDP增长率",
+      "href": "/symbols/ECONOMICS-CNGDPQQ/",
+      "text": "GDP增长率 1.2%",
+      "logo": ""
+    }
+  ],
+  "economy-government": [
+    {
+      "name": "政府收入",
+      "href": "/symbols/ECONOMICS-CNGR/",
+      "text": "政府收入 2.1 T 人民币",
+      "logo": ""
+    },
+    {
+      "name": "政府开支",
+      "href": "/symbols/ECONOMICS-CNGSP/",
+      "text": "政府开支 23.66 T 人民币",
+      "logo": ""
+    },
+    {
+      "name": "政府预算值",
+      "href": "/symbols/ECONOMICS-CNGBV/",
+      "text": "政府预算值 −3.79 T 人民币",
+      "logo": ""
+    },
+    {
+      "name": "政府债务对GDP占比",
+      "href": "/symbols/ECONOMICS-CNGDG/",
+      "text": "政府债务对GDP占比 99.2 占GDP百分比",
+      "logo": ""
+    },
+    {
+      "name": "军费开支",
+      "href": "/symbols/ECONOMICS-CNME/",
+      "text": "军费开支 335.52 B 美元",
+      "logo": ""
+    }
+  ],
+  "economy-price": [
+    {
+      "name": "通胀率环比",
+      "href": "/symbols/ECONOMICS-CNIRMM/",
+      "text": "通胀率环比 0.2%",
+      "logo": ""
+    },
+    {
+      "name": "通胀率",
+      "href": "/symbols/ECONOMICS-CNIRYY/",
+      "text": "通胀率 0.9%",
+      "logo": ""
+    },
+    {
+      "name": "核心通胀率同比",
+      "href": "/symbols/ECONOMICS-CNCIR/",
+      "text": "核心通胀率同比 1%",
+      "logo": ""
+    },
+    {
+      "name": "生产者价格指数同比",
+      "href": "/symbols/ECONOMICS-CNPPIYY/",
+      "text": "生产者价格指数同比 5%",
+      "logo": ""
+    },
+    {
+      "name": "食品通胀同比",
+      "href": "/symbols/ECONOMICS-CNFI/",
+      "text": "食品通胀同比 −1.7%",
+      "logo": ""
+    },
+    {
+      "name": "消费者价格指数",
+      "href": "/symbols/ECONOMICS-CNCPI/",
+      "text": "消费者价格指数 101.1 POINT",
+      "logo": ""
+    }
+  ],
+  "economy-labor": [
+    {
+      "name": "就业人员",
+      "href": "/symbols/ECONOMICS-CNEMP/",
+      "text": "就业人员 725.04 M PSN",
+      "logo": ""
+    },
+    {
+      "name": "失业人员",
+      "href": "/symbols/ECONOMICS-CNUP/",
+      "text": "失业人员 11.02 M PSN",
+      "logo": ""
+    },
+    {
+      "name": "失业率",
+      "href": "/symbols/ECONOMICS-CNUR/",
+      "text": "失业率 5.2%",
+      "logo": ""
+    },
+    {
+      "name": "最低工资",
+      "href": "/symbols/ECONOMICS-CNMW/",
+      "text": "最低工资 2.74 K CNY / MONTH",
+      "logo": ""
+    },
+    {
+      "name": "工资",
+      "href": "/symbols/ECONOMICS-CNWAG/",
+      "text": "工资 129.44 K CNY / YEAR",
+      "logo": ""
+    }
+  ],
+  "bond": {
+    "headers": [
+      "商品代码",
+      "票息",
+      "收益率%",
+      "到期日",
+      "价格",
+      "1天收益变动",
+      "1天价格变动"
+    ],
+    "rows": [
+      [
+        "CN01Y 1年",
+        "1.07%",
+        "-",
+        "2027年7月15日",
+        "- %",
+        "-",
+        "−0.052 %"
+      ],
+      [
+        "CN02Y 2年",
+        "1.23%",
+        "-",
+        "2028年9月15日",
+        "- %",
+        "-",
+        "−0.016 %"
+      ],
+      [
+        "CN05Y 5年",
+        "1.40%",
+        "-",
+        "2031年7月25日",
+        "- %",
+        "-",
+        "−0.013 %"
+      ],
+      [
+        "CN10Y 10年",
+        "1.66%",
+        "-",
+        "2036年8月15日",
+        "- %",
+        "-",
+        "−0.009 %"
+      ],
+      [
+        "CN20Y 20年",
+        "2.24%",
+        "-",
+        "2046年7月15日",
+        "- %",
+        "-",
+        "−0.003 %"
+      ],
+      [
+        "CN30Y 30年",
+        "2.23%",
+        "-",
+        "2056年6月25日",
+        "- %",
+        "-",
+        "+0.001 %"
+      ]
+    ]
+  },
+  "collections": [
+    {
+      "name": "最活跃",
+      "href": "/markets/stocks-china/market-movers-active/",
+      "image": ""
+    }
+  ]
+}

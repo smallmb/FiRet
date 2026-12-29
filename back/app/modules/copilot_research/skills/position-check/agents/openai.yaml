@@ -1,0 +1,4 @@
+interface:
+  display_name: "持仓检查"
+  short_description: "检查持仓假设和止损距离"
+  default_prompt: "$position-check 检查当前持仓的止损距离与主要风险。"

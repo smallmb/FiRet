@@ -1,0 +1,455 @@
+{
+  "markets/world-economy/index.html": {
+    "title": "经济",
+    "sections": [
+      "概览",
+      "经济趋势",
+      "通货膨胀地图",
+      "GDP增长，同比",
+      "国家/地区",
+      "经济指标热图",
+      "主要指标",
+      "全球工业地图",
+      "新闻",
+      "财经日历"
+    ],
+    "links": [
+      {
+        "code": "CNUR",
+        "name": "中国失业率 CNUR"
+      },
+      {
+        "code": "CNINTR",
+        "name": "中国利率 CNINTR"
+      },
+      {
+        "code": "CNBOT",
+        "name": "中国贸易平衡 CNBOT"
+      }
+    ],
+    "faqs": []
+  },
+  "markets/world-economy/charts-global-trends/index.html": {
+    "title": "全球趋势",
+    "sections": [
+      "经济",
+      "图表",
+      "全球通胀率，同比",
+      "G20通胀率",
+      "全球失业率",
+      "G20失业率排名",
+      "全球工业活动，同比",
+      "G20工业活动领导者",
+      "政府债务对GDP占比",
+      "G20按政府债务占GDP的排名",
+      "GDP增长，同比",
+      "G20 GDP增长最快国家",
+      "基准利率",
+      "G20基准利率"
+    ],
+    "links": [],
+    "faqs": []
+  },
+  "markets/world-economy/charts-gov-debt-and-budget/index.html": {
+    "title": "Government debt and budget",
+    "sections": [
+      "经济",
+      "图表",
+      "Government debt to GDP heatmap",
+      "美国联邦收入、支出和预算平衡",
+      "美国债务和预算平衡",
+      "美国利息支付和支出",
+      "美国高收益利差"
+    ],
+    "links": [
+      {
+        "code": "USGDG",
+        "name": "USA"
+      },
+      {
+        "code": "CNGDG",
+        "name": "中国大陆"
+      },
+      {
+        "code": "DEGDG",
+        "name": "Germany"
+      },
+      {
+        "code": "JPGDG",
+        "name": "日本"
+      },
+      {
+        "code": "GBGDG",
+        "name": "UK"
+      },
+      {
+        "code": "INGDG",
+        "name": "印度"
+      },
+      {
+        "code": "FRGDG",
+        "name": "法国"
+      },
+      {
+        "code": "RUGDG",
+        "name": "俄罗斯"
+      },
+      {
+        "code": "ITGDG",
+        "name": "意大利"
+      },
+      {
+        "code": "CAGDG",
+        "name": "加拿大"
+      }
+    ],
+    "faqs": []
+  },
+  "markets/world-economy/countries/china/index.html": {
+    "title": "中国指标",
+    "sections": [
+      "经济"
+    ],
+    "links": [
+      {
+        "code": "CNGDPYY",
+        "name": "GDP增长"
+      },
+      {
+        "code": "CNINTR",
+        "name": "利率"
+      },
+      {
+        "code": "CNIRYY",
+        "name": "通胀率"
+      },
+      {
+        "code": "CNUR",
+        "name": "失业率"
+      },
+      {
+        "code": "CNBOT",
+        "name": "贸易差额"
+      },
+      {
+        "code": "CNGDG",
+        "name": "政府债务对GDP占比"
+      }
+    ],
+    "faqs": []
+  },
+  "markets/world-economy/countries/united-states/index.html": {
+    "title": "美国指标",
+    "sections": [
+      "经济"
+    ],
+    "links": [
+      {
+        "code": "USGDPYY",
+        "name": "GDP增长"
+      },
+      {
+        "code": "USINTR",
+        "name": "利率"
+      },
+      {
+        "code": "USIRYY",
+        "name": "通胀率"
+      },
+      {
+        "code": "USUR",
+        "name": "失业率"
+      },
+      {
+        "code": "USBOT",
+        "name": "贸易差额"
+      },
+      {
+        "code": "USGDG",
+        "name": "政府债务对GDP占比"
+      }
+    ],
+    "faqs": []
+  },
+  "symbols/ECONOMICS-CNGDP/index.html": {
+    "title": "中国GDP",
+    "sections": [
+      "关键数据点",
+      "指标信息",
+      "相关指标",
+      "常见问题解答"
+    ],
+    "links": [
+      {
+        "code": "CNGDP",
+        "name": "CNGDP"
+      },
+      {
+        "code": "CNEAI",
+        "name": "经济活动指数"
+      },
+      {
+        "code": "CNFYGDPG",
+        "name": "全年GDP增​​长"
+      },
+      {
+        "code": "CNGDPA",
+        "name": "农业GDP"
+      },
+      {
+        "code": "CNGDPC",
+        "name": "建筑业GDP"
+      },
+      {
+        "code": "CNGDPCP",
+        "name": "实际GDP"
+      },
+      {
+        "code": "CNGDPMAN",
+        "name": "制造业GDP"
+      },
+      {
+        "code": "CNGDPMIN",
+        "name": "采矿业GDP"
+      },
+      {
+        "code": "CNGDPPC",
+        "name": "人均GDP"
+      },
+      {
+        "code": "CNGDPPCP",
+        "name": "人均GDP购买力平价"
+      },
+      {
+        "code": "CNGDPQQ",
+        "name": "GDP增长率"
+      },
+      {
+        "code": "CNGDPS",
+        "name": "服务业GDP"
+      },
+      {
+        "code": "CNGDPT",
+        "name": "交通运输业GDP"
+      },
+      {
+        "code": "CNGDPYY",
+        "name": "GDP增长"
+      },
+      {
+        "code": "CNGFCF",
+        "name": "固定资本形成总额"
+      },
+      {
+        "code": "CNGNP",
+        "name": "国民生产总值"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "中国GDP 是什么以及它是如何计算的？",
+        "answer": "计算 中国GDP 的方法之一是将其消费者支出、商业投资、政府支出和净出口相加。"
+      },
+      {
+        "question": "中国GDP 随着时间的推移发生了怎样的变化？",
+        "answer": "本地经济数据正在读取…"
+      },
+      {
+        "question": "中国GDP 相对于世界GDP有多高？",
+        "answer": "本地经济数据正在读取…"
+      },
+      {
+        "question": "什么是 中国人均GDP ？",
+        "answer": "本地经济数据正在读取…"
+      },
+      {
+        "question": "什么是 中国实际GDP ？",
+        "answer": "本地经济数据正在读取…"
+      },
+      {
+        "question": "GDP和实际GDP有什么区别？",
+        "answer": "由于GDP衡量一个经济体的产出，因此它会受到通胀压力。因此，实际GDP是衡量一个根据通货膨胀调整的经济体产出的指标。"
+      },
+      {
+        "question": "中国GDP 的历史最高价是多少？",
+        "answer": "本地经济数据正在读取…"
+      },
+      {
+        "question": "中国GDP 的历史最低价是多少？",
+        "answer": "本地经济数据正在读取…"
+      }
+    ]
+  },
+  "symbols/ECONOMICS-USINTR/index.html": {
+    "title": "美国利率",
+    "sections": [
+      "关键数据点",
+      "指标信息",
+      "相关指标",
+      "美国利率报告历史记录"
+    ],
+    "links": [
+      {
+        "code": "USINTR",
+        "name": "USINTR"
+      },
+      {
+        "code": "USBBS",
+        "name": "银行资产负债表"
+      },
+      {
+        "code": "USCBBS",
+        "name": "央行资产负债表"
+      },
+      {
+        "code": "USEFFR",
+        "name": "联邦基金有效利率"
+      },
+      {
+        "code": "USFBI",
+        "name": "境外债券投资"
+      },
+      {
+        "code": "USFCAS",
+        "name": "联邦资本账户盈余"
+      },
+      {
+        "code": "USFER",
+        "name": "外汇储备"
+      },
+      {
+        "code": "USINBR",
+        "name": "银行同业拆借利率"
+      },
+      {
+        "code": "USLPS",
+        "name": "向私营板块提供的贷款"
+      },
+      {
+        "code": "USM0",
+        "name": "货币供应量M0"
+      },
+      {
+        "code": "USM1",
+        "name": "货币供应量M1"
+      },
+      {
+        "code": "USM2",
+        "name": "货币供应量M2"
+      },
+      {
+        "code": "USPDG",
+        "name": "私人债务与GDP之比"
+      },
+      {
+        "code": "USPFR",
+        "name": "代理基金利率"
+      },
+      {
+        "code": "USRR",
+        "name": "回购利率"
+      },
+      {
+        "code": "USSECOFR",
+        "name": "担保隔夜融资利率"
+      }
+    ],
+    "faqs": []
+  },
+  "symbols/ECONOMICS-USIRYY/index.html": {
+    "title": "美国通货膨胀率同比",
+    "sections": [
+      "关键数据点",
+      "指标信息",
+      "相关指标",
+      "美国通货膨胀率同比报告历史记录"
+    ],
+    "links": [
+      {
+        "code": "USIRYY",
+        "name": "USIRYY"
+      },
+      {
+        "code": "USCCP",
+        "name": "核心消费价格"
+      },
+      {
+        "code": "USCCPI",
+        "name": "核心CPI"
+      },
+      {
+        "code": "USCIR",
+        "name": "核心通胀率同比"
+      },
+      {
+        "code": "USCIRMM",
+        "name": "核心通胀率月环比"
+      },
+      {
+        "code": "USCPCEPI",
+        "name": "核心PCE价格指数"
+      },
+      {
+        "code": "USCPCEPIAC",
+        "name": "核心PCE价格指数年度变化"
+      },
+      {
+        "code": "USCPCEPIMM",
+        "name": "核心PCE价格指数环比"
+      },
+      {
+        "code": "USCPCEPQQ",
+        "name": "核心PCE价格环比"
+      },
+      {
+        "code": "USCPI",
+        "name": "消费者价格指数"
+      },
+      {
+        "code": "USCPIHU",
+        "name": "CPI住房公用事业"
+      },
+      {
+        "code": "USCPIM",
+        "name": "CPI中位数"
+      },
+      {
+        "code": "USCPIT",
+        "name": "CPI运输"
+      },
+      {
+        "code": "USCPITM",
+        "name": "CPI截尾平均值"
+      },
+      {
+        "code": "USCPPI",
+        "name": "核心生产者价格指数"
+      },
+      {
+        "code": "USCPPMM",
+        "name": "核心生产者价格环比"
+      },
+      {
+        "code": "USCPPYY",
+        "name": "核心生产者价格同比"
+      },
+      {
+        "code": "USCPSA",
+        "name": "经季节性调整的CPI"
+      },
+      {
+        "code": "USEI",
+        "name": "能源通胀"
+      },
+      {
+        "code": "USEP",
+        "name": "出口价格"
+      },
+      {
+        "code": "USEPMM",
+        "name": "出口价格环比"
+      }
+    ],
+    "faqs": []
+  }
+}

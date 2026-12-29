@@ -1,0 +1,4 @@
+interface:
+  display_name: "新闻摘要"
+  short_description: "合并新闻主题并解释影响"
+  default_prompt: "$news-digest 总结当前标的近一个月的重要新闻。"

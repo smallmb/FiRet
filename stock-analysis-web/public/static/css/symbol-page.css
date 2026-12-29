@@ -1,0 +1,85 @@
+/* 股票下钻页沿用原站容器和字体，仅恢复原来由运行脚本生成的内容。 */
+/* 紧凑详情的面包屑在首屏避开悬浮导航，背景与滚动内容仍延伸到窗口顶部。 */
+.page-body.search-page.index-page{padding-top:var(--site-header-height,64px);box-sizing:border-box}
+.local-symbol-chart{width:100%;height:100%;min-height:390px;position:relative;color:#131722;overflow:hidden}.local-symbol-chart svg{display:block;width:100%;height:100%;min-height:390px}.local-chart-tooltip{position:absolute;display:none;pointer-events:none;z-index:4;padding:10px 12px;border:1px solid #e0e3eb;border-radius:8px;background:#fff;box-shadow:0 4px 14px #0001;font:12px/1.8 -apple-system,"Microsoft YaHei",sans-serif;white-space:nowrap}.local-chart-crosshair{stroke:#9598a1;stroke-width:1;stroke-dasharray:4 4;pointer-events:none}.local-data-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#787b86;font-size:11px;line-height:1.6;margin:8px 0 20px}.local-data-caption a{color:#787b86;text-decoration:underline}.local-financial-plot{display:flex;align-items:flex-end;justify-content:space-evenly;gap:18px;min-height:180px;height:100%;padding:25px 12px 12px;box-sizing:border-box}.local-financial-column{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:8px;height:140px;flex:1;min-width:30px}.local-financial-column i{display:block;min-height:3px;width:min(46px,70%);border-radius:3px 3px 0 0;background:#2962ff}.local-financial-column span{font-size:11px;color:#787b86;white-space:nowrap}.local-financial-column strong{font-size:12px;font-weight:500;white-space:nowrap}.local-financial-panel{border:1px solid #e0e3eb;border-radius:12px;padding:22px;margin:20px 0}.local-financial-panel h2{font-size:23px;font-weight:600;margin:0 0 20px}.local-financial-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.local-financial-summary article{min-width:0}.local-financial-summary h3{font-size:16px;font-weight:500;margin:0}.local-financial-summary p{color:#787b86;font-size:12px}.local-financial-summary strong{font-size:22px;font-weight:500}.local-financial-table{border-collapse:collapse;width:100%;font-size:14px}.local-financial-table td,.local-financial-table th{padding:14px 10px;border-bottom:1px solid #e0e3eb;text-align:right}.local-financial-table th:first-child,.local-financial-table td:first-child{text-align:left}.local-symbol-note{border:1px solid #e0e3eb;border-radius:10px;padding:20px;color:#787b86;font-size:14px;line-height:1.8}.local-symbol-note a{color:#2962ff}.local-selected-range{background:#f0f3fa!important;border-radius:8px}.local-card-clickable{cursor:pointer}.local-card-clickable:focus-visible{outline:2px solid #2962ff;outline-offset:3px}.local-technical-values{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.local-technical-values div{border-top:1px solid #e0e3eb;padding:12px 4px;font-size:13px}.local-technical-values span{display:block;color:#787b86;margin-bottom:9px}.local-technical-values strong{font-weight:500;font-size:20px}.local-stock-news{display:grid;gap:0}.local-stock-news a{display:block;padding:20px 0;border-bottom:1px solid #e0e3eb;color:inherit;text-decoration:none}.local-stock-news strong{font-size:18px;line-height:1.5}.local-stock-news span{display:block;color:#787b86;margin-top:9px;font-size:12px}@media(max-width:700px){.local-symbol-chart,.local-symbol-chart svg{min-height:290px}.local-financial-summary{grid-template-columns:1fr}.local-technical-values{grid-template-columns:repeat(2,1fr)}.local-financial-panel{padding:16px}.local-financial-table{font-size:12px}.local-financial-table td{padding:12px 4px}}
+
+/* 年度和季度历史柱状图共用实际报告期，不填造缺失年份。 */
+.local-history-plot{gap:8px;padding:12px 5px;min-height:170px}.local-history-plot .local-financial-column{height:155px;min-width:26px}.local-history-pair{height:135px;display:flex;gap:3px;align-items:flex-end;justify-content:center;width:100%}.local-history-pair i{width:16px;max-width:40%;flex:none}.local-history-legend{font-size:11px;color:#2962ff;padding:4px 10px}.local-history-legend span{color:#99aef5}.local-history-plot .local-financial-column>span{font-size:10px}
+
+/* 指数详情沿用原站图表区域，并为真实行情图增加轻量工具栏。 */
+/* 指数详情需要完整页面滚动，避免全屏模板样式让页脚盖住图表控件。 */
+html:has(body.search-page.index-page):not(.replica-home-page){height:auto!important;min-height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:auto}
+body.search-page.index-page{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:auto}
+body.search-page.index-page .tv-main{height:auto!important;min-height:100vh!important;max-height:none!important;overflow:visible!important}
+.local-index-chart-area{display:flex!important;flex-direction:column;min-height:320px;height:clamp(320px,44vh,480px);position:relative}
+.local-index-chart-area>[data-local-index-chart="true"],.local-index-chart-area>[data-local-stock-chart="true"]{flex:1;min-height:0;width:100%;height:auto!important}
+.local-index-chart-toolbar{min-height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #f0f3fa}
+.local-index-chart-styles{display:flex;align-items:center;gap:4px}
+.local-index-chart-styles button{min-height:30px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#6a6d78;font:12px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer}
+.local-index-chart-styles button:hover,.local-index-chart-styles button[aria-pressed="true"]{background:#f0f3fa;color:#131722;font-weight:600}
+.local-index-chart-source{overflow:hidden;color:#787b86;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.local-index-chart-empty{position:absolute;inset:40px 0 0;display:grid;place-items:center;background:#fff;color:#787b86;font-size:13px}
+.local-index-chart-empty[hidden]{display:none}
+.local-index-period-name,.local-index-period-change{display:block;text-align:center}
+.local-index-period-change{margin-top:3px;font-size:11px}
+
+/* 个股文章沿用页面明暗主题，并在窄屏限制正文行宽。 */
+.local-news-article { max-width: 760px; margin: 20px auto 48px; padding: 0 20px; }
+.local-news-article h2 { margin: 12px 0 18px; font-size: clamp(24px, 4vw, 40px); line-height: 1.35; }
+.local-news-article p { margin: 16px 0; line-height: 1.8; white-space: pre-line; }
+.local-news-article a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.local-news-article footer { margin-top: 24px; }
+.local-news-related, .local-news-pages { display: flex; flex-wrap: wrap; gap: 14px; }
+.local-news-pages, .local-news-status { padding: 16px 0; }
+.local-news-empty { padding: 12px 0; border-block-end: 1px solid #787b864d; color: #787b86; }
+/* 概览优先显示主图，跨度按钮在暗色主题下沿用 FiReT 的高对比度配色。 */
+.local-overview-logo-empty:not([hidden]) {
+  display: grid; position: absolute; inset: 0; place-items: center;
+  border-radius: 50%; background: #787b8626; color: #8b91a1;
+}
+.local-stock-overview-header .symbol-EbdPVELD > .logo-EbdPVELD {
+  position: relative;
+  display: flex;
+  flex: 0 0 150px;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.local-stock-overview-header .local-stock-company-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+.local-overview-session-empty [class*="icon-Lm7jMMfj"] { display: none; }
+[data-qa-id="symbol-page-news-section-content"] .local-stock-news a { padding: 12px 0; border-color: #787b864d; }
+[data-qa-id="symbol-page-news-section-content"] .local-stock-news a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+[data-qa-id="symbol-page-news-section-content"] .local-stock-news span { margin: 0 0 4px; }
+[data-qa-id="symbol-page-news-section-content"] .local-stock-news strong { font-size: 16px; }
+.local-rating-status { margin: 12px 0; text-align: center; }
+.local-rating-method { max-width: 760px; margin: 8px auto 24px; padding: 0 16px; line-height: 1.65; }
+.local-rating-method summary { cursor: pointer; }
+/* 桌面将三种信号并排展示，窄屏继续使用原组件的纵向排列。 */
+@media (min-width: 850px) {
+  .technicals-root [class*="speedometersContainer-"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+  .technicals-root [class*="speedometerWrapper-"] {
+    grid-area: auto;
+    order: 0;
+    justify-self: center;
+  }
+}
+
+/* 股票页头按 TradingView 固定右侧工具栏宽度收窄内容区。 */
+@media (min-width: 768px) {
+  .local-stock-overview-header { width: calc(100% - 60px); }
+}

@@ -1,0 +1,5 @@
+# 本地源地址和 API 凭据只保存在开发机。
+.env
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,0 +1,69 @@
+/* 指数首页样式独立作用域，避免覆盖中国市场及其他快照分区。 */
+.market-index-hero { color:var(--tv-chart-text); }
+/* 首页摘要使用原站卡片、周期与工具按钮样式，数据来源文字放在原有分区留白中。 */
+.market-indices-ready { position:relative; }
+.market-index-panel { position:relative; min-width:0; }
+.market-index-ribbon { position:relative; margin-bottom:40px; }
+.market-index-cards { scrollbar-width:none; scroll-behavior:smooth; }
+.market-index-cards::-webkit-scrollbar { display:none; }
+.market-index-symbol-icon { display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#173f74;color:#fff;font-size:10px;font-weight:700;overflow:hidden; }
+/* 涨跌标识按用户习惯采用红涨绿跌，曲线保留独立的时段配色。 */
+.market-index-change { color:#f23645; }
+.market-index-change.is-negative { color:#089981; }
+.market-index-name:hover { color:var(--color-link); }
+.market-index-arrow { position:absolute;z-index:3;top:50%;transform:translateY(-50%);display:grid;place-items:center; }
+.market-index-arrow.previous { left:-16px; }
+.market-index-arrow.previous svg { transform:rotate(180deg); }
+.market-index-arrow.next { right:-16px; }
+.market-index-arrow[hidden] { display:none; }
+.market-index-plot-wrap { position:relative; }
+.market-index-plot { height:320px;width:100%; }
+.market-index-legend[hidden],.market-index-empty[hidden] { display:none; }
+.market-index-empty { position:absolute;inset:0;display:grid;place-items:center;margin:0;background:var(--tv-chart-bg);font-size:14px;color:var(--tv-chart-muted); }
+.market-index-footnote { position:absolute;left:0;right:0;top:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:12px;color:var(--tv-chart-muted);font-size:11px;line-height:18px; }
+.market-index-footnote .replica-chart-data-note { font:inherit;margin:0;color:inherit; }
+.market-index-footnote a { color:inherit; }
+.local-index-chart-area { display:flex!important; flex-direction:column; min-height:0; position:relative; }
+.local-index-chart-area > [data-local-index-chart="true"] { flex:1; min-height:0; width:100%; height:auto!important; }
+.local-index-chart-toolbar { min-height:40px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--tv-chart-border); }
+.local-index-chart-styles { display:flex; align-items:center; gap:4px; }
+.local-index-chart-styles button { min-height:30px; padding:0 10px; border:0; border-radius:6px; background:transparent; color:var(--tv-chart-muted); font-size:12px; cursor:pointer; }
+.local-index-chart-styles button:hover,.local-index-chart-styles button[aria-pressed="true"] { background:var(--tv-chart-hover); color:var(--tv-chart-text); font-weight:600; }
+.local-index-chart-source { overflow:hidden; color:var(--tv-chart-muted); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.local-index-chart-empty { position:absolute; inset:40px 0 0; display:grid; place-items:center; background:var(--tv-chart-bg); color:var(--tv-chart-muted); font-size:13px; }
+.local-index-chart-empty[hidden] { display:none; }
+.local-index-period-name,.local-index-period-change { display:block; text-align:center; }
+.local-index-period-change { margin-top:3px; font-size:11px; }
+/* 原生弹层复用图表及控件；关闭后原位置和当前选择均保留。 */
+.market-index-dialog { box-sizing:border-box; color:var(--tv-chart-text); border:1px solid var(--tv-chart-border); border-radius:16px; padding:24px; background:var(--tv-chart-bg); box-shadow:0 8px 40px var(--tv-chart-shadow); }
+.market-index-dialog { width:calc(100vw - 48px); max-width:none; height:calc(100vh - 48px); max-height:none; }
+.market-index-dialog::backdrop { background:#0007; }
+.market-index-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:24px; font-size:20px; }
+.market-index-dialog-heading button { border:0; background:none; font-size:28px; line-height:28px; cursor:pointer; color:inherit; }
+.market-index-dialog .market-index-panel { height:calc(100% - 60px); display:flex; flex-direction:column; }
+.market-index-dialog .market-index-ribbon { flex:none; margin-bottom:24px; }
+.market-index-dialog .market-index-plot-wrap { flex:1; min-height:120px; }
+.market-index-dialog .market-index-plot { height:100%; }
+.market-index-dialog .market-index-toolbar, .market-index-dialog .market-index-footnote { flex:none; }
+.market-region-dialog { border:0; padding:0; margin:auto; max-height:calc(100% - 40px); color:var(--color-content-primary-neutral-bold); }
+.market-region-dialog:not([open]) { display:none; }
+.market-region-dialog::backdrop { background:var(--color-other-modal-background); }
+.market-region-results { min-height:0; }
+.market-region-dialog .icon-WRM8DFtu { border-radius:50%; overflow:hidden; }
+/* 旧快照的暗色灰阶为 #1a1a1a；本组件按当前原站实测的 #222 还原悬停。 */
+:root[data-theme="dark"] .market-index-hero, :root[data-theme="dark"] .market-region-dialog { --color-bg-primary-hover:#222; --tv-color-market-dialog-item-background-hover:#222; }
+.market-region-dialog .column-TsGgk6s6 a:focus-visible .container-_kQeDFSj { outline:2px solid var(--color-focus-outline-color-blue); outline-offset:-2px; }
+.market-index-symbol-icon { text-align:center; overflow:hidden; }
+@media (max-width:767px) {
+  .market-index-cards { gap:12px; }
+  .market-index-card, .market-index-all { flex-basis:250px; min-width:250px; }
+  .market-index-ribbon { margin-bottom:24px; }
+  .market-index-arrow.next { right:0; }
+  .market-index-plot { height:280px; }
+  .market-index-toolbar { flex-wrap:wrap; margin-top:24px; }
+  .market-index-ranges { overflow-x:auto; width:100%; }
+  .market-index-ranges button { font-size:14px; padding:0 12px; }
+  .market-index-actions { margin-left:auto; }
+  .market-index-footnote { font-size:10px; }
+  .market-index-dialog { width:calc(100vw - 16px); height:calc(100vh - 16px); padding:16px; }
+}

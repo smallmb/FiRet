@@ -1,0 +1,32 @@
+# 排除依赖、构建输出和测试报告。
+**/node_modules/
+**/dist/
+**/coverage/
+**/test-results/
+**/playwright-report/
+
+# 排除本地凭据、虚拟环境和 Python 运行缓存。
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.idea/
+
+# 忽略本机数据库数据、下载包和运行日志。
+.runtime/
+
+# 排除 TypeScript 生成的增量构建缓存。
+**/*.tsbuildinfo
+
+# Local collector state and editor metadata
+/back/var/
+**/.ego/
+# 根目录的界面复刻工具工作区（前端目录下已跟踪的同名文件不受影响）
+/.layout-clone/
+**/*.log
+**/*.sqlite3
+**/*.sqlite3-wal
+**/*.sqlite3-shm
