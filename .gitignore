@@ -30,3 +30,6 @@
 **/*.sqlite3
 **/*.sqlite3-wal
 **/*.sqlite3-shm
+
+# 毕业设计交接材料仅保留在本机。
+/docs/毕业设计/
