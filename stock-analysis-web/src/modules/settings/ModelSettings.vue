@@ -5,6 +5,7 @@ import { CheckCircle2, Eye, EyeOff, RefreshCw, Unplug } from '@lucide/vue'
 import { AlertDialogRoot, AlertDialogTrigger, AlertDialogPortal, AlertDialogOverlay, AlertDialogContent,
   AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction } from 'reka-ui'
 import { requestRaw } from '../../platform/http'
+import AppSelect from '../../components/ui/AppSelect.vue'
 
 type Settings = { configured: boolean; base_url: string; model: string; embedding_model: string }
 type Action = 'GET' | 'PUT' | 'DELETE' | 'list' | 'test'
@@ -28,6 +29,14 @@ const ready = computed(() => canList.value && !!model.value.trim() && !busy.valu
 const useList = computed(() => models.value.length > 0 && !manual.value)
 const changed = computed(() => !!key.value || base.value !== saved.value.base_url
   || model.value !== saved.value.model || embedding.value !== saved.value.embedding_model)
+const modelOptions = computed(() => {
+  const values = [...new Set([...models.value, ...(model.value ? [model.value] : [])])]
+  return values.map(value => ({ value, label: value }))
+})
+const embeddingOptions = computed(() => [
+  { value: '', label: '不启用，使用文本检索' },
+  ...[...new Set([...(embedding.value ? [embedding.value] : []), ...models.value])].map(value => ({ value, label: value })),
+])
 let timer: ReturnType<typeof setTimeout> | undefined
 let listing: AbortController | undefined
 let keyAddress = ''
@@ -203,20 +212,12 @@ onMounted(()=>void syncPlan())
       <p v-if="listMessage" role="alert" class="error">{{ listMessage }}</p>
       <div class="fields">
         <label>聊天模型
-          <select v-if="useList" v-model="model" required aria-describedby="chat-model-help">
-            <option disabled value="">选择聊天模型</option>
-            <option v-if="model && !models.includes(model)" :value="model">{{ model }}</option>
-            <option v-for="item in models" :key="item" :value="item">{{ item }}</option>
-          </select>
+          <AppSelect v-if="useList" v-model="model" label="聊天模型" :options="modelOptions" />
           <input v-else v-model="model" required maxlength="512" placeholder="选择或输入模型名" spellcheck="false" aria-describedby="chat-model-help" />
           <small id="chat-model-help" class="field-help">用于助手回答、会话标题和新闻分析。思考强度取决于模型服务支持情况。</small>
         </label>
         <label>向量模型<span class="optional">可选</span>
-          <select v-if="useList" v-model="embedding" aria-describedby="embedding-model-help">
-            <option value="">不启用，使用文本检索</option>
-            <option v-if="embedding && !models.includes(embedding)" :value="embedding">{{ embedding }}</option>
-            <option v-for="item in models" :key="item" :value="item">{{ item }}</option>
-          </select>
+          <AppSelect v-if="useList" v-model="embedding" label="向量模型" :options="embeddingOptions" />
           <input v-else v-model="embedding" maxlength="512" placeholder="留空使用文本检索" spellcheck="false" aria-describedby="embedding-model-help" />
           <small id="embedding-model-help" class="field-help">用于新闻事件的语义检索与匹配，留空时使用文本检索。</small>
         </label>
@@ -245,7 +246,11 @@ onMounted(()=>void syncPlan())
     <p>后端运行时每 5 分钟轮询一次，每轮最多一次 API 请求。仅使用已保存的模型，可能产生费用。</p>
     <fieldset v-if="schedule" :disabled="savingPlan">
       <div class="fields">
-        <label>核验状态<select v-model="schedule.plan.enabled"><option :value="false">关闭</option><option :value="true">开启</option></select></label>
+        <label>核验状态
+          <AppSelect :model-value="schedule.plan.enabled ? 'on' : 'off'" label="核验状态"
+            :options="[{ value: 'off', label: '关闭' }, { value: 'on', label: '开启' }]"
+            @update:model-value="value => schedule && (schedule.plan.enabled = value === 'on')" />
+        </label>
         <label>证券代码<input v-model="symbols" placeholder="SSE:600284, SZSE:002350" :required="schedule.plan.enabled" /></label>
         <label>每日自动请求上限<input v-model.number="schedule.plan.daily" type="number" min="1" max="200" required /></label>
         <label>每批新闻数<input v-model.number="schedule.plan.batch" type="number" min="1" max="3" required /></label>
@@ -267,9 +272,10 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .head { align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
 h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
 p, .catalog, .optional { margin: 0; color: var(--muted); }
-.state { white-space: nowrap; border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px; color: var(--muted); }
-.state.active { color: #089981; border-color: currentColor; }
+.state { white-space: nowrap; color: var(--muted); font-size: 13px; }
+.state.active { color: #089981; }
 .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.fields :deep(.select-trigger) { margin-top: 7px; }
 label { display: block; min-width: 0; font-weight: 600; }
 .optional, .hint { font-weight: 400; font-size: 12px; }
 .optional { margin-left: 6px; }

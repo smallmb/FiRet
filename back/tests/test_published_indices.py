@@ -63,15 +63,15 @@ class PublishedIndexTests(TestCase):
         self.assertIsNone(_published_index(self.session, self.dimension, MainlandIndexIntradayBar,
                                            MainlandIndexDailyBar, moment(29, 10)))
 
-    def test_market_overview_starts_with_market_tool(self):
+    def test_market_overview_provides_skill_without_forcing_tool(self):
         request = build_request({"page": {"path": "/markets/china/", "title": "中国市场"},
             "skill_id": "market-overview", "messages": [
                 {"role": "user", "parts": [{"type": "text", "text": "概述当前市场表现和主要驱动因素。"}]}]})
-        self.assertTrue(request["research"]["require_tool"])
-        self.assertEqual(request["research"]["first_tool"], "market_snapshot")
-        self.assertEqual(request["research"]["context"]["market"], "CN")
+        self.assertNotIn("require_tool", request["research"])
+        self.assertNotIn("first_tool", request["research"])
+        self.assertIn("所选技能工作流程", request["instructions"])
 
-    def test_market_scope_follows_explicit_comparison(self):
+    def test_market_scope_is_not_guessed_from_keywords(self):
         request = build_request({"page": {"path": "/markets/china/", "title": "中国市场"},
             "messages": [{"role": "user", "parts": [{"type": "text", "text": "比较 A股和港股的市场表现"}]}]})
-        self.assertEqual(request["research"]["context"]["market"], "all")
+        self.assertNotIn("market", request["research"]["context"])

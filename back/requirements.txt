@@ -6,6 +6,7 @@ pandas>=2,<4
 TA-Lib==0.6.8
 PyYAML>=6,<7
 beautifulsoup4>=4.12,<5
+trafilatura>=2,<3
 python-dotenv
 akshare==1.18.96
 SQLAlchemy>=2.0,<3.0
@@ -14,3 +15,8 @@ alembic>=1.13,<2.0
 APScheduler>=3.10,<4.0
 exchange-calendars==4.13.2
 uvicorn[standard]
+python-docx>=1.1,<2
+python-pptx>=1.0,<2
+openpyxl>=3.1,<4
+xlrd>=2.0,<3
+striprtf>=0.0.28,<1

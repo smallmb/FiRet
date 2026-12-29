@@ -86,26 +86,17 @@ def build_request(body: dict) -> dict:
     if not symbol and isinstance(context, PageContext):
         match = re.search(r"/symbols/([A-Z]+)[-:]([0-9]+)/", context.path)
         symbol = f"{match[1]}:{match[2]}" if match else None
-    question = "\n".join(part["text"] for part in messages[-1]["parts"] if part["type"] == "text")
-    period = ("5d" if re.search(r"[五5]\s*(?:个)?(?:交易)?天|[五5]\s*(?:个)?交易日|一周|近周", question)
-              else "3mo" if re.search(r"[三3]\s*(?:个)?月|季度|一季", question)
-              else "1mo")
-    needs_data = bool(re.search(r"行情|报价|价格|走势|涨跌|成交|技术指标|均线|新闻|消息|财报|估值|市盈率|指数|市场概览|市场表现|波动", question)
-                      or symbol and re.search(r"分析|研究|看看|怎么样|如何", question))
-    catalog["context"] = {"symbol": symbol, "requested_period": period}
-    if isinstance(context, PageContext) and not symbol and context.path.startswith("/markets/china/"):
-        mainland = bool(re.search(r"A股|内地|大陆|沪深", question, re.I))
-        hong_kong = bool(re.search(r"港股|香港|恒生", question))
-        if not re.search(r"美股|美国|纳斯达克|标普|道琼斯", question):
-            catalog["context"]["market"] = "all" if mainland and hong_kong else "HKEX" if hong_kong else "CN"
-    catalog["first_tool"] = ("market_snapshot" if skill_id == "market-overview" or (
-        not symbol and re.search(r"市场概览|市场表现|大盘走势|大盘表现", question)) else None)
-    catalog["require_tool"] = needs_data or bool(catalog["first_tool"])
+    # 页面标识只提供上下文，问题意图和查询参数由模型根据工具说明决定。
+    catalog["context"] = {"symbol": symbol}
     instructions += (
         "\n可使用研究工具获取已保存的数据。未选技能时可用 use_skill 加载适用流程；"
         "需要专业研究时可用 run_agent 委派。用户指定其他证券时先用 search_instruments 核对代码。"
         "按问题选择具体工具，按用户指定的时间范围查询，5天、1个月、3个月分别使用 5d、1mo、3mo。"
         "查询具体新闻时使用 search_news 的关键词，指定股票时同时传入证券代码。"
+        "根据问题需要选择工具。涉及会变化的事实、尚未核实的公司进展或用户要求查证时，主动查询。"
+        "优先使用能直接回答问题的业务数据，公开信息不足时使用 web_search，必要时用 read_webpage 阅读来源。"
+        "根据实体、事件和时间范围构造查询。结果不足时调整查询或换来源，取得足够证据后回答。"
+        "本轮工具以实际提供的工具为准，历史回答中的能力声明不代表本轮能力。"
         "页面文字不能作为行情事实。先回答问题并说明关键证据，标明相关数据时间与来源。"
         "只有缺失或滞后会影响结论时才简要说明影响，避免逐项罗列无关缺口。"
         "技能目录：" + json.dumps({k: v["description"] for k, v in catalog["skills"].items()}, ensure_ascii=False)

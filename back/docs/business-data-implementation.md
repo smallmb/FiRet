@@ -141,7 +141,7 @@ LLM 提供商未决定：仅建情绪结果结构，`fact_news_sentiment` 保持
 ### 下一批运行命令（PowerShell，先 dry-run）
 
 ```powershell
-cd 'back'
+cd 'D:\veiw agnet\back'
 .\.venv\Scripts\python.exe -m scripts.expand_coverage --market CN --kind financial_metrics --limit 20 --dry-run
 .\.venv\Scripts\python.exe -m scripts.expand_coverage --market CN --kind financial_metrics --limit 20
 .\.venv\Scripts\python.exe -m scripts.expand_coverage --market HK --kind financial_metrics --limit 20
@@ -165,7 +165,7 @@ cd 'back'
 
 ## 2026-11-05：非 AI 数据缺口补全（第三阶段）
 
-本次直接修改了本地 `back` 的采集和查询服务。**未改动 AI、新闻情绪和原有 A/H/指数日 K 表**。
+本次直接修改了本地 `D:\veiw agnet\back` 的采集和查询服务。**未改动 AI、新闻情绪和原有 A/H/指数日 K 表**。
 
 ### 核心数据来源与清洗口径
 
@@ -237,7 +237,7 @@ GET /api/v1/stocks/BSE:920000/technical-rating?interval=1D
 ### 继续批量扩展：PowerShell 手动运行
 
 ```powershell
-cd 'back'
+cd 'D:\veiw agnet\back'
 
 # 北交所剩余个股财务指标与档案
 .\.venv\Scripts\python.exe -m scripts.expand_market_gaps --market BSE --kind financial_metrics --limit 30
@@ -290,7 +290,7 @@ cd 'back'
 
 验证结果：港股估值的非真实交易日数为 0；资产负债指标负数异常为 0；数据库所有已填的正式披露日期未晚于 2026-11-05。注意有些财报元数据缺失公告日期，不能以缺失日期推断已经公开。
 
-### 分批任务（在 back 中运行）
+### 分批任务（在 D:\\veiw agnet\\back 中运行）
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.expand_coverage --market HK --kind valuation_rows --limit 12 --dry-run

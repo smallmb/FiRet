@@ -27,22 +27,53 @@ export function skillCursorHint(skill: CopilotSkill): string {
 const mediaByExtension: Record<string, string> = {
   txt: 'text/plain', log: 'text/plain', md: 'text/markdown', csv: 'text/csv', json: 'application/json',
   xml: 'application/xml', yaml: 'application/yaml', yml: 'application/yaml',
+  tsv: 'text/tab-separated-values', html: 'text/html', htm: 'text/html',
+  // 配置和代码文件仅作为文本资料发送。
+  toml: 'text/plain', sql: 'text/plain', ini: 'text/plain', py: 'text/plain', js: 'text/plain',
+  ts: 'text/plain', tsx: 'text/plain', jsx: 'text/plain', vue: 'text/plain', css: 'text/plain',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  xls: 'application/vnd.ms-excel', rtf: 'application/rtf',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
 }
 
-// 复用 SDK 的附件生命周期，限制可发送的格式和大小。
+// 保存已读取的文件数据，发送时直接复用，避免重复读取。
+const preparedFiles = new WeakMap<File, string>()
+
+// 分段转换以避免大数组展开时超出函数参数限制。
+function bytesToBase64(bytes: Uint8Array): string {
+  const parts: string[] = []
+  for (let offset = 0; offset < bytes.length; offset += 8192) {
+    parts.push(String.fromCharCode(...bytes.subarray(offset, offset + 8192)))
+  }
+  return btoa(parts.join(''))
+}
+
+// 复用 SDK 的附件生命周期，读取进度用于输入区的准备动画。
 export const copilotAttachments: AttachmentAdapter = {
   accept: Object.keys(mediaByExtension).map(ext => '.' + ext).join(','),
-  async add({ file }): Promise<PendingAttachment> {
+  async *add({ file }): AsyncGenerator<PendingAttachment, void> {
     const media = mediaByExtension[file.name.split('.').at(-1)?.toLowerCase() || '']
-    if (!media) throw new Error('不支持此文件格式。')
+    if (!media) throw new Error('不支持此文件格式，请使用 Word（DOCX）、Excel（XLSX、XLS）、PPTX、RTF、PDF、图片或文本。')
     if (file.size > 3 * 1024 * 1024) throw new Error('单个附件不能超过 3 MB。')
-    return { id: crypto.randomUUID(), type: media.startsWith('image/') ? 'image' : 'document', name: file.name,
-      contentType: media, file, status: { type: 'requires-action', reason: 'composer-send' } }
+    const attachment: PendingAttachment = { id: crypto.randomUUID(), type: media.startsWith('image/') ? 'image' : 'document',
+      name: file.name, contentType: media, file, status: { type: 'requires-action', reason: 'composer-send' } }
+    yield { ...attachment, status: { type: 'running', reason: 'uploading', progress: 0 } }
+    const bytes = new Uint8Array(file.size)
+    const chunkSize = 64 * 1024
+    for (let offset = 0; offset < file.size; offset += chunkSize) {
+      const chunk = new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer())
+      bytes.set(chunk, offset)
+      yield { ...attachment, status: { type: 'running', reason: 'uploading', progress: Math.round((offset + chunk.length) / file.size * 100) } }
+    }
+    preparedFiles.set(file, `data:${media};base64,${bytesToBase64(bytes)}`)
+    yield attachment
   },
   async send(attachment, options): Promise<CompleteAttachment> {
     const media = attachment.contentType || 'application/octet-stream'
-    const url = await new Promise<string>((resolve, reject) => {
+    if (options?.signal?.aborted) throw options.signal.reason
+    const url = preparedFiles.get(attachment.file) ?? await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       const abort = () => reader.abort()
       if (options?.signal?.aborted) { reject(options.signal.reason); return }

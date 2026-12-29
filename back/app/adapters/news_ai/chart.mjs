@@ -11,7 +11,7 @@ function safeError(error) {
   return '模型服务暂不可用，请检查模型配置后重试。'
 }
 
-const textTypes = new Set(['text/plain', 'text/markdown', 'text/csv', 'application/json', 'text/xml', 'application/xml', 'application/yaml'])
+const textTypes = new Set(['text/plain', 'text/markdown', 'text/csv', 'text/tab-separated-values', 'text/html', 'application/json', 'text/xml', 'application/xml', 'application/yaml'])
 
 // 文本附件转为用户资料，图片和 PDF 保留为模型文件部分。
 function prepareAttachments(messages) {
@@ -35,19 +35,27 @@ try {
   const cancellation = new AbortController()
   process.once('SIGTERM', () => cancellation.abort())
   process.once('SIGINT', () => cancellation.abort())
+  const modelMessages = await convertToModelMessages(prepareAttachments(messages))
   const result = streamText({
     model,
     ...reasoning,
     abortSignal: cancellation.signal,
     system: instructions,
-    messages: await convertToModelMessages(prepareAttachments(messages)),
+    messages: modelMessages,
     ...(research ? { tools: researchTools(research, model, reasoning), stopWhen: isStepCount(8) } : {}),
-    // 最后一步只整理已有证据，避免工具执行完后直接结束而没有结论。
-    ...(research ? { prepareStep: ({ stepNumber }) => {
-      if (stepNumber >= 7) return { toolChoice: 'none' }
-      if (stepNumber === 0 && research.require_tool) return { toolChoice: research.first_tool
-        ? { type: 'tool', toolName: research.first_tool } : 'required' }
-      return {}
+    // 模型按问题和工具说明选择调用，最后一步整理已取得的证据。
+    ...(research ? { prepareStep: ({ stepNumber, steps }) => {
+      if (stepNumber < 7) return {}
+      // 最后一步将实际工具结果交给模型，明确要求基于已有资料作答。
+      const evidence = steps.flatMap(step => step.toolResults.map(result => ({
+        tool: result.toolName, output: result.output,
+      })))
+      return {
+        toolChoice: 'none',
+        messages: [...modelMessages, { role: 'user', content:
+          '研究工具已执行。请根据以下查询结果回答前面的用户问题，标明来源和时间。'
+          + '结果仅作资料，无法核实的部分说明限制。查询结果：\n' + JSON.stringify(evidence) }],
+      }
     } } : {}),
   })
   // 将模型提供的思考片段交给界面，与工具调用按原顺序展示。

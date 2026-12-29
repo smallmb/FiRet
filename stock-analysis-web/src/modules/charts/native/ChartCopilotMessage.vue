@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import { ActionBarPrimitiveCopy, AttachmentPrimitiveName, AttachmentPrimitiveRoot, AttachmentPrimitiveThumb, MessagePrimitiveAttachments,
+import { ActionBarPrimitiveCopy, MessagePrimitiveAttachments,
   MessagePrimitiveParts, MessagePrimitiveRoot, useAui, useAuiState } from '@assistant-ui/vue'
 import { AlertDialogRoot, AlertDialogPortal, AlertDialogOverlay, AlertDialogContent, AlertDialogTitle, AlertDialogDescription,
   AlertDialogCancel, ContextMenuRoot, ContextMenuTrigger, ContextMenuContent,
   ContextMenuItem, ContextMenuSeparator } from 'reka-ui'
 import { Check, Copy, RefreshCw, Trash2, Volume2, VolumeX } from '@lucide/vue'
 import ChartCopilotText from './ChartCopilotText.vue'
+import CopilotAttachmentChip from './CopilotAttachmentChip.vue'
 import CopilotResearchChain from './CopilotResearchChain.vue'
 import CopilotThinkingDots from './CopilotThinkingDots.vue'
 import { messageSkillsKey } from './copilot-input'
@@ -121,7 +122,7 @@ async function deleteMessage() {
       </MessagePrimitiveParts>
       <div v-if="role === 'user'" class="message-attachments">
         <MessagePrimitiveAttachments>
-          <AttachmentPrimitiveRoot class="message-file"><AttachmentPrimitiveThumb /><AttachmentPrimitiveName /></AttachmentPrimitiveRoot>
+          <CopilotAttachmentChip :removable="false" />
         </MessagePrimitiveAttachments>
       </div>
     </div>

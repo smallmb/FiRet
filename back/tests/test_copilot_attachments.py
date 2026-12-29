@@ -1,6 +1,7 @@
 """验证附件、技能和会话保存的完整请求链路。"""
 import base64
 import json
+from io import BytesIO
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -75,6 +76,33 @@ class CopilotAttachmentTests(TestCase):
         self.body["skill_id"] = "technical-analysis"
         request = build_request(self.body)
         self.assertIn("比较价格、成交量、均线与动量", request["instructions"])
+
+    def test_word_content_reaches_model_and_original_is_restored(self):
+        from docx import Document
+
+        document = Document()
+        document.add_paragraph("经营报告营业收入增长")
+        buffer = BytesIO()
+        document.save(buffer)
+        media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        self.body["messages"][0]["parts"][1] = file_part("报告.docx", media, buffer.getvalue())
+        server = ThreadingHTTPServer(("127.0.0.1", 0), ModelHandler)
+        Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        config = SimpleNamespace(configured=True, validate=lambda: None, api_key="fixture", model="fixture",
+                                 base_url=f"http://127.0.0.1:{server.server_port}/v1")
+
+        async def title(thread_id, question, config):
+            pass
+
+        with patch.object(routes, "load_config", return_value=config), patch.object(routes, "generate_title", title):
+            response = self.client.post("/api/v1/assistant", json=self.body)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("经营报告营业收入增长", json.dumps(server.received, ensure_ascii=False))
+        saved = self.client.get("/api/v1/copilot/threads/" + self.thread_id).json()["messages"][0]
+        self.assertEqual(saved["parts"][1]["mediaType"], media)
+        self.assertEqual(saved["parts"][1]["filename"], "报告.docx")
 
     def test_rejects_remote_files_unknown_skills_and_too_many_files(self):
         self.body["messages"][0]["parts"].append({"type": "file", "mediaType": "image/png", "url": "https://example.invalid/a.png"})

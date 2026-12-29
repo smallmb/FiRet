@@ -17,13 +17,13 @@ import type { CopilotSession } from './copilot-sessions'
 import type { ReasoningEffort } from './copilot-reasoning'
 
 const props = defineProps<{
-  context: CopilotContext; overlay: boolean; error: string; skillId: string; historyOpen: boolean
+  context: CopilotContext; overlay: boolean; error: string; skillId: string; historyOpen: boolean; generating: boolean
   reasoningEffort: ReasoningEffort
   skills: CopilotSkill[]; skillsFailed: boolean
   session?: CopilotSession; sessions: CopilotSession[]
 }>()
 const emit = defineEmits<{
-  close: []; toggleOverlay: []; newSession: []; select: [id: string]; history: [open: boolean]
+  close: []; toggleOverlay: []; newSession: []; select: [id: string]; history: [open: boolean]; stop: []
   archive: [id: string, archived: boolean]; remove: [id: string]
   skill: [id: string]
   'update:reasoningEffort': [value: ReasoningEffort]
@@ -105,7 +105,7 @@ function newSession() { emit('history', false); emit('newSession') }
           <CopilotScrollLatest />
           <button v-if="session?.archived" class="restore" @click="emit('archive', session.id, false)">恢复会话后继续提问</button>
           <CopilotComposer v-else :context="context" :error="error" :skill-id="skillId"
-            :skills="skills" :skills-failed="skillsFailed"
+            :skills="skills" :skills-failed="skillsFailed" :generating="generating" @stop="emit('stop')"
             :reasoning-effort="reasoningEffort" @update:reasoning-effort="emit('update:reasoningEffort', $event)"
             @skill="emit('skill', $event)" />
         </div>

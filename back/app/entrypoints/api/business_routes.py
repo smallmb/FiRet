@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime,timezone
 from typing import Literal
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from app.modules.instruments.codes import RETIRED_INDICES
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, select
@@ -91,6 +91,27 @@ def stock_event_analysis(code: str, event_id: str, as_of: str | None = None):
         matches = result["history"] + [event for group in result["memory"] for event in group["matches"]]
         result["market"] = event_market(session, symbol, cutoff, matches)
     return dict(result, symbol=symbol, as_of=cutoff)
+
+
+@router.post("/stocks/{code}/events/{event_id}/web-search")
+def stock_event_web_search(code: str, event_id: str, request: Request):
+    """按用户操作联网补查当前事件，保留外部搜索时间。"""
+    from app.entrypoints.api.local_settings import guard
+    from app.adapters.web_search import SearchError, web_search
+    from app.modules.news.stock_sentiment import read_events
+
+    guard(request, mutation=True)
+    with get_session_factory()() as session:
+        stock = _stock(session, code)
+        events, _ = read_events(session, stock, datetime.now(timezone.utc))
+        target = next((event for event in events if event["id"] == event_id), None)
+        if target is None:
+            raise HTTPException(404, "未找到该证券的新闻事件")
+        query = f"{stock.name} {target['title']}"[:300]
+    try:
+        return web_search(query, "news")
+    except SearchError as exc:
+        raise HTTPException(502, str(exc)) from None
 
 
 @router.get("/stocks/{code}/events/{event_id}/connections")

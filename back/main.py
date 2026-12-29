@@ -22,6 +22,7 @@ from app.entrypoints.api.intraday_routes import router as intraday_router
 from app.entrypoints.api.market_analysis_routes import router as market_analysis_router
 from app.entrypoints.api.market_routes import router as market_data_router
 from app.entrypoints.api.model_settings_routes import router as model_settings_router
+from app.entrypoints.api.web_search_routes import router as web_search_router
 from app.entrypoints.api.news_routes import router as news_router
 from app.entrypoints.api.public_markets import router as public_markets_router  # noqa: E402
 
@@ -39,6 +40,7 @@ for _router in (
     chart_copilot_router,
     fuyao_router,
     model_settings_router,
+    web_search_router,
     health_router,
     news_router,
 ):

@@ -47,12 +47,40 @@ type Review = Pick<StockEvent,'id'|'history'> & {
 const review = ref<Review>()
 const analyzing = ref(false)
 const warning = ref('')
+type WebResult = { title:string; url:string; snippet:string; published_at:string|null; fetched_at:string }
+const webResults = ref<WebResult[]>()
+const webBusy = ref(false)
+const webError = ref('')
+let webRequest:AbortController | undefined
+
+async function searchWeb() {
+  if (!active.value || webBusy.value) return
+  const controller = webRequest = new AbortController()
+  webBusy.value = true
+  webError.value = ''
+  try {
+    const { data } = await requestRaw<{ results:WebResult[] }>({
+      url:'/stocks/' + encodeURIComponent(props.symbol) + '/events/' + active.value.id + '/web-search',
+      method:'POST', headers:{ 'X-FiReT-Settings':'1' }, signal:controller.signal, timeout:30000,
+    })
+    if (!controller.signal.aborted) webResults.value = data.results
+  } catch (error) {
+    const detail = isAxiosError(error) ? error.response?.data?.detail : undefined
+    if (!controller.signal.aborted) webError.value = typeof detail === 'string' ? detail : '联网搜索失败。'
+  } finally {
+    if (!controller.signal.aborted) webBusy.value = false
+  }
+}
 const history = computed(() => review.value?.history ?? active.value?.history ?? [])
 let inference:AbortController | undefined
 
 // 把分析绑定到原文和证券，切换时丢弃迟到的响应。
 watch(() => [props.symbol, active.value?.id, active.value?.evidence].join('|'), () => {
   inference?.abort()
+  webRequest?.abort()
+  webBusy.value = false
+  webResults.value = undefined
+  webError.value = ''
   panel.value = 'summary'
   review.value = undefined
   analyzing.value = false
@@ -107,7 +135,7 @@ watch(() => props.symbol, () => {
   void refresh()
 }, { immediate:true })
 const timer = setInterval(() => { if (!document.hidden && !busy.value) void refresh() }, 60000)
-onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort() })
+onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort(); webRequest?.abort() })
 </script>
 
 <template>
@@ -165,6 +193,21 @@ onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort() }
           <h3 class="font-semibold">{{ active.source }} · {{ time(active.published) }}</h3>
           <p class="my-3 break-words leading-7">{{ active.evidence }}</p>
           <a v-if="safe(active.url)" class="inline-flex items-center gap-1 text-sm text-focus" :href="active.url" target="_blank" rel="noopener noreferrer">查看原文 <ExternalLink :size="14"/></a>
+          <div class="mt-4">
+            <Primitive as="button" class="inspect" :disabled="webBusy" @click="searchWeb">
+              {{ webBusy ? '正在联网搜索…' : '联网核实' }}
+            </Primitive>
+            <p v-if="webError" role="alert" class="mt-2 text-sm">{{ webError }}</p>
+            <template v-if="webResults">
+              <p class="mt-3 text-sm text-subtle">外部搜索结果 · 仅供核对，未计入情绪统计</p>
+              <p v-if="!webResults.length" class="text-sm text-subtle">未找到相关网页。</p>
+              <div v-for="item in webResults" :key="item.url" class="mt-3 text-sm">
+                <a v-if="safe(item.url)" :href="item.url" target="_blank" rel="noopener noreferrer" class="text-focus">{{ item.title }} ↗</a>
+                <p class="text-subtle">{{ item.published_at || '发布时间未知' }} · 查询于 {{ time(item.fetched_at) }}</p>
+                <p>{{ item.snippet }}</p>
+              </div>
+            </template>
+          </div>
           <template v-if="active.batch?.facts.length">
             <p class="mt-4 text-sm text-subtle">批量核验 · {{ active.batch.facts[0]?.reader }} · {{ time(active.batch.created) }}</p>
             <div v-for="(fact, index) in active.batch.facts" :key="index" class="mt-2 break-words text-sm leading-6">

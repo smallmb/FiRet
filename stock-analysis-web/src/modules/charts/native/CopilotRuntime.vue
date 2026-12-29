@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, provide, reactive, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, provide, reactive, ref, watch } from 'vue'
 import type { UIMessage } from 'ai'
 import { AuiConfig, AuiProvider } from '@assistant-ui/vue'
 import { createSuggestionAdapter, WebSpeechSynthesisAdapter } from '@assistant-ui/core'
@@ -19,6 +19,19 @@ const emit = defineEmits<{
   archive: [id: string, archived: boolean]; remove: [id: string]
 }>()
 const error = ref('')
+const generating = ref(false)
+let requestController: AbortController | undefined
+
+// 请求和响应流共用取消信号，直到流读完才结束生成状态。
+function stopRequest() {
+  requestController?.abort()
+}
+onBeforeUnmount(stopRequest)
+function finishRequest(controller: AbortController) {
+  if (requestController !== controller) return
+  requestController = undefined
+  generating.value = false
+}
 const skillId = ref('')
 const skills = ref<CopilotSkill[]>([])
 const skillsFailed = ref(false)
@@ -71,14 +84,32 @@ const config = AuiConfig({ threads: AISDKChat({
           messageSkills.set(last.id, skill.name)
         }
       }
-      const response = await fetch(input, { ...init,
-        ...(typeof init?.body === 'string' ? { body: prepareCopilotBody(init.body) } : {}) })
-      if (!response.ok) {
-        const result = await response.json().catch(() => ({})) as { detail?: string }
-        throw new Error(result.detail || '无法连接助手。')
-      }
-      emit('saved')
-      return response
+      const controller = new AbortController()
+      requestController = controller
+      generating.value = true
+      try {
+        const signal = init?.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal
+        const response = await fetch(input, { ...init, signal,
+          ...(typeof init?.body === 'string' ? { body: prepareCopilotBody(init.body) } : {}) })
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({})) as { detail?: string }
+          throw new Error(result.detail || '无法连接助手。')
+        }
+        emit('saved')
+        if (!response.body) { finishRequest(controller); return response }
+        const reader = response.body.getReader()
+        const stream = new ReadableStream<Uint8Array>({
+          async pull(target) {
+            try {
+              const { done, value } = await reader.read()
+              if (done) { target.close(); finishRequest(controller) }
+              else target.enqueue(value)
+            } catch (cause) { target.error(cause); finishRequest(controller) }
+          },
+          cancel(reason) { finishRequest(controller); return reader.cancel(reason) },
+        })
+        return new Response(stream, { status: response.status, statusText: response.statusText, headers: response.headers })
+      } catch (cause) { finishRequest(controller); throw cause }
     },
   }),
   onFinish: () => emit('saved'),
@@ -89,6 +120,7 @@ const config = AuiConfig({ threads: AISDKChat({
 <template>
   <AuiProvider :config="config">
     <DockCopilotThread :context="context" :overlay="overlay" :history-open="historyOpen" :error="error || storageError" :skill-id="skillId"
+      :generating="generating" @stop="stopRequest"
       :skills="skills" :skills-failed="skillsFailed"
       v-model:reasoning-effort="reasoningEffort"
       :session="session" :sessions="sessions"
