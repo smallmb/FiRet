@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: stock-analysis-postgres
+    environment:
+      POSTGRES_DB: stock_analysis
+      POSTGRES_USER: stock_app
+      POSTGRES_PASSWORD: stock_app_dev
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - stock-analysis-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stock_app -d stock_analysis"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  stock-analysis-postgres:

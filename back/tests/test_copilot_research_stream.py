@@ -15,6 +15,8 @@ class RepeatedToolModel(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append(body.get("tool_choice"))
         final = body.get("tool_choice") == "none"
+        if final:
+            self.server.final_messages = body["messages"]
         delta = ({"content": "下周研究结论"} if final else {"tool_calls": [{
             "index": 0, "id": f"call-{len(self.server.requests)}", "type": "function",
             "function": {"name": "use_skill", "arguments": '{"name":"week-ahead"}'},
@@ -46,11 +48,13 @@ class ResearchStreamTests(TestCase):
                    "instructions": "用中文回答", "research": {
                        "skills": {"week-ahead": {"agent": "macro", "instructions": "预告"}},
                        "agents": {"macro": {"name": "市场研究", "tools": [], "instructions": "研究市场"}},
-                       "context": {}, "require_tool": False,
+                       "context": {},
                    }}
         result = subprocess.run(["node", str(script)], input=json.dumps(payload, ensure_ascii=False),
                                 capture_output=True, encoding="utf-8", env=env, timeout=30, check=True)
         self.assertEqual(len(server.requests), 8)
         self.assertEqual(server.requests[-1], "none")
+        self.assertIn("研究工具已执行", json.dumps(server.final_messages, ensure_ascii=False))
+        self.assertIn("week-ahead", json.dumps(server.final_messages, ensure_ascii=False))
         self.assertIn("text-delta", result.stdout)
         self.assertIn("下周研究结论", result.stdout)

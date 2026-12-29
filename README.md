@@ -6,6 +6,8 @@ FiReT 将市场行情、个股资料、新闻和研究工具放在同一个工�
 
 ![FiReT 产品演示封面](docs/media/firet-cover.png)
 
+[观看中文 / English 双语演示视频（MP4，约 29 秒）](docs/media/firet-overview.mp4) · [下载双语字幕（SRT）](docs/media/firet-overview.srt)
+
 ## 功能
 
 - **市场总览**　浏览主要指数、走势和市场数据。
@@ -79,6 +81,8 @@ Set-Location stock-analysis-web
 npm run test:unit
 npm run build
 ```
+
+演示视频可用 `scripts/render-promo.py` 从 `docs/media/` 中的截图重新生成。生成环境需要 Pillow、imageio-ffmpeg 和 Windows 微软雅黑字体。
 
 ## 许可与说明
 

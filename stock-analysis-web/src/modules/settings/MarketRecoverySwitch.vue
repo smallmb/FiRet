@@ -32,17 +32,29 @@ onMounted(() => syncSetting())
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-6">
+  <div class="recovery-setting">
     <div>
-      <h2 id="market-recovery-label" class="text-lg font-semibold">启动后自动恢复行情</h2>
-      <p class="mt-2 text-sm text-neutral-500">分批补采股票和指数的近期分时及日线，优先恢复最近查看的股票。关闭后仍按计划采集新行情。</p>
-      <p v-if="error" role="alert" class="mt-2 text-sm text-red-400">{{ error }}</p>
+      <h2 id="market-recovery-label">启动后自动恢复行情</h2>
+      <p>分批补采股票和指数的近期分时及日线，优先恢复最近查看的股票。关闭后仍按计划采集新行情。</p>
+      <p v-if="error" role="alert" class="error">{{ error }}</p>
     </div>
     <SwitchRoot v-if="enabled !== undefined" :model-value="enabled" :disabled="busy"
       aria-labelledby="market-recovery-label" @update:model-value="syncSetting"
-      class="flex h-6 w-11 shrink-0 cursor-pointer items-center box-border rounded-full border-0 bg-neutral-600 p-0.5 transition-colors data-[state=checked]:bg-blue-600 disabled:opacity-60">
-      <SwitchThumb class="size-5 rounded-full bg-white transition-transform data-[state=checked]:translate-x-5" />
+      class="recovery-switch">
+      <SwitchThumb class="recovery-thumb" />
     </SwitchRoot>
     <Primitive as="button" v-else-if="!busy" type="button" class="shrink-0 text-blue-400" @click="syncSetting()">重试</Primitive>
   </div>
 </template>
+
+<style scoped>
+.recovery-setting { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+h2 { margin: 0; font-size: 18px; font-weight: 600; }
+p { margin: 4px 0 0; color: var(--color-text-secondary, #787b86); }
+.error { color: #d33047; }
+.recovery-switch { display: flex; align-items: center; flex-shrink: 0; width: 40px; height: 24px; padding: 2px; border: 0; border-radius: 12px; background: #787b8670; cursor: pointer; }
+.recovery-switch[data-state=checked] { background: #2962ff; }
+.recovery-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.recovery-thumb[data-state=checked] { transform: translateX(16px); }
+.recovery-switch:disabled { opacity: .6; cursor: default; }
+</style>

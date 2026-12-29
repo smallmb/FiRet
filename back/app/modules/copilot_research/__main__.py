@@ -23,7 +23,19 @@ def encode(value):
 def main():
     request = json.load(sys.stdin)
     name, args = request["tool"], request.get("args", {})
-    if name in ("price_history", "technical_indicators"):
+    if name in ("web_search", "read_webpage", "search_company_news"):
+        from app.adapters.web_search import SearchError, read_webpage, web_search
+        try:
+            if name == "web_search":
+                result = web_search(args["query"], args.get("topic", "general"))
+            elif name == "read_webpage":
+                result = read_webpage(args["url"])
+            else:
+                from .data import search_company_news
+                result = search_company_news(args["symbol"], args["query"], args.get("period", "1mo"))
+        except SearchError as exc:
+            result = {"error": str(exc)}
+    elif name in ("price_history", "technical_indicators"):
         result = price_data(args["symbol"], args.get("interval", "1D"), args.get("period", "3mo"),
                             technical=name == "technical_indicators")
     elif name == "news_events":

@@ -16,8 +16,8 @@ class CopilotDataToolsTests(TestCase):
         request = build_request({"messages": [message], "page": {
             "path": "/symbols/SZSE-000338/", "title": "潍柴动力", "content": "过期价格 12345"}})
         self.assertNotIn("12345", request["instructions"])
-        self.assertEqual(request["research"]["context"], {"symbol": "SZSE:000338", "requested_period": "3mo"})
-        self.assertTrue(request["research"]["require_tool"])
+        self.assertEqual(request["research"]["context"], {"symbol": "SZSE:000338"})
+        self.assertNotIn("require_tool", request["research"])
         chart = build_request({"messages": [message], "chart": {"symbol": "SZSE:000338", "name": "潍柴动力",
             "timeframe": "1D", "currency": "CNY", "bars": [{"date": "2026-01-01", "open": 12345,
             "high": 12345, "low": 12345, "close": 12345, "volume": 100}]}})

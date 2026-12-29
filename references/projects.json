@@ -1,0 +1,145 @@
+[
+  {
+    "name": "FinRobot",
+    "work": "finrobot_desktop",
+    "web": "finrobot_desktop/desktop",
+    "port": 5211,
+    "api": 8321,
+    "entry": "pyproject.toml",
+    "note": "FinRobot 桌面版的网页开发模式",
+    "repo": "AI4Finance-Foundation/FinRobot",
+    "commit": "6b1a4f7588b9ce32aecd4bdd454f9d73c6b9b44e"
+  },
+  {
+    "name": "StockAI",
+    "work": "",
+    "web": "",
+    "port": 1420,
+    "api": 0,
+    "entry": "src-tauri/tauri.conf.json",
+    "note": "Windows Tauri 桌面版，需要 Rust 和 WebView2",
+    "repo": "hyhmrright/StockAI",
+    "commit": "a72b8f66c2eebf5bb3e5c739886f7d3967c77921"
+  },
+  {
+    "name": "AstraLedger-Research",
+    "work": "backend",
+    "web": "frontend",
+    "port": 5213,
+    "api": 8313,
+    "entry": "app/main.py",
+    "note": "需 backend/.env 和 PostgreSQL、Redis、Milvus、Neo4j",
+    "repo": "zxingwangz/AstraLedger-Research",
+    "commit": "74c339ffcd44e2284fbf112ab99955ea79c0ad50"
+  },
+  {
+    "name": "TradingAgents",
+    "work": "",
+    "web": "",
+    "port": 0,
+    "api": 0,
+    "entry": "src/cli/main.tsx",
+    "note": "交互式命令行，启动后按上游指引配置远程服务",
+    "repo": "TauricResearch/TradingAgents",
+    "commit": "d25ed9596a620534371509bad36966af32d732e0"
+  },
+  {
+    "name": "AI-Trader",
+    "work": "AI-Trader",
+    "web": "",
+    "port": 8512,
+    "api": 0,
+    "entry": "quant_backtest/ui/app.py",
+    "note": "量化回测网页，不启动交易或结算进程",
+    "repo": "HKUDS/AI-Trader",
+    "commit": "f9c0864fd7519a136f1dcac4198fc4a132e95fef"
+  },
+  {
+    "name": "daily_stock_analysis",
+    "work": "",
+    "web": "apps/dsa-web",
+    "port": 8316,
+    "api": 0,
+    "entry": "main.py",
+    "note": "仅启动 Web 服务，首次构建网页",
+    "repo": "ZhuLinsen/daily_stock_analysis",
+    "commit": "8f94b807d926e3dad33c87e2d8608a53c8243ac1"
+  },
+  {
+    "name": "EventAlpha-LM",
+    "work": "",
+    "web": "",
+    "port": 8511,
+    "api": 0,
+    "entry": "app.py",
+    "note": "Streamlit 事件分析演示",
+    "repo": "DaVVinCi/EventAlpha-LM",
+    "commit": "4c3a058b860f0e489f00b60e8d3fedbd093c29af"
+  },
+  {
+    "name": "PokieTicker_A",
+    "work": "",
+    "web": "frontend",
+    "port": 5218,
+    "api": 8318,
+    "entry": "backend/api/main.py",
+    "note": "需 config.yml 和独立 MySQL 数据库，建表脚本为 init.sql",
+    "repo": "PRCABK/PokieTicker_A",
+    "commit": "eba4ccea21f922049f898fa5d6de8e884af8d046"
+  },
+  {
+    "name": "FlashQuant",
+    "work": "",
+    "web": "",
+    "port": 0,
+    "api": 0,
+    "entry": "news_aggregator/monitor.py",
+    "note": "单轮检查，禁用推送和个股模型扩展",
+    "repo": "pipi-520/FlashQuant",
+    "commit": "b57fb4c95dcd5272cef7e25a1745cb743e71c397"
+  },
+  {
+    "name": "FinSage",
+    "work": "",
+    "web": "",
+    "port": 0,
+    "api": 0,
+    "entry": "main.py",
+    "note": "需要 .env 中的远程 API 配置，交互模式关闭 RAG",
+    "repo": "oldoldtea/FinSage",
+    "commit": "315667c8558e442a9bab45d182b321e436fcb0ca"
+  },
+  {
+    "name": "valuecell",
+    "work": "python",
+    "web": "frontend",
+    "port": 5221,
+    "api": 8322,
+    "entry": "valuecell/server/main.py",
+    "note": "本地 Web 服务，使用上游独立数据库和配置",
+    "repo": "ValueCell-ai/valuecell",
+    "commit": "9793e9c0563fbf56fc096757d8bb80e209ac7aab"
+  },
+  {
+    "name": "TradingAgents-CN",
+    "work": "",
+    "web": "frontend",
+    "port": 5222,
+    "api": 0,
+    "entry": "app/main.py",
+    "note": "社区版单端口网页，自动拉起独立的 MongoDB 和 Redis",
+    "repo": "hsliuping/TradingAgents-CN",
+    "commit": "7f7afac61695d599edb7b579af004c236d940aa2"
+  },
+  {
+    "name": "shadcn-vue",
+    "work": "",
+    "web": "apps/v4",
+    "port": 5223,
+    "api": 0,
+    "entry": "apps/v4/package.json",
+    "note": "运行当前组件文档，历史邮件示例见 deprecated/www/src/examples/mail",
+    "repo": "unovue/shadcn-vue",
+    "commit": "834601f3d2dc8ac892d6a6966e00f1711051c706"
+  }
+]

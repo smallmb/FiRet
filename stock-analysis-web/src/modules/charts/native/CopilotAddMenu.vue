@@ -32,6 +32,7 @@ function openFiles() { fileTrigger.value?.querySelector('button')?.click() }
           <DropdownMenuItem class="add-item" :disabled="attachmentCount >= 3" @select="openFiles">
             <Paperclip :size="16" /> 附加文件
           </DropdownMenuItem>
+          <p class="menu-note">支持 DOCX、XLSX、XLS、PPTX、RTF、PDF、图片和文本，单个最大 3 MB</p>
           <DropdownMenuItem class="add-item" @select.prevent="showSkills = true">
             <Sparkles :size="16" /> 技能 <ChevronRight class="end" :size="15" />
           </DropdownMenuItem>
@@ -62,5 +63,5 @@ function openFiles() { fileTrigger.value?.querySelector('button')?.click() }
 :global(.copilot-add-menu .skill-item span) { display: grid; min-width: 0; gap: 3px; }
 :global(.copilot-add-menu .skill-item strong) { font-weight: 600; }
 :global(.copilot-add-menu .skill-item small), :global(.copilot-add-menu .menu-note) { color: var(--color-text-secondary); font-size: 11px; }
-:global(.copilot-add-menu .menu-note) { padding: 8px; }
+:global(.copilot-add-menu .menu-note) { padding: 0 10px 7px; line-height: 1.5; }
 </style>

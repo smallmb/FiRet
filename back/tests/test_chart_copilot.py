@@ -30,6 +30,28 @@ class ModelHandler(BaseHTTPRequestHandler):
         pass
 
 
+class ToolModelHandler(ModelHandler):
+    """模拟模型自主调用工具并在收到结果后回答。"""
+
+    def do_POST(self):
+        request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.server.requests.append(request)
+        if len(self.server.requests) == 1:
+            delta = {'tool_calls': [{'index': 0, 'id': 'call-1', 'type': 'function',
+                     'function': {'name': 'use_skill', 'arguments': '{"name":"market-overview"}'}}]}
+            finish = 'tool_calls'
+        else:
+            delta, finish = {'content': '研究完成'}, 'stop'
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream')
+        self.end_headers()
+        for part, reason in ((delta, None), ({}, finish)):
+            item = {'id': 'fixture', 'object': 'chat.completion.chunk', 'created': 1, 'model': 'fixture',
+                    'choices': [{'index': 0, 'delta': part, 'finish_reason': reason}]}
+            self.wfile.write(('data: ' + json.dumps(item) + '\n\n').encode())
+        self.wfile.write(b'data: [DONE]\n\n')
+
+
 class ChartCopilotTests(TestCase):
     def setUp(self):
         self.body = {
@@ -58,6 +80,18 @@ class ChartCopilotTests(TestCase):
         self.assertIn('/news/', payload['instructions'])
         response = self.client.post('/api/v1/assistant', json={**body, 'page': {}})
         self.assertEqual(response.status_code, 400)
+
+    def test_research_routing_is_left_to_the_model(self):
+        payload = build_request({
+            'page': {'path': '/symbols/SZSE-000725/', 'title': '京东方'},
+            'messages': [{'id': 'q', 'role': 'user', 'parts': [{'type': 'text',
+                'text': '京东方8.6代AMOLED产线目前的良率和产能爬坡情况怎样？'}]}],
+        })
+        self.assertEqual(payload['research']['context'], {'symbol': 'SZSE:000725'})
+        self.assertNotIn('require_tool', payload['research'])
+        self.assertNotIn('first_tool', payload['research'])
+        self.assertIn('web_search', payload['instructions'])
+        self.assertIn('根据问题需要选择工具', payload['instructions'])
 
     def test_cross_origin_and_invalid_context_are_rejected(self):
         response = self.client.post('/api/v1/chart/copilot', json=self.body, headers={'Origin': 'https://example.invalid'})
@@ -89,3 +123,19 @@ class ChartCopilotTests(TestCase):
             })
         self.assertIn('text-delta', page_response.text)
         self.assertNotIn('新闻列表', json.dumps(server.received, ensure_ascii=False))
+
+    def test_sdk_returns_tool_results_to_model(self):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), ToolModelHandler)
+        server.requests = []
+        Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        config = SimpleNamespace(configured=True, validate=lambda: None, api_key='fixture', model='fixture',
+                                 base_url=f'http://127.0.0.1:{server.server_port}/v1')
+        with patch.object(routes, 'load_config', return_value=config):
+            response = self.client.post('/api/v1/chart/copilot', json=self.body)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('研究完成', response.text)
+        self.assertEqual(len(server.requests), 2)
+        self.assertNotEqual(server.requests[0].get('tool_choice'), 'required')
+        self.assertTrue(any(message['role'] == 'tool' for message in server.requests[1]['messages']))

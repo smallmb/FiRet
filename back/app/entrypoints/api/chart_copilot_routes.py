@@ -17,7 +17,7 @@ from app.adapters.news_model_config import ModelUnavailable, load_config
 from app.entrypoints.api.local_settings import ORIGINS, guard
 from app.modules.chart_copilot import build_request
 from app.modules import copilot_sessions as sessions
-from app.modules.copilot_attachments import CopilotInputError
+from app.modules.copilot_attachments import CopilotInputError, prepare_document_messages
 from app.modules.copilot_skills import SKILLS, list_skills
 
 router = APIRouter(prefix="/api/v1", tags=["copilot"])
@@ -165,6 +165,7 @@ async def chat(request: Request):
             raise ValueError
         body = json.loads(raw)
         payload = build_request(body)
+        model_payload = {**payload, "messages": await asyncio.to_thread(prepare_document_messages, payload["messages"])}
         thread_id = str(UUID(body["thread_id"])) if body.get("thread_id") else None
         regenerate = body.get("trigger") == "regenerate-message"
         if regenerate and thread_id:
@@ -191,7 +192,7 @@ async def chat(request: Request):
         process = subprocess.Popen(["node", str(SCRIPT)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.DEVNULL, env=env,
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        process.stdin.write(json.dumps(payload, ensure_ascii=False).encode())
+        process.stdin.write(json.dumps(model_payload, ensure_ascii=False).encode())
         process.stdin.close()
     except OSError:
         raise HTTPException(503, "无法启动 AI SDK，请检查后端 Node.js 和依赖。") from None

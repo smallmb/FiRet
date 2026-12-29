@@ -154,6 +154,22 @@ def search_news(query, period="1mo", symbol=None):
                 "articles": [dict(row) for row in rows]}
 
 
+def search_company_news(symbol, query, period="1mo"):
+    """合并本地证券新闻与联网搜索，保留两种来源的区别。"""
+    from app.adapters.web_search import SearchError, web_search
+    local = search_news(query, period, symbol)
+    with get_session_factory()() as session:
+        stock = instrument(session, symbol)
+        if not stock:
+            return {"symbol": symbol, "local": local, "error": "未识别证券代码。"}
+        name = stock.name
+    try:
+        external = web_search(f"{name} {query}", "news")
+    except SearchError as exc:
+        return {"symbol": symbol, "local": local, "web_error": str(exc)}
+    return {"symbol": symbol, "local": local, "web": external}
+
+
 def search_instruments(query):
     """按名称或证券代码查找候选标的。"""
     with get_session_factory()() as session:

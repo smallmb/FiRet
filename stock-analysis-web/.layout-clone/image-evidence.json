@@ -1,0 +1,54 @@
+{
+  "$schema": "./schemas/image-evidence.schema.json",
+  "version": "1.0.0",
+  "metadata": {
+    "source_file": "C:\\Users\\MllM\\AppData\\Local\\Temp\\codex-clipboard-246ab21a-f297-4b29-bf2e-f0e4d94b039c.png",
+    "viewport": {
+      "width": 669,
+      "height": 762
+    },
+    "coordinate_system": {
+      "origin": "top-left",
+      "unit": "pixel",
+      "scale": 1
+    },
+    "format": "png",
+    "byte_size": 93520
+  },
+  "preprocessing": {
+    "resized": false,
+    "cropped": false,
+    "denoised": false,
+    "color_profile": "unknown",
+    "operations": []
+  },
+  "toolchain": {
+    "ocr": "unavailable",
+    "image_processing": "unavailable",
+    "pixel_diff": "unavailable",
+    "fallback": [
+      "OCR is unavailable; typography evidence requires an external OCR adapter.",
+      "Advanced color and region sampling is unavailable; only metadata was extracted.",
+      "Pixel diff engines are unavailable; visual-diff execution is deferred."
+    ]
+  },
+  "observed": {
+    "typography": [],
+    "color_palette": [],
+    "structural_regions": [],
+    "assets": []
+  },
+  "inferred": {
+    "semantic_roles": [],
+    "layout_hypotheses": [],
+    "design_tokens": {}
+  },
+  "unknown": [
+    "OCR text and bounding boxes",
+    "Exact colors and region geometry",
+    "Semantic component roles"
+  ],
+  "limitations": [
+    "The dependency-free mode extracts metadata only. Add optional adapters for OCR and pixel analysis."
+  ]
+}

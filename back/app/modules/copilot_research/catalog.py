@@ -10,12 +10,12 @@ AGENTS = {
     "equity": {
         "name": "股票研究",
         "instructions": "研究公司业务、财报与新闻。核对报告期和来源，区分披露事实与推断。",
-        "tools": ["company_financials", "news_events", "search_news", "stock_quote", "price_history"],
+        "tools": ["company_financials", "news_events", "search_news", "search_company_news", "web_search", "read_webpage", "stock_quote", "price_history"],
     },
     "macro": {
         "name": "市场研究",
         "instructions": "研究市场指数及宏观事件。按数据日期解释变化，缺少日历或行业数据时说明。",
-        "tools": ["market_snapshot", "stock_quote", "price_history", "news_events", "search_news"],
+        "tools": ["market_snapshot", "stock_quote", "price_history", "news_events", "search_news", "web_search", "read_webpage"],
     },
     "quant": {
         "name": "量化研究",

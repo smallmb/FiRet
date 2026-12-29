@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "rsshub": "2026.11.24-8744.g6339c54"
+  }
+}
