@@ -1,0 +1,58 @@
+# Version control and workspace metadata
+.git
+.gitignore
+.gitattributes
+.github
+**/.idea
+**/.vscode
+**/.ego
+**/.layout-clone
+
+# Local runtime, references, and documentation not needed inside images
+.runtime
+references
+docs
+back/docs
+README.md
+AGENTS.md
+LICENSE
+back/README.md
+stock-analysis-web/README.md
+
+# Local secrets and environment files (never bake into images)
+**/.env
+**/.env.*
+
+# Python virtual environments, caches, tests, and local runtime state
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+back/var
+back/tests
+
+# Node dependencies, build outputs, and test artifacts
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+stock-analysis-web/e2e
+stock-analysis-web/third-party
+stock-analysis-web/playwright.config.ts
+stock-analysis-web/vitest.config.ts
+
+# Logs, local SQLite state, and host helper scripts
+**/*.log
+**/*.sqlite3
+**/*.sqlite3-wal
+**/*.sqlite3-shm
+**/*.bat
+**/*.ps1
+
+# Compose files and unrelated infra configs
+docker-compose.yml
+infra/compose.yaml
+infra/rsshub
+infra/docker/searxng

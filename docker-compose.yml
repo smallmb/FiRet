@@ -1,0 +1,133 @@
+x-backend-build: &backend-build
+  context: .
+  dockerfile: back/Dockerfile
+  args:
+    TALIB_VERSION: ${TALIB_VERSION:-0.6.4}
+    TALIB_SRC_URL: ${TALIB_SRC_URL:-https://github.com/TA-Lib/ta-lib/releases/download/v0.6.4/ta-lib-0.6.4-src.tar.gz}
+    PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    NPM_REGISTRY: ${NPM_REGISTRY:-}
+
+x-backend-common-env: &backend-common-env
+  APP_ENV: ${APP_ENV:-production}
+  TZ: ${TZ:-Asia/Shanghai}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-firet}:${POSTGRES_PASSWORD:-firet_change_me}@postgres:5432/${POSTGRES_DB:-firet}
+  FIRET_DOCKER: "1"
+  FIRET_ALLOW_PRIVATE_NETWORK: ${FIRET_ALLOW_PRIVATE_NETWORK:-1}
+  FIRET_MASTER_KEY: ${FIRET_MASTER_KEY:-}
+  STOCK_MARKETS: ${STOCK_MARKETS:-CN,HKEX}
+  STOCK_DEFAULT_ADJUST: ${STOCK_DEFAULT_ADJUST:-none}
+  MARKET_STALE_AFTER_HOURS: ${MARKET_STALE_AFTER_HOURS:-36}
+  RSSHUB_BASE_URL: ${RSSHUB_BASE_URL:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-firet}
+      POSTGRES_USER: ${POSTGRES_USER:-firet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-firet_change_me}
+      TZ: ${TZ:-Asia/Shanghai}
+      PGTZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - firet_pgdata:/var/lib/postgresql/data
+      - ./back/docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-firet} -d ${POSTGRES_DB:-firet}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    networks:
+      - firet-net
+
+  backend:
+    image: firet-backend:local
+    build: *backend-build
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *backend-common-env
+      FIRET_ALLOWED_ORIGINS: ${FIRET_ALLOWED_ORIGINS:-http://localhost:${FIRET_WEB_PORT:-8080},http://127.0.0.1:${FIRET_WEB_PORT:-8080}}
+      FIRET_ALLOW_LOCAL_LLM: ${FIRET_ALLOW_LOCAL_LLM:-0}
+      FIRET_COPILOT_MAX_CONCURRENCY: ${FIRET_COPILOT_MAX_CONCURRENCY:-4}
+    volumes:
+      - firet_backend_var:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - firet-net
+
+  frontend:
+    image: firet-frontend:local
+    build:
+      context: .
+      dockerfile: stock-analysis-web/Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FIRET_WEB_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - firet-net
+
+  collectors:
+    image: firet-backend:local
+    build: *backend-build
+    profiles: ["collectors"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: ["/app/run-collectors.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *backend-common-env
+      FIRET_COLLECTORS: ${FIRET_COLLECTORS:-stock,index,delayed,industry,news,company,technical}
+      FIRET_COMPANY_MIN_INTERVAL: ${FIRET_COMPANY_MIN_INTERVAL:-1}
+      FIRET_TECHNICAL_MIN_INTERVAL: ${FIRET_TECHNICAL_MIN_INTERVAL:-3}
+      MARKET_SYNC_SYMBOLS: ${MARKET_SYNC_SYMBOLS:-HKEX:00700}
+      MARKET_SYNC_INDEX_SYMBOLS: ${MARKET_SYNC_INDEX_SYMBOLS:-}
+      AKSHARE_WORKER_TIMEOUT_SECONDS: ${AKSHARE_WORKER_TIMEOUT_SECONDS:-180}
+    volumes:
+      - firet_backend_var:/app/var
+    healthcheck:
+      disable: true
+    networks:
+      - firet-net
+
+  searxng:
+    image: searxng/searxng:latest
+    profiles: ["search"]
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: http://searxng:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-firet-local-searxng-secret-change-me}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./infra/docker/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - firet-net
+
+volumes:
+  firet_pgdata:
+  firet_backend_var:
+
+networks:
+  firet-net:
+    driver: bridge

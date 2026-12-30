@@ -1,0 +1,13 @@
+# FiReT 自托管 SearXNG 配置（仅限容器内网使用）
+# secret_key 由容器环境变量 SEARXNG_SECRET 动态注入，不在此文件保存明文密钥。
+use_default_settings: true
+
+server:
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
