@@ -1,35 +1,57 @@
 """本机助手会话与消息的持久化，按会话编号隔离。"""
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 import json
+from pathlib import Path
 import sqlite3
+import threading
 
 DATABASE = Path(__file__).resolve().parents[2] / "var" / "copilot.sqlite3"
+_SCHEMA_LOCK = threading.Lock()
+_INITIALIZED_PATHS: set[Path] = set()
 
 
 def stamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _ensure_schema(db_path: Path) -> None:
+    """每个数据库路径仅初始化一次表结构并启用 WAL 模式，支持测试替换路径。"""
+    resolved = db_path.resolve()
+    if resolved in _INITIALIZED_PATHS and resolved.exists():
+        return
+    with _SCHEMA_LOCK:
+        if resolved in _INITIALIZED_PATHS and resolved.exists():
+            return
+        resolved.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(resolved, timeout=15)) as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            db.execute("PRAGMA synchronous = NORMAL")
+            db.execute("PRAGMA foreign_keys = ON")
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS threads (
+                    id TEXT PRIMARY KEY, title TEXT, archived INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS messages (
+                    thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+                    id TEXT NOT NULL, position INTEGER NOT NULL, payload TEXT NOT NULL,
+                    PRIMARY KEY (thread_id, id)
+                );
+            """)
+        _INITIALIZED_PATHS.add(resolved)
+
+
 @contextmanager
 def connect():
     """每次操作独立连接，删除会话时级联删除消息。"""
-    DATABASE.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(DATABASE, timeout=15)) as db:
+    db_path = Path(DATABASE)
+    _ensure_schema(db_path)
+    with closing(sqlite3.connect(db_path, timeout=15)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS threads (
-                id TEXT PRIMARY KEY, title TEXT, archived INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS messages (
-                thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
-                id TEXT NOT NULL, position INTEGER NOT NULL, payload TEXT NOT NULL,
-                PRIMARY KEY (thread_id, id)
-            );
-        """)
+        db.execute("PRAGMA synchronous = NORMAL")
+        db.execute("PRAGMA busy_timeout = 15000")
         with db:
             yield db
 

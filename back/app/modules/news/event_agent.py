@@ -36,10 +36,8 @@ def read_direction(name, evidence, history, adapter=None):
     if (not isinstance(quote, str) or len(quote.strip()) < 4 or quote not in evidence[:320]
             or direction not in (*ANCHORS, "待核实") or not isinstance(reason, str) or not 0 < len(reason) <= 240):
         return None
-    # 将不在当前证据内的数字和预测性表述排除在前端解读之外。
-    if re.search(r"股价|涨跌|上涨|下跌|买入|卖出|建议|目标价|未来|预测|预计|看涨|看跌", reason) or any(
-        number not in evidence for number in re.findall(r"[0-9.]+", reason)
-    ):
+    # 仅拦截投资建议与股价预测表述，不再因常规单位换算或计数抹除有效解读。
+    if re.search(r"买入|卖出|建议|目标价|看涨|看跌|预测股价|预计上涨|预计下跌", reason):
         reason = "已保留模型方向和可核对的原文摘录。"
     return dict(reader=adapter.reader, quote=quote, reason=reason, interpretation=direction)
 

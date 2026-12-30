@@ -2,6 +2,7 @@
 from time import monotonic
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field, SecretStr, StrictStr, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.adapters.news_model_config import ModelConfig, ModelUnavailable, load_config, resolve_config, save_config
@@ -11,6 +12,13 @@ from app.platform.database import get_session_factory
 from sqlalchemy import select
 from app.adapters.news_models import NewsAPI, list_models
 from app.entrypoints.api.local_settings import guard
+
+
+class ModelSettingsDraft(BaseModel):
+    base_url: StrictStr = Field(default="", max_length=2048)
+    api_key: SecretStr = Field(default=SecretStr(""), max_length=4096)
+    model: StrictStr = Field(default="", max_length=512)
+    embedding_model: StrictStr = Field(default="", max_length=512)
 
 
 def _local_only(request: Request, response: Response):
@@ -23,14 +31,21 @@ router = APIRouter(prefix="/api/v1/settings/models", tags=["local-models"], depe
 
 
 async def _draft(request: Request, *, require_model=True):
-    """手动读取并校验请求体，避免框架的校验错误回显密钥。"""
+    """使用 Pydantic 与 SecretStr 校验请求草稿，避免在错误中回显密钥。"""
     try:
-        if int(request.headers.get("content-length", "0")) > 16384 or len(await request.body()) > 16384:
+        raw = await request.body()
+        if len(raw) > 16384:
             raise ValueError
-        return resolve_config(await request.json(), require_model=require_model)
+        draft = ModelSettingsDraft.model_validate_json(raw)
+        return resolve_config({
+            "base_url": draft.base_url,
+            "api_key": draft.api_key.get_secret_value(),
+            "model": draft.model,
+            "embedding_model": draft.embedding_model,
+        }, require_model=require_model)
     except ModelUnavailable as exc:
         raise HTTPException(400, str(exc)) from None
-    except ValueError:
+    except (ValueError, ValidationError):
         raise HTTPException(400, "模型配置格式无效。") from None
 
 

@@ -1,5 +1,6 @@
 """新闻模型连接配置。设置页优先于旧环境变量，每次调用前重新读取。"""
 from dataclasses import asdict, dataclass, field
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,23 @@ from urllib.parse import urlsplit
 from app.platform.protected_file import crypt, write_protected
 
 PATH = Path(__file__).resolve().parents[2] / "var" / "secrets" / "news-model.dpapi"
+
+
+def _allow_local_llm() -> bool:
+    return os.getenv("FIRET_ALLOW_LOCAL_LLM", "").strip() == "1"
+
+
+def _is_blocked_ip(host: str, *, allow_local: bool) -> bool:
+    try:
+        ip = ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return False
+    target = getattr(ip, "ipv4_mapped", None) or ip
+    if target.is_link_local or target.is_multicast or target.is_unspecified:
+        return True
+    if allow_local:
+        return False
+    return target.is_loopback or target.is_private or target.is_reserved or not target.is_global
 
 
 class ModelUnavailable(Exception):
@@ -33,12 +51,22 @@ class ModelConfig:
 
     def validate(self, *, require_model=True):
         """查询模型列表只需要基址与密钥，实际解读还需要模型名。"""
+        allow_local = _allow_local_llm()
+        schemes = ("http", "https") if allow_local else ("https",)
         try:
             url = urlsplit(self.base_url)
-            if (url.scheme != "https" or not url.hostname or url.username is not None
-                    or url.query or url.fragment or url.port == 11434 or "\\" in self.base_url
-                    or url.hostname.rstrip(".") in {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
-                    or any(c.isspace() or ord(c) < 32 for c in self.base_url)):
+            port = url.port
+            host = (url.hostname or "").rstrip(".").lower()
+            if (url.scheme not in schemes or not host or url.username is not None or url.password is not None
+                    or url.query or url.fragment or "\\" in self.base_url
+                    or any(c.isspace() or ord(c) < 32 for c in self.base_url)
+                    or host in {"0.0.0.0", "::", "metadata.google.internal"}
+                    or (not allow_local and (
+                        port == 11434
+                        or host in {"localhost", "127.0.0.1", "::1"}
+                        or host.endswith(".localhost")
+                    ))
+                    or _is_blocked_ip(host, allow_local=allow_local)):
                 raise ValueError
         except ValueError:
             raise ModelUnavailable("请填写远程 HTTPS 基址，保留版本路径，不要附带密钥或查询参数。") from None

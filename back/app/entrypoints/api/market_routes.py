@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 import os
 import re
 from datetime import date, datetime, time as datetime_time, timedelta, timezone
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
@@ -17,8 +15,6 @@ from app.modules.instruments.codes import INDEX_SYMBOLS,INDEX_CODE_BY_SYMBOL,_ma
 from app.adapters.akshare.normalize import _number,_field,_provider_time,_quote_records,_index_records,_bar_time,_bar_records
 from app.modules.quotes.session_selection import STOCK_QUOTE_DELAY_MINUTES,_mover_session_rows
 
-BACK_DIRECTORY = Path(__file__).resolve().parents[3]
-FRONT_DATA_DIRECTORY = BACK_DIRECTORY.parent / "stock-analysis-web" / "public" / "static" / "data"
 LOGGER = logging.getLogger("market_data")
 router = APIRouter(prefix="/api/v1")
 
@@ -125,15 +121,6 @@ def _database_payload(items: list[dict[str, Any]], data: Any) -> dict[str, Any]:
         fetched_at=fetched_at,
         warning="数据库中的行情较旧，请稍后查看同步任务状态。" if mode == "stale_cache" else None,
     )
-
-
-def _read_json(path: Path) -> dict[str, Any] | None:
-    """读取项目内公开快照文件，缺失或格式损坏时返回空值。"""
-    try:
-        value = json.loads(path.read_text(encoding="utf-8-sig"))
-        return value if isinstance(value, dict) else None
-    except (OSError, json.JSONDecodeError):
-        return None
 
 
 def _stock_market(value: str | None) -> str:
@@ -804,7 +791,6 @@ def stock_detail(code: str, include_close: bool = False) -> dict[str, Any]:
         LOGGER.warning("读取 PostgreSQL 个股资料失败：%s", symbol)
         quote = None
         dimension = None
-    static_profile = _read_json(FRONT_DATA_DIRECTORY / "symbols" / f"{exchange}-{stock_code}.json") or {}
     baseline = (intraday.get("data") or {}).get("previous_close")
     price = last_bar.get("close") if last_bar else None
     change = price - baseline if price is not None and baseline not in (None, 0) else None
@@ -812,14 +798,12 @@ def stock_detail(code: str, include_close: bool = False) -> dict[str, Any]:
     quote_name = (
         (quote or {}).get("name")
         or (dimension or {}).get("name")
-        or static_profile.get("name")
         or stock_code
     )
     currency = (
         (last_bar or {}).get("currency")
         or (quote or {}).get("currency")
         or (dimension or {}).get("currency")
-        or static_profile.get("currency")
         or ("HKD" if exchange == "HKEX" else "CNY")
     )
     exchange_name = {"SSE": "上海证券交易所", "SZSE": "深圳证券交易所", "BSE": "北京证券交易所", "HKEX": "香港交易所"}[exchange]

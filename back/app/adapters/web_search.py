@@ -33,6 +33,17 @@ class SearchConfig(BaseModel):
         _ = url.port
         if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password or url.query or url.fragment:
             raise ValueError("请填写不含账号、查询参数的 SearXNG 服务地址。")
+        host = url.hostname.rstrip(".")
+        if host.lower() == "metadata.google.internal":
+            raise ValueError("不允许使用云元数据或链路本地地址作为搜索服务地址。")
+        try:
+            ip = ipaddress.ip_address(host.split("%", 1)[0])
+        except ValueError:
+            ip = None
+        if ip is not None:
+            target = getattr(ip, "ipv4_mapped", None) or ip
+            if target.is_link_local or target.is_multicast or target.is_unspecified:
+                raise ValueError("不允许使用云元数据或链路本地地址作为搜索服务地址。")
         return value
 
 

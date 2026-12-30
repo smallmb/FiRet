@@ -3,16 +3,27 @@
 from __future__ import annotations
 
 import logging
+import os
+from pathlib import Path
+import sys
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.platform.database import get_engine
+from app.platform.protected_file import storage_backend_info
 
 LOGGER = logging.getLogger("news_backend")
 
 router = APIRouter()
+
+
+def _copilot_max_concurrency() -> int:
+    try:
+        return max(1, int(os.getenv("FIRET_COPILOT_MAX_CONCURRENCY", "4")))
+    except ValueError:
+        return 4
 
 
 @router.get("/health")
@@ -38,5 +49,11 @@ def health() -> JSONResponse:
             "status": "ok",
             "service": "market-news-backend",
             "dependencies": {"database": "ok"},
+            "runtime": {
+                "platform": sys.platform,
+                "credential_storage": storage_backend_info()["mode"],
+                "docker": Path("/.dockerenv").exists() or os.getenv("FIRET_DOCKER") == "1",
+                "copilot_max_concurrency": _copilot_max_concurrency(),
+            },
         }
     )
