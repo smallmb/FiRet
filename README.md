@@ -72,7 +72,7 @@ back/tests/             后端测试
 docs/                   设计与开发文档、演示素材
 ```
 
-进一步阅读 [AI SDK 接入规范](docs/AI%20SDK接入规范.md) 和 [AI 技能运行机制](docs/AI技能运行机制.md)。
+进一步阅读 [技术文档索引](docs/README.md)：[系统架构与数据采集](docs/系统架构与数据采集.md)、[数据库设计](docs/数据库设计.md)、[AI SDK 接入规范](docs/AI%20SDK接入规范.md)、[AI 技能运行机制](docs/AI技能运行机制.md)、[新闻情绪与事件分析](docs/新闻情绪与事件分析.md) 和 [联网搜索接入](docs/联网搜索接入.md)。
 
 ## 质量检查
 
