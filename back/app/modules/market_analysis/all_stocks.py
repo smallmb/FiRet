@@ -844,6 +844,23 @@ def get_stock_screener_page(
         needle = f"%{search.strip()}%"
         statement = statement.where(or_(dim_model.code.ilike(needle), dim_model.name.ilike(needle)))
 
+    trailing_dividend_sum = (
+        select(func.sum(DividendEvent.cash_dividend_per_share))
+        .where(
+            DividendEvent.instrument_id == InstrumentDimension.instrument_id,
+            DividendEvent.ex_date.is_not(None),
+            DividendEvent.cash_dividend_per_share.is_not(None),
+            DividendEvent.ex_date > date.today() - timedelta(days=365),
+            DividendEvent.ex_date <= date.today(),
+        )
+        .correlate(InstrumentDimension)
+        .scalar_subquery()
+    )
+    dividend_yield_expr = func.coalesce(
+        DailyValuation.dividend_yield_percent,
+        trailing_dividend_sum / func.nullif(quote_model.price, 0) * 100,
+    )
+
     # 榜单规则使用当前已采集行情和估值字段；缺少对应字段的榜单仍可浏览，但不伪造排名。
     if rank == "gainers":
         statement = statement.where(quote_model.change_percent > 0)
@@ -852,7 +869,7 @@ def get_stock_screener_page(
     elif rank in {"large-cap", "small-cap"}:
         statement = statement.where(DailyValuation.market_cap.is_not(None))
     elif rank == "high-dividend":
-        statement = statement.where(DailyValuation.dividend_yield_percent.is_not(None))
+        statement = statement.where(dividend_yield_expr > 0)
 
     rank_score_expression: Any | None = None
     rank_order = "desc"
@@ -919,7 +936,7 @@ def get_stock_screener_page(
         "PriceToEarnings": DailyValuation.pe_ttm,
         "PriceToBook": DailyValuation.pb,
         "PriceToSales": DailyValuation.ps_ttm,
-        "DividendsYield|ttm": DailyValuation.dividend_yield_percent,
+        "DividendsYield|ttm": dividend_yield_expr,
         "Sector": dim_model.sector,
         "industry": dim_model.industry,
     }

@@ -1,17 +1,20 @@
 import { routes } from './routes'
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { isRemovedMarketRoute } from '../pages/removed-markets'
 import { isRemovedIndexRoute } from '../modules/market/index-scope'
 import { detailIdentity } from '../modules/instruments/detail/identity'
 
-// 旧目录地址统一进入应用外壳，保留业务路径、查询参数和页内锚点。
-if (!location.hash.startsWith('#/') && location.pathname !== '/') {
-  const pathname = location.pathname === '/index.html' ? '/' : location.pathname.replace(/\/index\.html$/, '/')
-  history.replaceState(history.state, '', '/#' + pathname + location.search + location.hash)
+// 兼容旧哈希收藏（/#/xxx）与历史 /index.html 入口，无感跳转到规范 History URL。
+if (location.pathname === '/' && location.hash.startsWith('#/')) {
+  history.replaceState(history.state, '', location.hash.slice(1))
+} else if (location.pathname === '/index.html') {
+  history.replaceState(history.state, '', '/' + location.search + location.hash)
+} else if (location.pathname.endsWith('/index.html')) {
+  history.replaceState(history.state, '', location.pathname.replace(/\/index\.html$/, '/') + location.search + location.hash)
 }
 
 export const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   scrollBehavior: (to, from, savedPosition) => {
     if (savedPosition) return savedPosition
     if (to.name === 'market-china-region' && to.hash === '#stocks') return { el: '#stocks', top: 157 }

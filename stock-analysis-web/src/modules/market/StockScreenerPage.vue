@@ -39,6 +39,19 @@ const marketOptions = {
   CN: { name: '中国股票', region: '中国大陆', flag: '/assets/7303ab24661c5848-CN.svg' },
   HKEX: { name: '中国香港股票', region: '中国香港', flag: '/assets/hong-kong-flag.svg' },
 } as const
+const HIDDEN_RANKS = new Set([
+  'largest-employers',
+  'highest-cash',
+  'highest-profit-per-employee',
+  'highest-revenue-per-employee',
+])
+const visibleRankLabels = computed(() =>
+  Object.fromEntries(
+    Object.entries(RANK_LABELS).filter(([key]) =>
+      !HIDDEN_RANKS.has(key) && !(market.value === 'HKEX' && key === 'highest-net-income'),
+    ),
+  ),
+)
 const filterText = ref('')
 const filtered = computed(() => items.value.filter(row => (row.code + row.name).includes(filterText.value.trim())))
 const rank = computed(() => {
@@ -232,7 +245,7 @@ onBeforeUnmount(() => {
         <SelectPortal>
           <SelectContent position="popper" :side-offset="6" class="firet-overview-menu screener-rank-menu">
             <SelectViewport>
-              <SelectItem v-for="(label, key) in RANK_LABELS" :key="key" :value="key" class="screener-select-item">
+              <SelectItem v-for="(label, key) in visibleRankLabels" :key="key" :value="key" class="screener-select-item">
                 <SelectItemText>{{ label }}</SelectItemText>
                 <SelectItemIndicator class="screener-select-check"><Check :size="15" /></SelectItemIndicator>
               </SelectItem>
@@ -269,14 +282,14 @@ onBeforeUnmount(() => {
 <div class="container-BO1ZFYXY container-RNbPlPs_ withStickyButton-RNbPlPs_" data-query-type="media">
 <div class="containerDesktopTabs-y9wjuz_B">
 <div class="scrollWrap-hrQV_BZs overflowWrap-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
-<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in RANK_LABELS" :key="key" :aria-selected="rank === key"
+<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in visibleRankLabels" :key="key" :aria-selected="rank === key"
   :class="{ 'selected-Wa6TmGN3': rank === key }"
   class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
   :data-overflow-tooltip-text="label" :href="rankHref(key)"
   :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener/?market=HKEX' : '/screener/'"><span class="content-LEXhwY2Z"><span class="content-Wa6TmGN3">在筛选器中创建更多列表</span></span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div></div>
 <div class="containerMobileTabs-y9wjuz_B">
 <div class="scrollWrap-hrQV_BZs overflowScroll-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
-<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in RANK_LABELS" :key="key" :aria-selected="rank === key"
+<div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in visibleRankLabels" :key="key" :aria-selected="rank === key"
   :class="{ 'selected-Wa6TmGN3': rank === key }"
   class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
   :data-overflow-tooltip-text="label" :href="rankHref(key)"
