@@ -1,7 +1,0 @@
-# Delayed market snapshots
-- Independent role: app.collectors.stock.delayed_snapshot --schedule (CN and HKEX, 5-minute interval, staggered start, one job per market).
-- 100 securities/request; 1.5s pacing; 240s cycle budget; stop after four failed batches. Use actual source timestamps and prior close; no future/undated/cross-day quotes. A-share source freshness <=8min; HK source freshness <=25min due to upstream delay. No fabricated timestamps.
-- New table fact_market_delayed_snapshot, migration 20261125_0021. The complete batch is private until at least 15 minutes after capture completion; query also requires source time <= now-15m and publication <= database clock. Retain 3 calendar days. No write to closing quotes or daily K. Partial coverage explicit. Unpublished or absent batches never selected; use certified prior close with stale indication.
-- Consumers: market movers, overview, analysis (rankings/sector/heatmap), industry member quotes and market breadth. Index-specific daily breadth and industry daily facts remain closing only. Intraday outperforming metrics need a time-aligned index observation; absent benchmark returns null. Relative volume compares cumulative intraday volume with prior ten complete days; it is not same-time relative volume.
-- Existing launcher now uses independent roles; stop legacy scheduler before launching. BLAS thread limits applied on future startup.
-- Data rights and end-to-end delay on other endpoints need separate review. No claim of vendor SLA.
