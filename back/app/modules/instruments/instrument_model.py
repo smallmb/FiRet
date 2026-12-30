@@ -38,5 +38,7 @@ class InstrumentDimension(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False, comment="证券或指数的来源名称。")
     currency: Mapped[str] = mapped_column(String(8), nullable=False, comment="报价币种或指数计价单位。")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, comment="证券是否仍在维护范围内。")
+    is_delisted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false", comment="证券是否已退市。")
+    delisted_at: Mapped[date | None] = mapped_column(Date, nullable=True, comment="交易所终止上市/退市日期。")
     source: Mapped[str] = mapped_column(String(80), nullable=False, comment="统一证券资料来源。")
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now_utc, comment="最近一次更新统一证券资料的时间。")

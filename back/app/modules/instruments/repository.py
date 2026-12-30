@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import Any
 
+from sqlalchemy import case
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.modules.instruments.instrument_model import InstrumentDimension
@@ -44,7 +45,10 @@ def upsert_instruments(
             "market": statement.excluded.market,
             "name": statement.excluded.name,
             "currency": statement.excluded.currency,
-            "is_active": statement.excluded.is_active,
+            "is_active": case(
+                (InstrumentDimension.is_delisted.is_(True), False),
+                else_=statement.excluded.is_active,
+            ),
             "source": statement.excluded.source,
             "fetched_at": statement.excluded.fetched_at,
         },

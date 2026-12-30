@@ -8,6 +8,14 @@ body,
   overflow: hidden;
 }
 
+/* 全站链接与文本统一不显示下划线。 */
+a,
+a:hover,
+a:focus,
+a:active {
+  text-decoration: none !important;
+}
+
 /* 启动失败时提供居中、可滚动的状态提示和键盘可访问的重试按钮。 */
 .startup-message {
   box-sizing: border-box;

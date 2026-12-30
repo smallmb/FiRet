@@ -112,7 +112,12 @@ def stock_links(articles,symbol,name):
 
 def active_code_map():
     with get_session_factory()() as session:
-        rows=session.scalars(select(AStockDimension.symbol)).all()
+        rows=session.scalars(
+            select(AStockDimension.symbol).where(
+                AStockDimension.is_active.is_(True),
+                AStockDimension.is_delisted.is_(False),
+            )
+        ).all()
     result=defaultdict(list)
     for symbol in rows:result[symbol.split(":",1)[1]].append(symbol)
     return result
@@ -183,7 +188,12 @@ def announcements(days=90):
 def stock_news(market="CN",symbol=None):
     model=HKStockDimension if market=="HK" else AStockDimension
     with get_session_factory()() as session:
-        rows=session.execute(select(model.symbol,model.name).where(model.is_active.is_(True))).all()
+        rows=session.execute(
+            select(model.symbol,model.name).where(
+                model.is_active.is_(True),
+                model.is_delisted.is_(False),
+            )
+        ).all()
         names=dict(rows)
         counts=dict(session.execute(select(InstrumentDimension.symbol,func.count(NewsInstrumentRelation.article_id))
             .join(NewsInstrumentRelation,NewsInstrumentRelation.instrument_id==InstrumentDimension.instrument_id)

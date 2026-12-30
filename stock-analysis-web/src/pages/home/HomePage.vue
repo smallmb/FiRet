@@ -191,6 +191,13 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
+.ctaButton-mFgeM_ET,
+.ctaButton-mFgeM_ET:hover,
+.ctaButton-mFgeM_ET:focus,
+.ctaButton-mFgeM_ET * {
+  text-decoration: none !important;
+}
+
 .ctaInfo-mFgeM_ET {
   color: #fff;
   opacity: 0.55;

@@ -82,7 +82,15 @@ def tick():
 
 @asynccontextmanager
 async def lifespan(app):
-    """跟随后端生命周期，默认关闭。等待时不持有数据库连接。"""
+    """跟随后端生命周期：启动时异步核对退市名单，并维持新闻核验循环（默认关闭）。"""
+    async def startup_delist_check():
+        try:
+            from app.modules.instruments.delisting import sync_delisted_stocks
+
+            await asyncio.to_thread(sync_delisted_stocks)
+        except Exception as exc:
+            logging.warning("启动退市股票核对失败（不影响主服务）：%s: %s", type(exc).__name__, exc)
+
     async def loop():
         while True:
             try:
@@ -91,12 +99,14 @@ async def lifespan(app):
                 logging.warning("新闻自动核验暂停至下轮，异常类型 %s", type(exc).__name__)
             await asyncio.sleep(300)
 
+    delist_task = asyncio.create_task(startup_delist_check())
     task = asyncio.create_task(loop())
     try:
         yield
     finally:
+        delist_task.cancel()
         task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        await asyncio.gather(delist_task, task, return_exceptions=True)
 
 
 def main():

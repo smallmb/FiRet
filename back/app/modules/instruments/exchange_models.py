@@ -27,6 +27,8 @@ class _StockDimensionColumns:
     sector: Mapped[str | None] = mapped_column(String(120), comment="所属板块。")
     industry: Mapped[str | None] = mapped_column(String(120), comment="所属行业。")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, comment="证券是否处于有效状态。")
+    is_delisted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false", comment="证券是否已退市。")
+    delisted_at: Mapped[date | None] = mapped_column(Date, nullable=True, comment="交易所终止上市/退市日期。")
     source: Mapped[str] = mapped_column(String(80), nullable=False, comment="维度资料来源。")
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now_utc, comment="最近一次采集时间。")
 

@@ -252,7 +252,7 @@ def save_quotes(items: list[dict[str, Any]], provider: str, source_api: str) -> 
             quotes = [_quote_row(item, provider, source_api, now) for item in group]
             _upsert(
                 session, dimension_model, dimensions, ("symbol",),
-                ("code", "market", "name", "exchange", "currency", "is_active", "source", "fetched_at"),
+                ("code", "market", "name", "exchange", "currency", "source", "fetched_at"),
             )
             upsert_instruments(session, dimensions, "stock", provider, now)
             _upsert(
@@ -496,12 +496,17 @@ def _quote_dict(dimension: Any, quote: Any) -> dict[str, Any]:
 
 def _get_quote_rows(dimension_model: type, quote_model: type, market: str | None = None,
                     symbols: list[str] | None = None) -> list[dict[str, Any]]:
-    """从一组维度表和报价事实表读取标准化报价。"""
+    """从一组维度表和报价事实表读取标准化报价；整市场查询自动排除已退市/停用证券。"""
     statement = select(dimension_model, quote_model).join(quote_model, quote_model.symbol == dimension_model.symbol)
     if market and hasattr(dimension_model, "market"):
         statement = statement.where(dimension_model.market == market)
     if symbols is not None:
         statement = statement.where(dimension_model.symbol.in_(symbols))
+    else:
+        if hasattr(dimension_model, "is_active"):
+            statement = statement.where(dimension_model.is_active.is_(True))
+        if hasattr(dimension_model, "is_delisted"):
+            statement = statement.where(dimension_model.is_delisted.is_(False))
     statement = statement.order_by(dimension_model.code)
     with get_session_factory()() as session:
         return [_quote_dict(dimension, quote) for dimension, quote in session.execute(statement).all()]

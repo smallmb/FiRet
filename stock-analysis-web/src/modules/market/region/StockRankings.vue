@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronRight, RefreshCw } from '@lucide/vue'
+import { CheckCircle2, ChevronRight, RefreshCw } from '@lucide/vue'
 import SectionLink from '../../../components/ui/SectionLink.vue'
 import { number } from '../site/market-site-api'
 import StockPreview from './StockPreview.vue'
@@ -41,6 +41,10 @@ function link(rank: string) {
       </span>
       <span v-if="data.is_partial" class="status-pill status-pill-warn">
         已覆盖 {{ number(data.ranked_count) }}/{{ number(data.quote_universe_count) }} · 排名暂不完整
+      </span>
+      <span v-else-if="data.ranked_count > 0 && data.quote_universe_count > 0" class="status-pill status-pill-ok">
+        <CheckCircle2 :size="12" aria-hidden="true"/>
+        <span>已覆盖 {{ number(data.ranked_count) }}/{{ number(data.quote_universe_count) }} · 数据完整</span>
       </span>
       <span v-if="data.snapshot_stale" class="status-pill status-pill-warn">
         最新数据待更新
@@ -109,6 +113,11 @@ function link(rank: string) {
   border: 1px solid color-mix(in srgb, var(--region-lag, #ff9800) 35%, transparent);
   background: color-mix(in srgb, var(--region-lag, #ff9800) 12%, transparent);
   color: var(--region-lag, #ff9800);
+}
+.status-pill-ok {
+  border: 1px solid color-mix(in srgb, #089981 32%, transparent);
+  background: color-mix(in srgb, #089981 10%, transparent);
+  color: #089981;
 }
 .status-pill-action {
   border: 1px solid color-mix(in srgb, var(--region-focus, #2962ff) 35%, transparent);

@@ -22,5 +22,5 @@ const html = computed(() => part.value.type === 'text'
 .markdown :deep(code) { background: #787b861c; border-radius: 4px; }
 .markdown :deep(table) { border-collapse: collapse; display: block; overflow: auto; }
 .markdown :deep(td), .markdown :deep(th) { border: 1px solid #787b8640; padding: 5px 8px; }
-.markdown :deep(a) { color: #2962ff; text-decoration: underline; }
+.markdown :deep(a) { color: #2962ff; text-decoration: none; }
 </style>

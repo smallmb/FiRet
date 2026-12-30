@@ -55,14 +55,19 @@ def refresh_minutes(code):
 def aliases(session):
     found={}
     for model in (AStockDimension,HKStockDimension):
-        for symbol,name in session.execute(select(model.symbol,model.name)).all():
+        for symbol,name in session.execute(
+            select(model.symbol,model.name).where(model.is_active.is_(True),model.is_delisted.is_(False))
+        ).all():
             name=(name or "").strip()
             if len(name)<4 and name not in ("比亚迪","中国移动"):continue
             if not name or name.isdigit() or name.startswith(("ST","*ST")):continue
             found.setdefault(name,set()).add(symbol)
     available={symbol:iid for symbol,iid in session.execute(select(
         InstrumentDimension.symbol,InstrumentDimension.instrument_id).where(
-        InstrumentDimension.instrument_type=="stock")).all()}
+        InstrumentDimension.instrument_type=="stock",
+        InstrumentDimension.is_active.is_(True),
+        InstrumentDimension.is_delisted.is_(False),
+    )).all()}
     return [(name,sorted(available[s] for s in symbols if s in available))
         for name,symbols in sorted(found.items(),key=lambda i:len(i[0]),reverse=True)]
 
