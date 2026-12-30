@@ -312,8 +312,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-/* 宽表与页签在自己的容器滚动，公共页头由外层布局持续保留。 */
-.stock-screener-page .scrollWrap-F_MkGfxD, .stock-screener-page .scrollWrap-FaV0bK7e { overflow-x: auto; }
+/* 宽表与页签在自己的容器滚动，公共页头由外层布局持续保留；页签栏禁止出现多余纵向滚动条。 */
+.stock-screener-page .scrollWrap-F_MkGfxD { overflow-x: auto; }
+.stock-screener-page .scrollWrap-FaV0bK7e { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.stock-screener-page .scrollWrap-FaV0bK7e::-webkit-scrollbar { display: none; }
 .screener-section-header { max-width: 1920px; margin: 0 auto; padding: 0 40px; }
 @media (min-width: 1920px) { .screener-section-header { padding-inline: 100px; } }
 @media (max-width: 767px) { .screener-section-header { padding-inline: 20px; } }
