@@ -82,8 +82,6 @@ npm run test:unit
 npm run build
 ```
 
-演示视频可用 `scripts/render-promo.py` 从 `docs/media/` 中的截图重新生成。生成环境需要 Pillow、imageio-ffmpeg 和 Windows 微软雅黑字体。
-
 ## 许可与说明
 
 项目使用 [MIT 许可证](LICENSE)。第三方依赖、数据和品牌标识遵循各自的许可与使用条款。数据仅供研究参考，投资决策需自行判断。
