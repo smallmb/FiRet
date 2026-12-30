@@ -1,28 +1,39 @@
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { useToggleTheme } from 'theme-transition'
 import 'theme-transition/css'
+import {
+  LEGACY_THEME_STORAGE_KEY,
+  applyPreferencesToDocument,
+  resolvedTheme,
+  themeMode,
+  type ResolvedTheme,
+} from './preferences'
 
-export type ColorTheme = 'dark' | 'light'
-const storageKey = 'firet-theme'
+export type ColorTheme = ResolvedTheme
 
-// 主题偏好保存在本机，所有页面共用同一状态。
-function readTheme(): ColorTheme {
-  try { return localStorage.getItem(storageKey) === 'light' ? 'light' : 'dark' }
-  catch { return 'dark' }
-}
-export const colorTheme = ref<ColorTheme>(readTheme())
+// 主题状态由全局偏好系统统一持久化，兼容原有 dark/light 读写接口。
+export const colorTheme = computed<ColorTheme>({
+  get: () => resolvedTheme.value,
+  set: mode => {
+    themeMode.value = mode
+  },
+})
 
 export function applyColorTheme(mode: ColorTheme, persist = true) {
+  if (persist) {
+    themeMode.value = mode
+    applyPreferencesToDocument()
+    return
+  }
+  if (typeof document === 'undefined') return
   const root = document.documentElement
   const changed = root.dataset.theme !== mode
-  colorTheme.value = mode
   root.dataset.theme = mode
   root.classList.toggle('theme-dark', mode === 'dark')
   root.classList.toggle('theme-light', mode === 'light')
-  if (persist) {
-    try { localStorage.setItem(storageKey, mode) } catch { /* 存储不可用时仍可切换主题。 */ }
+  if (changed && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('resize'))
   }
-  if (changed) window.dispatchEvent(new Event('resize'))
 }
 
 // 开源库 theme-transition 封装 View Transitions API：使用缓慢淡入淡出，不支持或减少动态效果时自动退回瞬时切换。
@@ -42,5 +53,8 @@ export function toggleColorTheme(event?: { clientX: number; clientY: number }) {
 }
 
 export function syncStoredTheme(event: StorageEvent) {
-  if (event.key === storageKey) applyColorTheme(event.newValue === 'light' ? 'light' : 'dark', false)
+  if (event.key === LEGACY_THEME_STORAGE_KEY && (event.newValue === 'light' || event.newValue === 'dark')) {
+    themeMode.value = event.newValue
+    applyPreferencesToDocument()
+  }
 }

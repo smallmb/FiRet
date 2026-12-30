@@ -1,26 +1,55 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Bot, Database, Globe, SlidersHorizontal } from '@lucide/vue'
+import { Activity, ArrowLeft, Bot, Database, Globe, Palette, SlidersHorizontal } from '@lucide/vue'
 import { useMediaQuery } from '@vueuse/core'
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from 'reka-ui'
 import { AlertDialogRoot, AlertDialogTrigger, AlertDialogPortal, AlertDialogOverlay, AlertDialogContent,
   AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction } from 'reka-ui'
+import AppearanceSettings from './AppearanceSettings.vue'
 import ModelSettings from './ModelSettings.vue'
 import WebSearchSettings from './WebSearchSettings.vue'
 import MarketRecoverySwitch from './MarketRecoverySwitch.vue'
 import CopilotDisplaySettings from './CopilotDisplaySettings.vue'
+import SystemObservabilitySettings from './SystemObservabilitySettings.vue'
 
 type Task = { capability: string; status: string; tasks: number; rows_written: number; last_success_at: string | null }
+type SectionId = 'appearance' | 'general' | 'models' | 'search' | 'data' | 'system'
+type SectionItem = { id: SectionId; label: string; icon: typeof Palette }
+type SectionGroup = { id: string; label: string; items: SectionItem[] }
+
 const router = useRouter()
 const route = useRoute()
-const sections = [
-  { id: 'general', label: '通用', icon: SlidersHorizontal },
-  { id: 'models', label: '模型服务', icon: Bot },
-  { id: 'search', label: '联网搜索', icon: Globe },
-  { id: 'data', label: '数据采集', icon: Database },
-] as const
-const current = computed(() => sections.find(item => item.id === route.query.section) || sections[0])
+
+const sectionGroups: SectionGroup[] = [
+  {
+    id: 'workspace',
+    label: '工作台',
+    items: [
+      { id: 'appearance', label: '外观与界面', icon: Palette },
+      { id: 'general', label: 'AI 助手工作区', icon: SlidersHorizontal },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'AI 与检索',
+    items: [
+      { id: 'models', label: '模型与核验', icon: Bot },
+      { id: 'search', label: '联网搜索', icon: Globe },
+    ],
+  },
+  {
+    id: 'ops',
+    label: '数据与运维',
+    items: [
+      { id: 'data', label: '数据源与恢复', icon: Database },
+      { id: 'system', label: '系统与采集观测', icon: Activity },
+    ],
+  },
+]
+
+const sections: SectionItem[] = sectionGroups.flatMap(group => group.items)
+const current = computed<SectionItem>(() => sections.find(item => item.id === route.query.section) || sections[0]!)
 const contentArea = ref<HTMLElement>()
 watch(() => current.value.id, () => contentArea.value?.scrollTo({ top: 0 }))
 const compact = useMediaQuery('(max-width: 760px)')
@@ -92,7 +121,7 @@ async function disconnect() {
     await call('DELETE')
     key.value = ''
     visible.value = false
-    notice.value = '已移除本机凭证，下一轮停止同花顺采集。'
+    notice.value = '已移除服务端凭证，下一轮停止同花顺采集。'
     await refresh()
   } catch {
     error.value = '停用失败'
@@ -108,16 +137,26 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
   <main class="settings-page">
     <div class="settings-shell">
       <button class="back" type="button" @click="goBack"><ArrowLeft :size="16" />返回上一页</button>
-      <header class="page-heading"><h1>设置</h1><p>管理工作台、模型和数据服务。</p></header>
+      <header class="page-heading">
+        <h1>设置中心</h1>
+        <p>统一管理全局界面偏好、AI 助手工作区、模型服务与数据运维。</p>
+      </header>
       <TabsRoot class="settings-layout" :model-value="current.id" :orientation="compact ? 'horizontal' : 'vertical'"
         @update:model-value="selectSection">
         <TabsList as="nav" class="section-nav" aria-label="设置分类">
-          <TabsTrigger v-for="item in sections" :key="item.id" :value="item.id">
-            <component :is="item.icon" :size="18" />{{ item.label }}
-          </TabsTrigger>
+          <div v-for="group in sectionGroups" :key="group.id" class="nav-group">
+            <div class="nav-group-label">{{ group.label }}</div>
+            <TabsTrigger v-for="item in group.items" :key="item.id" :value="item.id" class="nav-trigger">
+              <component :is="item.icon" :size="17" class="nav-icon" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </TabsTrigger>
+          </div>
         </TabsList>
         <div ref="contentArea" class="section-content">
           <!-- 分类切换时保留表单草稿。 -->
+          <TabsContent value="appearance" as="section" force-mount>
+            <AppearanceSettings />
+          </TabsContent>
           <TabsContent value="general" as="section" force-mount class="panel">
             <CopilotDisplaySettings />
           </TabsContent>
@@ -141,7 +180,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
                     spellcheck="false" :placeholder="configured ? '输入新的 API Key 替换凭证' : '粘贴扶摇 API Key'" maxlength="512">
                   <button class="secondary" type="button" @click="visible = !visible">{{ visible ? '隐藏' : '显示' }}</button>
                 </div>
-                <p class="hint">凭证由 Windows DPAPI 加密，保存在本机后端。</p>
+                <p class="hint">凭证已加密保存在服务端。</p>
                 <div class="actions">
                   <button class="primary" :disabled="loading || !key.trim()" type="submit">{{ loading ? '处理中…' : '验证并启用' }}</button>
                   <AlertDialogRoot v-if="configured">
@@ -150,7 +189,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
                       <AlertDialogOverlay class="settings-dialog-overlay" />
                       <AlertDialogContent class="settings-dialog">
                         <AlertDialogTitle>停用同花顺数据源？</AlertDialogTitle>
-                        <AlertDialogDescription>已采集数据将保留，本机凭证将被移除。</AlertDialogDescription>
+                        <AlertDialogDescription>已采集数据将保留，服务端凭证将被移除。</AlertDialogDescription>
                         <div class="dialog-actions">
                           <AlertDialogCancel>取消</AlertDialogCancel>
                           <AlertDialogAction @click="disconnect">停用</AlertDialogAction>
@@ -175,8 +214,8 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
                   <tbody>
                     <tr v-for="task in tasks" :key="task.capability + task.status">
                       <td>{{ names[task.capability] || task.capability }}</td><td>{{ states[task.status] || task.status }}</td>
-                      <td>{{ task.tasks.toLocaleString() }}</td><td>{{ Number(task.rows_written || 0).toLocaleString() }}</td>
-                      <td>{{ task.last_success_at ? new Date(task.last_success_at).toLocaleString('zh-CN') : '—' }}</td>
+                      <td data-numeric>{{ task.tasks.toLocaleString() }}</td><td data-numeric>{{ Number(task.rows_written || 0).toLocaleString() }}</td>
+                      <td data-numeric>{{ task.last_success_at ? new Date(task.last_success_at).toLocaleString('zh-CN') : '—' }}</td>
                     </tr>
                     <tr v-if="!tasks.length"><td colspan="5" class="empty">尚无采集任务，验证 API Key 后自动生成。</td></tr>
                   </tbody>
@@ -185,6 +224,9 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
               <p class="hint">历史行情仅补缺，估值快照及概念数据单独保存。权限不足的能力自动暂缓。</p>
             </div>
           </TabsContent>
+          <TabsContent value="system" as="section" force-mount>
+            <SystemObservabilitySettings :active="current.id === 'system'" />
+          </TabsContent>
         </div>
       </TabsRoot>
     </div>
@@ -192,24 +234,49 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); key.value = '' })
 </template>
 
 <style scoped>
-/* 设置分类与卡片沿用工作台主题，窄屏时分类导航转为横向排列。 */
-.settings-page { height: 100dvh; overflow: hidden; box-sizing: border-box; padding: calc(var(--site-header-height, 64px) + 8px) 24px 16px; background: var(--color-bg-primary, #fff); color: var(--color-text-primary, #131722); font-size: 14px; line-height: 1.6; }
+/* 分组侧栏与卡片设置沿用工作台主题，窄屏时分类导航转为横向滚动条。 */
+.settings-page { height: 100dvh; overflow: hidden; box-sizing: border-box; padding: calc(var(--site-header-height, 64px) + 12px) 24px 16px; background: var(--color-bg-primary, #fff); color: var(--color-text-primary, #131722); font-size: 14px; line-height: 1.6; }
 .settings-shell { max-width: 1440px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
 .settings-shell > .back { align-self: flex-start; }
 .back { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--color-text-secondary, #787b86); padding: 4px 0; font: inherit; cursor: pointer; }
 .back:hover { color: var(--color-text-primary, #131722); }
-.page-heading { margin: 6px 0 14px; }
+.page-heading { margin: 6px 0 18px; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 24px; line-height: 1.3; font-weight: 650; letter-spacing: -.5px; }
 .page-heading p, .panel-head p { color: var(--color-text-secondary, #787b86); margin-top: 2px; }
-.settings-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 36px; }
-/* 分类留在布局中，右侧内容独立滚动。 */
-.section-nav { display: flex; flex-direction: column; gap: 4px; align-self: start; }
-.section-nav :deep(button) { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--color-text-secondary, #787b86); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
-.section-nav :deep(button:hover), .section-nav :deep(button[data-state=active]) { background: color-mix(in srgb, var(--color-text-primary, #131722) 8%, transparent); color: var(--color-text-primary, #131722); }
-.section-nav :deep(button[data-state=active]) { font-weight: 600; }
+.settings-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 36px; }
+/* 分组导航留在左侧，右侧内容独立滚动。 */
+.section-nav { display: flex; flex-direction: column; gap: 18px; align-self: start; }
+.nav-group { display: flex; flex-direction: column; gap: 3px; }
+.nav-group-label {
+  padding: 0 12px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--color-text-secondary, #787b86);
+  opacity: .85;
+}
+.section-nav :deep(button.nav-trigger) {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px;
+  border: 0; border-radius: 9px; background: transparent;
+  color: var(--color-text-secondary, #787b86); font: inherit; font-weight: 500; text-align: left; cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+.section-nav :deep(button.nav-trigger:hover) {
+  background: color-mix(in srgb, var(--color-text-primary, #131722) 6%, transparent);
+  color: var(--color-text-primary, #131722);
+}
+.section-nav :deep(button.nav-trigger[data-state=active]) {
+  background: color-mix(in srgb, #2962ff 12%, transparent);
+  color: var(--color-text-primary, #131722);
+  font-weight: 600;
+}
+.section-nav :deep(button.nav-trigger[data-state=active] .nav-icon) {
+  color: #5278ff;
+}
+.nav-icon { flex-shrink: 0; }
 .section-content :deep([role=tabpanel][data-state=inactive]) { display: none; }
-.section-content { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #787b8650 transparent; container-type: inline-size; padding: 0 4px 12px 0; }
+.section-content { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #787b8650 transparent; container-type: inline-size; padding: 0 4px 16px 0; }
 .panel, :deep(.model-form) { border: 1px solid var(--color-border, #787b8638); border-radius: 14px; padding: 22px 24px; background: var(--color-bg-primary, #fff); }
 .panel-stack { display: flex; flex-direction: column; gap: 16px; }
 .model-panels :deep(.schedule) { margin-top: 16px; }
@@ -246,9 +313,11 @@ th { color: var(--color-text-secondary, #787b86); font-weight: 500; }
 @media (max-width: 760px) {
   .settings-page { padding: calc(var(--site-header-height, 64px) + 8px) 16px 12px; }
   .settings-layout { display: flex; flex-direction: column; gap: 12px; }
-  .section-nav { flex-direction: row; overflow-x: auto; flex-shrink: 0; }
+  .section-nav { flex-direction: row; gap: 6px; overflow-x: auto; flex-shrink: 0; }
+  .nav-group { display: contents; }
+  .nav-group-label { display: none; }
   .section-content { flex: 1; }
-  .section-nav :deep(button) { white-space: nowrap; gap: 6px; padding: 8px 10px; }
+  .section-nav :deep(button.nav-trigger) { width: auto; white-space: nowrap; gap: 6px; padding: 8px 11px; }
   .panel, :deep(.model-form) { padding: 16px; }
   .page-heading { margin: 6px 0 12px; }
 }

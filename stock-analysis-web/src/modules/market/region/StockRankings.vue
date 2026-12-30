@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ChevronRight } from '@lucide/vue'
+import { computed } from 'vue'
+import { ChevronRight, RefreshCw } from '@lucide/vue'
 import SectionLink from '../../../components/ui/SectionLink.vue'
+import { number } from '../site/market-site-api'
 import StockPreview from './StockPreview.vue'
-import { snapshotLabel, type Movers, type Region } from './api'
+import type { Movers, Region } from './api'
 
 const props = defineProps<{ data: Movers; market: Region; refreshing?: boolean }>()
 const emit = defineEmits<{ refresh: [] }>()
@@ -13,6 +15,9 @@ const lists = [
   ['losers', '股票输家', 'losers', '查看每日跌幅最大的所有股票'],
 ] as const
 
+const sessionTime = computed(() => props.data.quote_as_of?.slice(11, 16) || '')
+const isDelayed = computed(() => props.data.snapshot_mode === 'intraday_delayed')
+
 // 成交量走筛选器的股数排序，避免旧活跃榜页面按成交额展示。
 function link(rank: string) {
   const query = props.market === 'HKEX' ? { market: 'HKEX' } : {}
@@ -22,26 +27,136 @@ function link(rank: string) {
 }
 </script>
 <template>
-  <div v-if="data.is_partial || data.snapshot_stale" role="status" class="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 text-xs">
-    <span>{{ snapshotLabel(data) }} · 已覆盖 {{ data.ranked_count }}/{{ data.quote_universe_count }}，排名暂不完整</span>
-    <button type="button" class="border-0 bg-transparent text-focus hover:opacity-75 disabled:opacity-50"
-      :disabled="refreshing" @click="emit('refresh')">{{ refreshing ? '刷新中…' : '刷新榜单' }}</button>
-  </div>
-  <div class="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-20">
-    <article v-for="[key,title,rank,more] in lists" :key="key" class="min-w-0">
-      <SectionLink small :title="title" :to="link(rank)"/>
-      <div class="mt-5 grid grid-cols-1 gap-x-8 xl:gap-x-16" :class="{ 'md:grid-cols-2 lg:grid-cols-1 min-[90rem]:grid-cols-2': key === 'volume' || key === 'volatile' }">
-        <div v-for="(row,index) in data[key]" :key="row.symbol"
-          class="flex h-[77px] min-w-0 items-center border-0 border-solid border-subtle/20"
-          :class="[index ? 'border-t' : '', index === 1 && (key === 'volume' || key === 'volatile') ? 'md:border-t-0 lg:border-t min-[90rem]:border-t-0' : '']">
-          <StockPreview :row="row" :points="data.previews?.[row.symbol]" :error="data.preview_error"
-            :metric="key" :delayed="data.snapshot_mode === 'intraday_delayed'"/>
+  <div class="rankings-shell">
+    <div v-if="data.session_date || data.is_partial || data.snapshot_stale" role="status" class="mb-5 flex flex-wrap items-center gap-2 text-xs tabular-nums">
+      <span v-if="data.session_date" class="status-pill status-pill-session">
+        <span class="status-dot" :class="isDelayed ? 'is-delayed' : 'is-closed'" aria-hidden="true"/>
+        <span>{{ data.session_date }}</span>
+        <span class="status-sep" aria-hidden="true">·</span>
+        <span>{{ isDelayed ? '盘中延时' : '收盘' }}</span>
+        <template v-if="sessionTime">
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span>截至 {{ sessionTime }}</span>
+        </template>
+      </span>
+      <span v-if="data.is_partial" class="status-pill status-pill-warn">
+        已覆盖 {{ number(data.ranked_count) }}/{{ number(data.quote_universe_count) }} · 排名暂不完整
+      </span>
+      <span v-if="data.snapshot_stale" class="status-pill status-pill-warn">
+        最新数据待更新
+      </span>
+      <button v-if="data.is_partial || data.snapshot_stale" type="button" class="status-pill status-pill-action"
+        :disabled="refreshing" @click="emit('refresh')">
+        <RefreshCw :size="12" :class="{ 'animate-spin': refreshing }" aria-hidden="true"/>
+        <span>{{ refreshing ? '刷新中…' : '刷新榜单' }}</span>
+      </button>
+    </div>
+    <div class="rankings-grid">
+      <article v-for="[key,title,rank,more] in lists" :key="key" class="ranking-card min-w-0">
+        <SectionLink small :title="title" :to="link(rank)"/>
+        <div class="ranking-rows mt-4" :class="{ 'is-paired': key === 'volume' || key === 'volatile' }">
+          <div v-for="(row,index) in data[key]" :key="row.symbol"
+            class="ranking-row flex h-[77px] min-w-0 items-center border-0 border-solid border-subtle/20"
+            :class="{ 'is-first': index === 0, 'is-second': index === 1 }">
+            <StockPreview :row="row" :points="data.previews?.[row.symbol]" :error="data.preview_error"
+              :metric="key" :delayed="isDelayed"/>
+          </div>
+          <p v-if="!data[key]?.length" class="py-6 text-subtle">暂无行情</p>
         </div>
-        <p v-if="!data[key]?.length" class="py-6 text-subtle">暂无行情</p>
-      </div>
-      <RouterLink :to="link(rank)" class="mt-5 inline-flex items-center gap-1 font-medium hover:opacity-75">
-        <span class="inline-flex items-center text-focus">{{ more }}<ChevronRight :size="16"/></span>
-      </RouterLink>
-    </article>
+        <RouterLink :to="link(rank)" class="mt-4 inline-flex items-center gap-1 font-medium hover:opacity-75">
+          <span class="inline-flex items-center text-focus">{{ more }}<ChevronRight :size="16"/></span>
+        </RouterLink>
+      </article>
+    </div>
   </div>
 </template>
+<style scoped>
+.rankings-shell {
+  container-type: inline-size;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.status-pill-session {
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 12%, transparent);
+  background: color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 4%, transparent);
+  color: var(--region-ink, var(--color-text-primary, #ddd));
+}
+.status-sep {
+  opacity: 0.45;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.status-dot.is-delayed {
+  background: var(--region-lag, #ff9800);
+}
+.status-dot.is-closed {
+  background: var(--region-muted, #787b86);
+}
+.status-pill-warn {
+  border: 1px solid color-mix(in srgb, var(--region-lag, #ff9800) 35%, transparent);
+  background: color-mix(in srgb, var(--region-lag, #ff9800) 12%, transparent);
+  color: var(--region-lag, #ff9800);
+}
+.status-pill-action {
+  border: 1px solid color-mix(in srgb, var(--region-focus, #2962ff) 35%, transparent);
+  background: color-mix(in srgb, var(--region-focus, #2962ff) 10%, transparent);
+  color: var(--region-focus, #2962ff);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.status-pill-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--region-focus, #2962ff) 18%, transparent);
+}
+.status-pill-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.rankings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+}
+.ranking-card {
+  container-type: inline-size;
+}
+.ranking-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 32px;
+}
+.ranking-row {
+  border-top-width: 1px;
+}
+.ranking-row.is-first {
+  border-top-width: 0;
+}
+@container (min-width: 860px) {
+  .rankings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    row-gap: 56px;
+  }
+}
+@container (min-width: 600px) {
+  .ranking-rows.is-paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ranking-rows.is-paired .ranking-row.is-second {
+    border-top-width: 0;
+  }
+}
+</style>

@@ -18,16 +18,25 @@ watch(host, (element, _, cleanup) => {
   })
   const series = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false })
   const markers = createSeriesMarkers(series, [], { autoScale: false })
-  const stop = watch(() => [props.points, props.change], () => {
-    const color = getComputedStyle(element).getPropertyValue((props.change ?? 0) < 0 ? '--region-fall' : '--region-rise').trim()
+  function paint() {
+    if (!element) return
+    const style = getComputedStyle(element)
+    const down = (props.change ?? 0) < 0
+    const color = style.getPropertyValue(down ? '--region-fall' : '--region-rise').trim()
+      || style.getPropertyValue(down ? '--color-down' : '--color-up').trim()
+      || (down ? '#089981' : '#f23645')
     const data = props.points.map(point => ({ time: Date.parse(point.time) / 1000 as UTCTimestamp, value: point.value }))
     series.applyOptions({ lineColor: color, topColor: color + '50', bottomColor: color + '00' })
     series.setData(data)
     const last = data.at(-1)
     if (last) markers.setMarkers([{ time: last.time, position: 'inBar', shape: 'circle', color, size: 0.5 }])
     chart.timeScale().fitContent()
-  }, { immediate: true })
-  cleanup(() => { stop(); chart.remove() })
+  }
+  const stop = watch(() => [props.points, props.change], paint, { immediate: true })
+  const observer = new MutationObserver(paint)
+  observer.observe(document.documentElement, { attributes: true })
+  window.addEventListener('firet:preferences-change', paint)
+  cleanup(() => { window.removeEventListener('firet:preferences-change', paint); observer.disconnect(); stop(); chart.remove() })
 }, { flush: 'post' })
 </script>
 <template>

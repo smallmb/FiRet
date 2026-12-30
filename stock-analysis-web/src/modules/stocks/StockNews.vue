@@ -15,7 +15,7 @@ const page=computed(()=>Math.max(1,Number(route.query.page)||1)),id=computed(()=
 const stories=computed(()=>props.compact?payload.value?.items.slice(0,6):payload.value?.items)
 const readerStories=computed<ReaderNewsItem[]>(()=>payload.value?.items.map(item=>({...item,headline_only:!item.summary}))||[])
 let controller:AbortController|undefined,revision=0
-async function load(){const seq=++revision;controller?.abort();controller=new AbortController();busy.value=true;error.value='';try{const result=await getPageNews(props.symbol,page.value,controller.signal);if(seq===revision)payload.value=result}catch{if(seq===revision)error.value='新闻暂不可用'}finally{if(seq===revision)busy.value=false}}
+async function load(){const seq=++revision;controller?.abort();const current=controller=new AbortController();busy.value=true;error.value='';try{const result=await getPageNews(props.symbol,page.value,current.signal);if(seq===revision)payload.value=result}catch(err){if(seq===revision&&!current.signal.aborted){console.warn('[StockNews] Failed to load stock news:',err);error.value='新闻暂不可用'}}finally{if(seq===revision)busy.value=false}}
 function select(article:string) {
   void router.push({path:route.path,query:{...route.query,article},state:{newsReturn:route.path}})
 }

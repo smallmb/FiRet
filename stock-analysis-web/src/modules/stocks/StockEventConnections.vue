@@ -29,8 +29,11 @@ watch(() => [props.symbol, props.eventId, props.cutoff, retry.value], async (_, 
       params: { as_of: props.cutoff }, signal: controller.signal,
     })
     if (!controller.signal.aborted) connections.value = data
-  } catch {
-    if (!controller.signal.aborted) failed.value = true
+  } catch (err) {
+    if (!controller.signal.aborted) {
+      console.warn('[StockEventConnections] Failed to load event connections:', err)
+      failed.value = true
+    }
   } finally {
     if (!controller.signal.aborted) busy.value = false
   }

@@ -70,7 +70,12 @@ async function load() {
     if(result.detail.profile.symbol!==symbol)throw new Error('证券身份不匹配')
     bundle.value=result
     document.title=title.value+' · '+symbol+' — FiReT'
-  } catch { if(!signal.aborted)error.value=true }
+  } catch (err) {
+    if (!signal.aborted) {
+      console.warn('[StockPage] Failed to load stock page:', err)
+      error.value = true
+    }
+  }
   finally { if(!signal.aborted)busy.value=false }
 }
 let refreshing=false
@@ -80,7 +85,9 @@ async function refresh() {
   try {
     const result=await getPageQuote(symbol,signal)
     if(!signal.aborted&&result.data?.profile.symbol===symbol)bundle.value={...bundle.value,detail:result.data}
-  } catch { /* 保留上次有效报价和时间。 */ }
+  } catch (err) {
+    if (!signal.aborted) console.warn('[StockPage] Background quote refresh failed:', err)
+  }
   finally {refreshing=false}
 }
 void load()

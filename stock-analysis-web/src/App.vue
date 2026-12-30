@@ -6,9 +6,13 @@ import GlobalPointer from './components/ui/GlobalPointer.vue'
 import stylesheets from './layout/common-styles.json'
 import { useSiteChrome } from './layout/use-site-chrome'
 import { normalizePageLink } from './pages/page-address'
+import { applyPreferencesToDocument, headerStyle, initPreferences } from './platform/preferences'
 import { applyColorTheme, colorTheme, syncStoredTheme } from './platform/theme'
 import { activeChartContext, activeDetailInstrument, copilotOpen, copilotOverlay, copilotFloatingStyle, copilotResizing, copilotSplitWidth, toggleCopilotDisplay, updateCopilotViewport, type CopilotContext } from './modules/copilot/copilot-state'
 import { detailIdentity } from './modules/instruments/detail/identity'
+
+// 首次渲染前即应用全局外观偏好，避免首屏主题或配色闪动。
+initPreferences()
 
 // 用户打开侧栏时再加载聊天运行时。
 const ChartCopilotPanel = defineAsyncComponent(() => import('./modules/charts/native/ChartCopilotPanel.vue'))
@@ -20,6 +24,7 @@ const header = ref<HTMLElement | null>(null)
 const navigating = ref(false)
 const error = ref('')
 const copilotMounted = ref(false)
+const solidHeader = computed(() => headerStyle.value === 'solid' && route.path !== '/')
 const copilotContext = computed<CopilotContext>(() => {
   if (activeChartContext.value) return activeChartContext.value
   const detail = route.params.symbol ? detailIdentity(String(route.params.symbol), route.query) : null
@@ -36,10 +41,18 @@ let contentScroll = 0
 // 滚动只更新导航的两个样式变量，每帧最多写入一次，避免触发 Vue 页面重渲染。
 function updateHeaderGlass(): void {
   headerFrame = 0
-  const progress = Math.min(1, Math.max(0, window.scrollY, contentScroll) / 240)
+  if (!header.value) return
+  if (solidHeader.value) {
+    header.value.style.setProperty('--header-opacity', '0.94')
+    header.value.style.setProperty('--header-blur', '18px')
+    return
+  }
+  const progress = Math.min(1, Math.max(0, window.scrollY, contentScroll) / 80)
   const blend = progress * progress * (3 - 2 * progress)
-  header.value?.style.setProperty('--header-opacity', (0.08 + blend * 0.50).toFixed(3))
-  header.value?.style.setProperty('--header-blur', `${(blend * 24).toFixed(1)}px`)
+  const baseOpacity = route.path === '/' ? 0.08 : 0.24
+  const maxOpacity = 0.86
+  header.value.style.setProperty('--header-opacity', (baseOpacity + blend * (maxOpacity - baseOpacity)).toFixed(3))
+  header.value.style.setProperty('--header-blur', `${(blend * 24).toFixed(1)}px`)
 }
 function scheduleHeaderGlass(): void {
   if (header.value && !headerFrame) headerFrame = window.requestAnimationFrame(updateHeaderGlass)
@@ -85,13 +98,14 @@ watch(() => route.fullPath, () => {
   window.dispatchEvent(new Event('firet:dismiss-transient-overlays'))
   document.querySelectorAll<HTMLDialogElement>('dialog.replica-dialog[open]').forEach(dialog => dialog.close())
 }, { immediate: true })
+watch([solidHeader, headerStyle], () => updateHeaderGlass())
 
 onMounted(() => {
   window.addEventListener('resize', updateCopilotViewport)
   const root = document.documentElement
   root.classList.add('app-shell-document', 'is-not-authenticated', 'is-not-pro')
-  // 首次绘制即恢复现有主题，公共脚本尚未加载时也不短暂切成浅色。
-  syncTheme()
+  // 首次绘制即恢复现有偏好与主题，公共脚本尚未加载时也不短暂切成浅色。
+  applyPreferencesToDocument()
   observer = new ResizeObserver(() => {
     root.style.setProperty('--site-header-height', `${header.value?.getBoundingClientRect().height || 64}px`)
   })
@@ -120,7 +134,7 @@ onBeforeUnmount(() => {
     :style="{ '--copilot-split-width': copilotSplitWidth + 'px' }">
     <!-- 全站复用原有公共导航，首页也使用同一套字体与控件。 -->
     <header ref="header" class="site-header-container"
-      :class="{ 'copilot-split': copilotOpen && !copilotOverlay, 'chart-split': activeChartContext }"><SiteHeader /></header>
+      :class="{ 'header-solid': solidHeader, 'copilot-split': copilotOpen && !copilotOverlay, 'chart-split': activeChartContext }"><SiteHeader /></header>
     <div v-if="navigating" class="route-loading" role="status" aria-label="正在加载页面"></div>
     <p v-if="error" class="shell-error" role="alert">{{ error }}</p>
     <div class="route-content" :class="{ 'copilot-split': copilotOpen && !copilotOverlay && !activeChartContext }"
@@ -142,7 +156,18 @@ onBeforeUnmount(() => {
 .app-shell { --copilot-split-width: 360px; }
 /* 分栏外壳裁剪固定宽度的助手，展开时页面与面板同步变化。 */
 .global-copilot-slot { position: fixed; top: var(--site-header-height, 64px); right: 0; bottom: 0; width: var(--copilot-split-width); z-index: 1001; overflow: hidden; border-radius: 16px; }
-.global-copilot-slot.is-overlay { width: min(420px, 100vw); box-shadow: 0 10px 36px #0004, 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 14%, transparent); }
+.global-copilot-slot.is-overlay {
+  width: min(420px, 100vw);
+  background: var(--color-bg-primary, #fff);
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 14%, transparent);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.2), 0 4px 14px rgb(0 0 0 / 0.1);
+}
+.theme-dark .global-copilot-slot.is-overlay {
+  background: #0d1017;
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow: 0 22px 56px rgb(0 0 0 / 0.72), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.global-copilot-slot.is-overlay .copilot { border-left: 0; }
 .global-copilot-slot:not(.is-overlay) .copilot, .copilot-panel:not(.overlay) .copilot { width: var(--copilot-split-width); }
 .copilot-panel { overflow: hidden; border-radius: 16px; }
 /* 桌面分栏延伸到窗口顶部，与页头工具栏处于同一高度。 */
@@ -177,9 +202,9 @@ onBeforeUnmount(() => {
 .theme-dark { --color-bg-primary: #000 !important; --color-background-primary-neutral: #000; --color-background-primary-neutral-dark: #000; --no-background: #000; }
 .theme-light { --color-bg-primary: #fff !important; --color-background-primary-neutral: #fff; --no-background: #fff; }
 .app-shell-document body { background: var(--color-bg-primary, #000); }
-/* 导航脱离文档流，页面背景从窗口顶部开始；只有导航控件接收指针。 */
+/* 导航脱离文档流，首页保留透明视觉；业务页默认实底磨砂，避免正文穿透。 */
 .site-header-container { --header-opacity: .08; --header-blur: 0px; --header-rgb: 255 255 255; position: fixed; inset: 0 0 auto; z-index: 1000; container-type: inline-size; container-name: site-header; background: transparent !important; pointer-events: none; }
-.site-header-container { transition: right .22s ease-out; }
+.site-header-container { transition: right .22s ease-out, border-color .18s ease; }
 .copilot-resizing .site-header-container, .copilot-resizing .route-content { transition: none; }
 .site-header-container.copilot-split { right: var(--copilot-split-width); }
 @media (min-width: 801px) {
@@ -192,14 +217,32 @@ onBeforeUnmount(() => {
   .site-header-container { transition: none; }
 }
 .theme-dark .site-header-container { --header-rgb: 0 0 0; }
-/* 直接采样页面后方像素，模糊层与遮罩一起向下渐隐，导航文字不参与模糊。 */
+/* 通透模式采样页面后方像素，覆盖完整页头高度后在底部轻微羽化。 */
 .site-header-container::before, .site-header-container::after { content: ''; position: absolute; inset: 0 0 -12px; pointer-events: none; }
-.site-header-container::before { z-index: 0; -webkit-backdrop-filter: blur(var(--header-blur)) saturate(1.12); backdrop-filter: blur(var(--header-blur)) saturate(1.12); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
-.site-header-container::after { z-index: 1; background: linear-gradient(to bottom, rgb(var(--header-rgb) / var(--header-opacity)) 0%, rgb(var(--header-rgb) / calc(var(--header-opacity) * .85)) 45%, rgb(var(--header-rgb) / 0) 100%); }
+.site-header-container::before { z-index: 0; -webkit-backdrop-filter: blur(var(--header-blur)) saturate(1.15); backdrop-filter: blur(var(--header-blur)) saturate(1.15); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%); }
+.site-header-container::after { z-index: 1; background: linear-gradient(to bottom, rgb(var(--header-rgb) / var(--header-opacity)) 0%, rgb(var(--header-rgb) / var(--header-opacity)) 82%, rgb(var(--header-rgb) / 0) 100%); }
+/* 实底磨砂模式：非首页固定高不透明磨砂条和细分隔线，滚动标题永不穿透或重叠导航。 */
+.site-header-container.header-solid {
+  --header-opacity: 0.94;
+  --header-blur: 18px;
+  pointer-events: auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 10%, transparent);
+}
+.site-header-container.header-solid::before {
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--header-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--header-blur)) saturate(1.2);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.site-header-container.header-solid::after {
+  inset: 0;
+  background: rgb(var(--header-rgb) / var(--header-opacity));
+}
 .site-header-container .tv-header { position: relative; top: auto; z-index: 2; pointer-events: auto; background: transparent !important; }
-/* 原导航的内层也有实色背景，必须一起清除，才能看见穿过导航后方的内容。 */
+/* 原导航的内层也有实色背景，必须一起清除，才能统一由外壳控制玻璃与实底质感。 */
 .site-header-container .tv-header__inner { background: transparent !important; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header-container { --header-opacity: .94 !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header-container { --header-opacity: .96 !important; } }
 .site-header-container a, .site-header-container a:hover, .site-header-container a:focus-visible, [data-replica-menu] a { text-decoration: none !important; }
 /* 新闻统一使用纯黑底，覆盖页面和页脚继承的灰色背景变量。 */
 .theme-dark.news-theme { --color-text-primary: #ddd !important; --color-text-secondary: #969696 !important; --no-text: #ddd; background: #000; color-scheme: dark; }

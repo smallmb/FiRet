@@ -123,8 +123,11 @@ async function refresh() {
       url:'/stocks/' + encodeURIComponent(props.symbol) + '/sentiment', signal:controller.signal,
     })
     if (!controller.signal.aborted) result.value = data
-  } catch {
-    if (!controller.signal.aborted) failed.value = true
+  } catch (err) {
+    if (!controller.signal.aborted) {
+      console.warn('[StockSentiment] Failed to refresh stock sentiment:', err)
+      failed.value = true
+    }
   } finally {
     if (!controller.signal.aborted) busy.value = false
   }

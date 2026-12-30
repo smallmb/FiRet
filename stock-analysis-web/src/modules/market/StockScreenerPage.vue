@@ -47,15 +47,19 @@ const logoTimers = new Set<ReturnType<typeof setTimeout>>()
 async function warmLogos(batch: ScreenerStock[]): Promise<void> {
   for (const item of batch.filter(stock => !stock.logo_url).slice(0, 8)) {
     const check = async (attempt: number) => {
-      const response = await getScreenerLogo(item.symbol, logoController.signal)
-      if (logoController.signal.aborted) return
-      const url = response.data?.logo_url
-      if (url?.startsWith('/api/v1/market/logos/')) {
-        const current = items.value.find(stock => stock.symbol === item.symbol)
-        if (current) current.logo_url = url
-      } else if (response.data?.prewarming && attempt < 2) {
-        const timer = setTimeout(() => { logoTimers.delete(timer); void check(attempt + 1) }, attempt ? 2500 : 1200)
-        logoTimers.add(timer)
+      try {
+        const response = await getScreenerLogo(item.symbol, logoController.signal)
+        if (logoController.signal.aborted) return
+        const url = response.data?.logo_url
+        if (url?.startsWith('/api/v1/market/logos/')) {
+          const current = items.value.find(stock => stock.symbol === item.symbol)
+          if (current) current.logo_url = url
+        } else if (response.data?.prewarming && attempt < 2) {
+          const timer = setTimeout(() => { logoTimers.delete(timer); void check(attempt + 1) }, attempt ? 2500 : 1200)
+          logoTimers.add(timer)
+        }
+      } catch (err) {
+        if (!logoController.signal.aborted) console.warn('[StockScreener] Failed to warm logo for', item.symbol, err)
       }
     }
     void check(0)
@@ -92,8 +96,11 @@ async function loadPage(append = false): Promise<void> {
     notice.value = data.rank_available === false ? (data.rank_notice || '该榜单暂无可用数据') : '暂无符合条件的股票'
     provenance.value = response
     void warmLogos(data.items)
-  } catch {
-    if (!current.signal.aborted && controller === current) error.value = '暂时无法获取股票数据，请重试'
+  } catch (err) {
+    if (!current.signal.aborted && controller === current) {
+      console.warn('[StockScreener] Failed to load screener page:', err)
+      error.value = '暂时无法获取股票数据，请重试'
+    }
   } finally {
     if (controller === current) busy.value = false
   }

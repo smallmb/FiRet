@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import FlashNumber from '../../components/FlashNumber.vue'
 import type { ScreenerStock } from './screener-api'
 import { fieldValue, formatValue, SORTABLE_FIELDS, type ScreenerColumn } from './screener'
 
@@ -67,7 +68,8 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
 >
           <div v-if="cell.column[3] === 'rating' && cell.text !== '—'" class="container-qpkmsax8"
             :class="cell.text.includes('买') ? 'strong_buy-qpkmsax8' : cell.text.includes('卖') ? 'strong_sell-qpkmsax8' : 'neutral-qpkmsax8'">{{ cell.text }}</div>
-          <span v-else-if="cell.color" :class="Number(cell.value) > 0 ? 'positive-zZRMXAIr' : Number(cell.value) < 0 ? 'negative-zZRMXAIr' : ''">{{ cell.text }}</span>
+          <span v-else-if="cell.color" :class="Number(cell.value) > 0 ? 'positive-zZRMXAIr' : Number(cell.value) < 0 ? 'negative-zZRMXAIr' : ''"><FlashNumber :value="typeof cell.value === 'number' ? cell.value : null" :text="cell.text" :identity="`${item.symbol}:${cell.column[0]}`" mode="tint" /></span>
+          <template v-else-if="cell.column[0] === 'close'"><FlashNumber :value="typeof cell.value === 'number' ? cell.value : null" :text="cell.text" :identity="item.symbol" /><span v-if="cell.unit" class="currency-_W710Gzb"> {{ cell.unit }}</span></template>
           <template v-else>{{ cell.text }}<span v-if="cell.unit" class="currency-_W710Gzb"> {{ cell.unit }}</span></template>
         </td>
       </tr>
@@ -81,6 +83,9 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
 .screener-table { min-width: 1480px; width: 100%; }
 .screener-table th:first-child, .screener-table td:first-child { min-width: 240px; }
 .screener-table th { white-space: nowrap; }
+.screener-table td { font-variant-numeric: tabular-nums; }
+.screener-table .positive-zZRMXAIr { color: var(--color-up, #f23645); }
+.screener-table .negative-zZRMXAIr { color: var(--color-down, #089981); }
 .sortableColumn { cursor: pointer; }
 .sortableColumn:focus-visible { outline: 2px solid #2962ff; outline-offset: -2px; }
 .screener-count { margin-left: 8px; color: #787b86; font-weight: normal; }

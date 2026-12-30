@@ -9,7 +9,7 @@ const period = ref('')
 const current = computed(() => props.months.find(row => row.month === period.value) ?? props.months[0]!)
 const groups = computed(() => Object.entries(current.value.counts))
 const colors: Record<string,string> = {
-  强烈买入:'bg-fall',买入:'bg-fall/60',持有:'bg-subtle',卖出:'bg-rise/60',强烈卖出:'bg-rise'
+  强烈买入:'bg-rise',买入:'bg-rise/60',持有:'bg-subtle',卖出:'bg-fall/60',强烈卖出:'bg-fall'
 }
 </script>
 <template>
@@ -25,7 +25,7 @@ const colors: Record<string,string> = {
         <div class="h-2.5 rounded-full bg-hovered">
           <div class="h-full rounded-full transition-[width] motion-reduce:transition-none" :class="colors[label]" :style="{width:100*count/current.total+'%'}"/>
         </div>
-        <span class="text-right font-medium text-ink">{{ count }}</span>
+        <span class="text-right font-medium text-ink tabular-nums">{{ count }}</span>
       </div>
     </div>
     <ToggleGroupRoot type="single" aria-label="评级月份" class="mt-6 flex flex-wrap gap-1"

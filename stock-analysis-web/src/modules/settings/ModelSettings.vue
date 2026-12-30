@@ -201,7 +201,7 @@ onMounted(()=>void syncPlan())
           </div>
         </div>
       </div>
-      <p id="model-help" class="hint">填写包含版本路径的 HTTPS 基址。密钥由 Windows 加密保存在本机，更换地址需重新填写。</p>
+      <p id="model-help" class="hint">填写包含版本路径的 HTTPS 基址。密钥已加密保存在服务端，更换地址需重新填写。</p>
       <div class="row catalog">
         <span>{{ loadingList ? '正在获取模型…' : models.length ? '已获取 ' + models.length + ' 个模型' : '填写地址和密钥后自动获取模型' }}</span>
         <button type="button" class="link" :disabled="loadingList || !canList" @click="refreshModels">

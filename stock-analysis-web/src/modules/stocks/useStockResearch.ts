@@ -45,8 +45,11 @@ export function useStockResearch<K extends keyof Sections>(symbol: () => string,
       if (signal.aborted) return
       if (data.symbol !== code || data.status === 'unavailable') error.value = true
       else result.value = data
-    } catch {
-      if (!signal.aborted) error.value = true
+    } catch (err) {
+      if (!signal.aborted) {
+        console.warn('[useStockResearch] Failed to load research section:', section, err)
+        error.value = true
+      }
     } finally {
       if (!signal.aborted) busy.value = false
     }

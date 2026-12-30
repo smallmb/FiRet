@@ -32,7 +32,7 @@ async function load(){
     else if(sectors.value&&!sectorId){const data=await marketData<MarketGroup[]>('sectors',params,signal);if(current!==version)return;groups.value=data;stocks.value=[];total.value=data.length}
     else {const data=await marketData<{industries:MarketGroup[];sector?:MarketGroup}>('industries',{...params,...(sectorId?{sector_id:sectorId}:{})},signal);if(current!==version)return;groups.value=data.industries;stocks.value=[];name.value=data.sector?.name || '';total.value=groups.value.length}
     if(!active.value&&!industryId){const data=await marketData<Analysis>('analysis',{...params,include_rankings:false,include_heatmap:false,...(sectorId?{sector_id:name.value||sectorId}:{})},signal);if(current!==version)return;const aggregate=sectors.value&&!sectorId?data.sectors:data.industries;groups.value=groups.value.map(group=>({...aggregate?.find(item=>item.name===group.name),...group,...Object.fromEntries(Object.entries(aggregate?.find(item=>item.name===group.name)||{}).filter(([key])=>key.startsWith('return_')))}));if(sectorId){stocks.value=data.page_rows || [];total.value=data.total || 0}}
-  } catch {if(!signal.aborted&&current===version)error.value='暂时无法加载，请重试'} finally {if(current===version)busy.value=false}
+  } catch (err) {if(!signal.aborted&&current===version){console.warn('[MarketDirectoryPage] Failed to load directory:',err);error.value='暂时无法加载，请重试'}} finally {if(current===version)busy.value=false}
 }
 // 目录接口使用数值分类标识，分析接口按板块名称筛选，不能混用两种标识。
 // 同一路由切换参数会取消旧请求，避免慢响应覆盖最新目录。

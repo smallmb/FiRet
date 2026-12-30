@@ -43,6 +43,7 @@ const extra = computed(() => {
     </HoverCardTrigger>
     <HoverCardPortal>
       <HoverCardContent side="top" align="start" :align-offset="20" :side-offset="5" :collision-padding="10"
+        :style="{ '--region-rise': 'var(--color-up, #f23645)', '--region-fall': 'var(--color-down, #089981)' }"
         class="stock-preview z-[6002] box-border w-[340px] max-w-[calc(100vw-20px)] rounded-2xl border border-solid border-subtle/20 bg-preview p-4 font-sans text-base text-subtle tabular-nums shadow-lg">
         <div class="flex items-center gap-1.5 font-semibold">
           <StockAvatar :symbol="row.symbol" :name="row.name" :src="row.logo_url" class="grid size-6 place-items-center bg-hovered text-xs"/>

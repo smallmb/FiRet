@@ -54,12 +54,12 @@
 .market-index-status.is-open { width: 7px; height: 7px; border-radius: 50%; background: #42bda8; }
 .market-index-hover-tooltip { position: absolute; z-index: 9; max-width: calc(100vw - 24px); padding: 3px 7px; transform: translate(-50%, -100%); border: 1px solid #3a3a3a; border-radius: 4px; background: #252525; box-shadow: 0 2px 8px #0008; color: #f0f3fa; font-size: 12px; font-weight: 400; line-height: 18px; white-space: nowrap; pointer-events: none; }
 .page-document[data-theme="light"] .market-index-hover-tooltip { border-color: #d1d4dc; background: #fff; box-shadow: 0 2px 8px #0002; color: #131722; }
-.market-index-value-row { gap: 0; font-feature-settings: "tnum" on, "lnum" on; white-space: nowrap; }
+.market-index-value-row { gap: 0; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" on, "lnum" on; white-space: nowrap; }
 .market-index-price { color: inherit; font-size: 16px; font-weight: 500; line-height: 24px; }
 .market-index-unit { margin-left: 2px; color: var(--region-muted); font-size: 11px; line-height: 16px; letter-spacing: .4px; text-transform: uppercase; }
-.market-index-change { margin-left: 10px; color: var(--region-fall); font-size: 16px; font-weight: 500; line-height: 24px; }
-.market-index-change.is-negative { color: var(--region-fall); }
-.market-index-change.is-positive { color: var(--region-rise); }
+.market-index-change { margin-left: 10px; color: var(--region-muted, var(--color-text-secondary, #787b86)); font-size: 16px; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; }
+.market-index-change.is-negative { color: var(--color-down, var(--region-fall, #089981)); }
+.market-index-change.is-positive { color: var(--color-up, var(--region-rise, #f23645)); }
 .market-index-see-all { display: grid; flex: 0 0 180px; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 0 18px; border-radius: 16px; color: inherit; font-size: 14px; font-weight: 500; text-decoration: none; }
 .market-index-see-all:hover { background: #151515; }
 .market-index-see-all span { font-size: 24px; }

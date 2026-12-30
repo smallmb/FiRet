@@ -56,7 +56,7 @@ export function useRegion(market: Region) {
   }
   onMounted(() => {
     all.forEach(item => void item.refresh(market))
-    timer = window.setInterval(refresh, 60000)
+    timer = window.setInterval(refresh, 20000)
     document.addEventListener('visibilitychange', refresh)
   })
   onBeforeUnmount(() => {

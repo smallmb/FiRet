@@ -18,7 +18,14 @@ const value = computed(() => active.value?.value)
 const host = ref<HTMLElement>()
 const failed = ref(false)
 const benchmark = computed(() => props.kind === 'benchmark')
-const colors = computed(() => benchmark.value ? ['outperform','lag'] : ['rise','fall'])
+const colors = computed(() => benchmark.value ? ['outperform', 'lag'] : ['rise', 'fall'])
+const palette = computed(() => benchmark.value
+  ? { left: 'var(--region-outperform, #2962ff)', right: 'var(--region-lag, #ff9800)' }
+  : { left: 'var(--region-rise, var(--color-up, #f23645))', right: 'var(--region-fall, var(--color-down, #089981))' })
+const colorVars = {
+  '--region-rise': 'var(--color-up, #f23645)',
+  '--region-fall': 'var(--color-down, #089981)',
+} as const
 const side = ref<0 | 1 | null>(null)
 const reading = computed(() => value.value ? gaugeReading(value.value, side.value) : null)
 const displayed = ref(reading.value?.percent ?? 0)
@@ -68,16 +75,34 @@ function select(label: unknown) {
   if (typeof label === 'string' && label) selected.value = label
 }
 
-// G2 管理绘制，文字与图例使用同一份统计结果，图表加载失败时仍可读数。
+const colorFallbacks: Record<string, string> = {
+  rise: '#f23645',
+  fall: '#089981',
+  outperform: '#2962ff',
+  lag: '#ff9800',
+}
+
+// G2 管理点阵半圆绘制，文字与图例使用同一份统计结果，跟随主题及红涨绿跌偏好即时重绘。
 watch(host, async (element, _, cleanup) => {
   if (!element) return
   let disposed = false
+  let raf = 0
   let chart: import('@antv/g2').Chart | undefined
-  const resize = new ResizeObserver(render)
-  const theme = new MutationObserver(render)
-  const stop = watch([() => value.value?.percent, side], render)
+  const scheduleRender = () => {
+    if (raf || disposed) return
+    raf = requestAnimationFrame(() => {
+      raf = 0
+      void render()
+    })
+  }
+  const resize = new ResizeObserver(scheduleRender)
+  const theme = new MutationObserver(scheduleRender)
+  const stop = watch([() => value.value?.percent, side], () => { void render() })
+  window.addEventListener('firet:preferences-change', scheduleRender)
   cleanup(() => {
     disposed = true
+    if (raf) cancelAnimationFrame(raf)
+    window.removeEventListener('firet:preferences-change', scheduleRender)
     stop()
     resize.disconnect()
     theme.disconnect()
@@ -86,6 +111,13 @@ watch(host, async (element, _, cleanup) => {
   async function render() {
     if (!element || !chart || !value.value || !element.clientWidth || disposed) return
     const style = getComputedStyle(element)
+    const range = colors.value.map(key => {
+      const value = style.getPropertyValue('--region-' + key).trim()
+      if (value) return value
+      if (key === 'rise') return style.getPropertyValue('--color-up').trim() || colorFallbacks.rise
+      if (key === 'fall') return style.getPropertyValue('--color-down').trim() || colorFallbacks.fall
+      return colorFallbacks[key]
+    })
     try {
       chart.options({
         type: 'point', padding: 0, margin: 0, inset: 0, animate: false,
@@ -95,7 +127,7 @@ watch(host, async (element, _, cleanup) => {
         scale: {
           x: { domain: [-176, 176], nice: false },
           y: { domain: [-8, 176], nice: false },
-          color: { domain: ['left','right'], range: colors.value.map(key => style.getPropertyValue('--region-' + key).trim()) },
+          color: { domain: ['left', 'right'], range },
         },
         style: {
           lineWidth: 0,
@@ -105,46 +137,57 @@ watch(host, async (element, _, cleanup) => {
       })
       await chart.render()
       if (!disposed) failed.value = false
-    } catch { if (!disposed) failed.value = true }
+    } catch (err) {
+      if (!disposed) {
+        console.warn('[BreadthGauge] Failed to render G2 chart:', err)
+        failed.value = true
+      }
+    }
   }
   try {
     const { Chart } = await import('@antv/g2')
     if (disposed) return
     chart = new Chart({ container: element, width: element.clientWidth, height: element.clientHeight })
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    theme.observe(document.documentElement, { attributes: true })
     resize.observe(element)
-  } catch { if (!disposed) failed.value = true }
+    void render()
+  } catch (err) {
+    if (!disposed) {
+      console.warn('[BreadthGauge] Failed to initialize G2 chart:', err)
+      failed.value = true
+    }
+  }
 }, { flush: 'post' })
 </script>
 <template>
-  <article class="min-w-0">
-    <div class="flex min-h-7 flex-wrap items-center justify-between gap-1">
-      <h4 class="text-lg font-semibold">{{ title }}</h4>
+  <article class="breadth-card min-w-0">
+    <div class="flex min-h-7 flex-wrap items-center justify-between gap-2">
+      <h4 class="text-base font-semibold text-ink md:text-lg">{{ title }}</h4>
       <ToggleGroupRoot v-if="options.length > 1" type="single" :model-value="active?.label"
         :aria-label="title + '周期'" class="flex items-center gap-1" @update:model-value="select">
         <ToggleGroupItem v-for="option in options" :key="option.label" :value="option.label"
-          class="h-7 rounded-lg border-0 bg-transparent px-2 font-sans text-sm font-medium text-subtle hover:bg-hovered data-[state=on]:bg-hovered data-[state=on]:text-ink">
+          class="h-7 rounded-lg border-0 bg-transparent px-2 font-sans text-xs font-medium text-subtle hover:bg-hovered data-[state=on]:bg-hovered data-[state=on]:text-ink md:text-sm">
           {{ option.label }}
         </ToggleGroupItem>
       </ToggleGroupRoot>
     </div>
-    <div v-if="value && reading" class="mt-4">
+    <div v-if="value && reading" class="mt-3">
       <PopoverRoot :open="!!detail" @update:open="open => { if (!open) side = null }">
         <PopoverAnchor as-child>
           <div @pointermove="inspect" @pointerdown="inspect" @pointerleave="side = null" @pointercancel="side = null"
-            class="relative mx-auto touch-pan-y aspect-[44/23] w-full max-w-[248px] md:max-w-[352px]">
+            class="relative mx-auto aspect-[44/23] w-full max-w-[260px] touch-pan-y md:max-w-[336px]">
             <!-- G2 会修改挂载节点定位，外层单独负责比例，避免跨断点沿用旧高度。 -->
             <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
               <div ref="host" class="size-full"/>
             </div>
-            <div :aria-label="(reading.tied ? '持平' : labels[reading.index]) + reading.percent + '%'" role="img" class="absolute inset-x-0 bottom-0 text-center font-semibold tabular-nums">
-              <div class="text-[28px] leading-tight md:text-[36px]">{{ displayed }}%</div>
-              <div class="text-base">{{ reading.tied ? '持平' : labels[reading.index] }}</div>
+            <div :aria-label="(reading.tied ? '持平' : labels[reading.index]) + reading.percent + '%'" role="img" class="pointer-events-none absolute inset-x-0 bottom-0 text-center font-semibold tabular-nums">
+              <div class="text-[28px] leading-tight text-ink md:text-[34px]">{{ displayed }}%</div>
+              <div class="text-sm text-subtle md:text-base">{{ reading.tied ? '持平' : labels[reading.index] }}</div>
             </div>
           </div>
         </PopoverAnchor>
         <PopoverPortal>
-          <PopoverContent v-if="detail" side="top" :side-offset="2" :collision-padding="10"
+          <PopoverContent v-if="detail" side="top" :side-offset="2" :collision-padding="10" :style="colorVars"
             @open-auto-focus.prevent @close-auto-focus.prevent @interact-outside.prevent
             class="stock-breadth-hint pointer-events-none z-[6010] min-w-48 max-w-[90vw] rounded bg-hint p-2 font-sans text-sm font-medium text-ink tabular-nums shadow-lg" role="tooltip">
             <div class="flex items-center justify-between gap-6">
@@ -169,17 +212,39 @@ watch(host, async (element, _, cleanup) => {
           </PopoverContent>
         </PopoverPortal>
       </PopoverRoot>
-      <div class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+      <div class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs tabular-nums">
         <Primitive as="button" type="button" v-for="(label,i) in labels" :key="label"
-          class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-sans text-xs text-subtle hover:text-ink"
+          class="inline-flex items-center gap-1.5 border-0 bg-transparent px-1 py-0.5 font-sans text-xs text-subtle hover:text-ink"
           @focus="side = i ? 1 : 0" @blur="side = null" @keydown.esc="side = null"
           @mouseenter="side = i ? 1 : 0" @mouseleave="side = null" @click="side = i ? 1 : 0">
-          <span class="size-2 rounded-full" :class="benchmark ? (i ? 'bg-lag' : 'bg-outperform') : (i ? 'bg-fall' : 'bg-rise')"/>
+          <span class="size-2 rounded-full" :style="{ backgroundColor: i ? palette.right : palette.left }"/>
           {{ label }} {{ number(i ? value.right : value.left) }} ({{ i ? 100 - value.percent : value.percent }}%)
         </Primitive>
       </div>
-      <p v-if="failed" class="pt-2 text-center text-xs">图形加载失败，已显示统计值</p>
+      <p v-if="failed" class="pt-2 text-center text-xs text-subtle">图形加载失败，已显示统计值</p>
     </div>
-    <p v-else class="grid min-h-44 place-items-center text-sm" role="status">该周期暂无可比较数据</p>
+    <p v-else class="grid min-h-40 place-items-center text-sm text-subtle" role="status">该周期暂无可比较数据</p>
   </article>
 </template>
+<style scoped>
+.breadth-card {
+  --region-rise: var(--color-up, #f23645);
+  --region-fall: var(--color-down, #089981);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 10%, transparent);
+  background: color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 3%, transparent);
+  border-radius: 16px;
+  padding: 18px 20px;
+  transition: border-color 150ms ease;
+}
+.breadth-card:hover {
+  border-color: color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 18%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .breadth-card {
+    transition: none;
+  }
+}
+</style>

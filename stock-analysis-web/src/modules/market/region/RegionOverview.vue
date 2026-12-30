@@ -35,7 +35,7 @@ onBeforeUnmount(() => observer.disconnect())
   <main class="region-view page-document mx-auto max-w-[2000px] bg-surface px-4 pt-[calc(var(--site-header-height,64px)+24px)] pb-24 font-sans text-ink tabular-nums md:px-8 xl:px-10" :data-theme="theme">
     <MarketRegionSelector :market="market"/>
     <MarketSectionTabs :sections="sections"/>
-    <div class="grid min-w-0 grid-cols-1 gap-16 md:gap-20">
+    <div class="grid min-w-0 grid-cols-1 gap-12 md:gap-16">
       <section id="market-summary" ref="summary" class="min-w-0 text-subtle md:pb-2">
         <SectionLink title="主要指数" :to="hk ? '/markets/indices/quotes-hk/' : '/markets/indices/quotes-cn/'"/>
         <div class="mt-4"><MarketChinaMajorIndices :market="market"/></div>

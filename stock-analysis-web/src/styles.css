@@ -8,14 +8,6 @@ body,
   overflow: hidden;
 }
 
-.replica-frame {
-  display: block;
-  width: 100%;
-  height: 100vh;
-  border: 0;
-  background: #fff;
-}
-
 /* 启动失败时提供居中、可滚动的状态提示和键盘可访问的重试按钮。 */
 .startup-message {
   box-sizing: border-box;
@@ -42,15 +34,67 @@ body,
   cursor: pointer;
 }
 
-/* 公共规则只设置灰阶反馈，胶囊、圆形和矩形控件沿用自身圆角。 */
+/* 全局涨跌配色、密度与公共灰阶交互变量。 */
 :root {
+  --color-up: #f23645;
+  --color-down: #089981;
+  --region-rise: var(--color-up);
+  --region-fall: var(--color-down);
+  --stock-rise: var(--color-up);
+  --stock-fall: var(--color-down);
+  --region-outperform: #2962ff;
+  --region-lag: #ff9800;
+  --ui-density-gap: 16px;
+  --ui-density-card-pad: 22px;
+  --ui-density-cell-py: 10px;
+  --ui-density-cell-px: 10px;
+  --ui-density-row-height: 44px;
+  --ui-density-font-scale: 1;
   --control-hover: #f0f0f0;
   --control-selected: #e3e3e3;
 }
+
 :root[data-theme=dark] {
   --control-hover: #222;
   --control-selected: #333;
 }
+
+html[data-price-scheme="cn"] {
+  --color-up: #f23645;
+  --color-down: #089981;
+}
+
+html[data-price-scheme="intl"] {
+  --color-up: #089981;
+  --color-down: #f23645;
+}
+
+html[data-density="comfortable"] {
+  --ui-density-gap: 16px;
+  --ui-density-card-pad: 22px;
+  --ui-density-cell-py: 10px;
+  --ui-density-cell-px: 10px;
+  --ui-density-row-height: 44px;
+  --ui-density-font-scale: 1;
+}
+
+html[data-density="compact"] {
+  --ui-density-gap: 10px;
+  --ui-density-card-pad: 14px;
+  --ui-density-cell-py: 6px;
+  --ui-density-cell-px: 8px;
+  --ui-density-row-height: 34px;
+  --ui-density-font-scale: 0.94;
+}
+
+html[data-tabular-nums="true"] :is(table, td, th, [data-numeric], .tabular-nums) {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-tabular-nums="false"] :is(table, td, th, [data-numeric], .tabular-nums) {
+  font-variant-numeric: normal;
+}
+
 :is(.native-chart,.native-news-flow,#news-overview-page,.instrument-market,.stock-screener-page,.economy-page,.market-directory,.region-view)
 :is(button:not(.save),[role="tab"],[role="option"],.no-card,.drawingbar a,.rightbar a,.article-source,.article-tags a):not(:disabled):is(:hover,:focus-visible) {
   background-color: var(--control-hover);

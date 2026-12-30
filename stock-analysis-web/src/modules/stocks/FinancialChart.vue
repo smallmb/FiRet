@@ -21,7 +21,12 @@ async function draw() {
     const unit = currencies.length === 1 ? ' ' + currencies[0] : ''
     instance.options({ type:props.kind === 'line' ? 'line':'interval', data:props.data, encode:donut ? {y:'value',color:'metric'}:{x:'period',y:'value',color:'metric'}, transform:donut ? [{type:'stackY'}]:props.kind === 'line' ? []:[{type:'dodgeX'}], ...(donut ? {coordinate:{type:'theta',innerRadius:.78}}:{}), scale:{color:{range:['#5b9cf6','#ffab40','#089981','#b35cff']}}, theme:{type:document.documentElement.dataset.theme === 'dark' ? 'dark':'light',view:{viewFill:'transparent',plotFill:'transparent'}}, axis:donut ? false:{x:{title:false,labelFill:text,labelFillOpacity:1,labelFontSize:12},y:{title:false,labelFill:text,labelFillOpacity:1,labelFontSize:12,labelFormatter:(value:number)=>props.percent ? `${value}%`:stockAmount(value) + unit,gridStroke:'#787b8620'}}, legend:{color:{title:false}}, tooltip:true })
     await instance.render()
-  } catch { if (!disposed) failed.value = true }
+  } catch (err) {
+    if (!disposed) {
+      console.warn('[FinancialChart] Failed to render chart:', err)
+      failed.value = true
+    }
+  }
   finally { drawing = false; if (queued && !disposed) { queued = false; void draw() } }
 }
 watch(() => [props.data,props.percent,props.kind],draw)

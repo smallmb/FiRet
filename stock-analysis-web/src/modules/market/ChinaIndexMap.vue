@@ -15,7 +15,15 @@ const quoteMap = computed(() => new Map(props.quotes.map(quote => [quote.symbol,
 const provinceSymbols: Record<number, string> = { 310000: 'SSE:000001', 440000: 'SZSE:399001', 810000: 'HKEX:HSI' }
 const project = ([longitude, latitude]: Point): Point => [(longitude - 73) * 10.8, (54 - latitude) * 13.3]
 const marker = project([114.17, 22.32])
-const colors = ['#ae2433', '#f23645', '#f8828c', '#c5c5c5', '#71c7a4', '#089981', '#087349']
+const colors = [
+  'color-mix(in srgb, var(--color-down, #089981) 80%, #000)',
+  'var(--color-down, #089981)',
+  'color-mix(in srgb, var(--color-down, #089981) 55%, var(--color-bg-primary, #fff))',
+  '#c5c5c5',
+  'color-mix(in srgb, var(--color-up, #f23645) 55%, var(--color-bg-primary, #fff))',
+  'var(--color-up, #f23645)',
+  'color-mix(in srgb, var(--color-up, #f23645) 80%, #000)',
+]
 const viewBox = computed(() => `${view.value.x} ${view.value.y} ${view.value.w} ${view.value.h}`)
 function color(region: Region) { const change = region.symbol ? quoteMap.value.get(region.symbol)?.change_percent : null; return change == null ? 'var(--china-map-unavailable)' : colors[3 + Math.sign(change) * Math.min(3, Math.ceil(Math.abs(change)))] }
 function describe(region: Region) { const quote = region.symbol ? quoteMap.value.get(region.symbol) : undefined; return quote ? `${region.name} · ${quote.name} ${quote.change_percent == null ? '—' : quote.change_percent.toFixed(2) + '%'}` : region.name }
@@ -50,7 +58,12 @@ async function load() {
     const bounds = points.reduce((box, [x, y]) => ({ minX: Math.min(box.minX, x), minY: Math.min(box.minY, y), maxX: Math.max(box.maxX, x), maxY: Math.max(box.maxY, y) }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity })
     full.value = { x: bounds.minX - 6, y: bounds.minY - 6, w: bounds.maxX - bounds.minX + 12, h: bounds.maxY - bounds.minY + 12 }
     view.value = { ...full.value }; zoom.value = 0
-  } catch { if (!abort.signal.aborted) failed.value = true }
+  } catch (err) {
+    if (!abort.signal.aborted) {
+      console.warn('[ChinaIndexMap] Failed to load map geojson:', err)
+      failed.value = true
+    }
+  }
   finally { if (!abort.signal.aborted) busy.value = false }
 }
 onMounted(load); onBeforeUnmount(() => abort.abort())
@@ -69,5 +82,5 @@ onMounted(load); onBeforeUnmount(() => abort.abort())
 </template>
 <style scoped>
 /* 地理边界为静态路径，报价、悬停、缩放和拖动均由 Vue 状态驱动。 */
-#china-index-map{position:relative;min-width:0;--china-map-unavailable:#e9e9e9;--china-map-border:var(--color-bg-primary,#fff)}:global(.theme-dark #china-index-map){--china-map-unavailable:#383b43}svg{display:block;width:100%;height:clamp(250px,34vw,455px)}svg.is-zoomed{cursor:grab;touch-action:none}path,circle{stroke:var(--china-map-border);stroke-width:.7;vector-effect:non-scaling-stroke}path:focus-visible,circle:focus-visible{stroke:#2962ff;stroke-width:1.4;outline:none}.china-map-zoom{position:absolute;top:4px;right:4px;z-index:2;display:flex;gap:4px}.china-map-zoom button{min-width:32px;height:32px;padding:0 8px;border:1px solid #787b8666;border-radius:6px;background:var(--color-bg-primary);color:inherit;cursor:pointer}.china-map-zoom button:disabled{opacity:.45;cursor:default}output{position:absolute;z-index:3;pointer-events:none;padding:7px 10px;border-radius:6px;background:#282828;color:#fff;font-size:13px;max-width:calc(100% - 8px)}.china-map-legend{display:flex;margin:12px auto 0;width:min(90%,700px);text-align:center;font-size:12px}.china-map-legend span{flex:1;padding-bottom:4px;border-bottom:7px solid var(--swatch)}
+#china-index-map{position:relative;min-width:0;--china-map-unavailable:#e9e9e9;--china-map-border:var(--color-bg-primary,#fff)}:global(.theme-dark #china-index-map){--china-map-unavailable:#383b43}svg{display:block;width:100%;height:clamp(250px,34vw,455px)}svg.is-zoomed{cursor:grab;touch-action:none}path,circle{stroke:var(--china-map-border);stroke-width:.7;vector-effect:non-scaling-stroke}path:focus-visible,circle:focus-visible{stroke:#2962ff;stroke-width:1.4;outline:none}.china-map-zoom{position:absolute;top:4px;right:4px;z-index:2;display:flex;gap:4px}.china-map-zoom button{min-width:32px;height:32px;padding:0 8px;border:1px solid #787b8666;border-radius:6px;background:var(--color-bg-primary);color:inherit;cursor:pointer}.china-map-zoom button:disabled{opacity:.45;cursor:default}output{position:absolute;z-index:3;pointer-events:none;padding:7px 10px;border-radius:6px;background:#282828;color:#fff;font-size:13px;font-variant-numeric:tabular-nums;max-width:calc(100% - 8px)}.china-map-legend{display:flex;margin:12px auto 0;width:min(90%,700px);text-align:center;font-size:12px;font-variant-numeric:tabular-nums}.china-map-legend span{flex:1;padding-bottom:4px;border-bottom:7px solid var(--swatch)}
 </style>

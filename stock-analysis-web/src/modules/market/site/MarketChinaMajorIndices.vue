@@ -15,6 +15,7 @@ import {
 import { getRegionalIndices, type IndexQuote } from '../index-quote-api'
 import logos from '../index-quote-logos.json'
 import SessionAxis from '../SessionAxis.vue'
+import FlashNumber from '../../../components/FlashNumber.vue'
 import { buildTradingSessionWhitespace, mergeChartTimeline, toChartTime } from '../chart-time'
 import { marketData } from './market-site-api'
 
@@ -288,10 +289,10 @@ function chartAppearance(): { background: string; text: string } {
 
 function ensureSeries(style: 'area' | 'candles', rising: boolean): void {
   if (!chart) return
-  // 面积图与蜡烛图统一采用本站红涨绿跌的地区配色。
+  // 面积图与蜡烛图统一跟随全局红涨绿跌/绿涨红跌配色变量。
   const tokens = getComputedStyle(document.documentElement)
-  const up = tokens.getPropertyValue('--region-rise').trim()
-  const down = tokens.getPropertyValue('--region-fall').trim()
+  const up = tokens.getPropertyValue('--color-up').trim() || tokens.getPropertyValue('--region-rise').trim() || '#f23645'
+  const down = tokens.getPropertyValue('--color-down').trim() || tokens.getPropertyValue('--region-fall').trim() || '#089981'
   const color = rising ? up : down
   const nextStyle = style === 'candles' && hasOhlc.value ? 'candles' : 'area'
   if (activeSeriesStyle !== nextStyle) {
@@ -401,8 +402,11 @@ async function loadQuotes(force = false): Promise<void> {
     if (!definitions.value.some(definition => definition.symbol === selectedSymbol.value)) {
       selectedSymbol.value = definitions.value[0]?.symbol || (props.market === 'HKEX' ? 'HKEX:HSI' : mainlandDefinitions[0].symbol)
     }
-  } catch {
-    if (isMounted && requestId === quoteRequestId) quoteError.value = true
+  } catch (err) {
+    if (isMounted && requestId === quoteRequestId && !quoteController?.signal.aborted) {
+      console.warn('[MarketChinaMajorIndices] Failed to load index quotes:', err)
+      quoteError.value = true
+    }
   } finally {
     if (requestId === quoteRequestId) quoteBusy.value = false
   }
@@ -449,8 +453,9 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
       : (payload.whitespace || []).map(point => ({ time: toChartTime(point.time) as Time }))
     if (requestedPeriod !== '1天') cacheBars(key, { bars: bars.value, whitespace, timezone: chartTimezone.value })
     paint()
-  } catch {
+  } catch (err) {
     if (isMounted && requestId === barsRequestId && !barsController.signal.aborted) {
+      console.warn('[MarketChinaMajorIndices] Failed to load index bars:', err)
       barsError.value = true
       if (liveRefresh && bars.value.length) return
       bars.value = []
@@ -527,15 +532,16 @@ onMounted(async () => {
   chartResize.observe(chartHost.value)
   if (cardsHost.value) chartResize.observe(cardsHost.value)
   themeObserver = new MutationObserver(() => paint())
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] })
+  themeObserver.observe(document.documentElement, { attributes: true })
+  window.addEventListener('firet:preferences-change', paint)
   cardsHost.value?.addEventListener('scroll', updateArrows, { passive: true })
   window.addEventListener('keydown', handleKeydown)
   updateArrows()
   void loadQuotes()
   void loadBars()
   quoteTimer = window.setInterval(() => {
-    if (document.visibilityState === 'visible') void loadQuotes()
-  }, 60_000)
+    if (document.visibilityState === 'visible' && !quoteBusy.value) void loadQuotes()
+  }, 15_000)
   barsTimer = window.setInterval(() => {
     if (!chartBusy.value && document.visibilityState === 'visible' && period.value === '1天') void loadBars(true, true)
   }, 60_000)
@@ -551,6 +557,7 @@ onBeforeUnmount(() => {
   window.clearInterval(barsTimer)
   chartResize?.disconnect()
   themeObserver?.disconnect()
+  window.removeEventListener('firet:preferences-change', paint)
   cardsHost.value?.removeEventListener('scroll', updateArrows)
   window.removeEventListener('keydown', handleKeydown)
   chart?.remove()
@@ -614,9 +621,22 @@ onBeforeUnmount(() => {
               />
             </div>
             <div class="market-index-value-row">
-              <span class="market-index-price">{{ quotePrice(card.quote?.price) }}</span>
+              <span class="market-index-price">
+                <FlashNumber
+                  :value="card.quote?.price"
+                  :text="quotePrice(card.quote?.price)"
+                  :identity="card.definition.symbol"
+                />
+              </span>
               <span class="market-index-unit" translate="no">点</span>
-              <span class="market-index-change" :class="quoteTone(card.quote?.change_percent)">{{ quoteChange(card.quote?.change_percent) }}</span>
+              <span class="market-index-change" :class="quoteTone(card.quote?.change_percent)">
+                <FlashNumber
+                  :value="card.quote?.change_percent"
+                  :text="quoteChange(card.quote?.change_percent)"
+                  :identity="card.definition.symbol"
+                  mode="tint"
+                />
+              </span>
             </div>
           </div>
         </article>
