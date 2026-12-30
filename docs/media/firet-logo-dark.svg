@@ -1,0 +1,26 @@
+<svg width="360" height="72" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FiReT">
+  <defs>
+    <linearGradient id="firet-mark-dark" x1="8" y1="8" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#599CFF"/>
+      <stop offset="55%" stop-color="#2962FF"/>
+      <stop offset="100%" stop-color="#089981"/>
+    </linearGradient>
+    <linearGradient id="firet-text-dark" x1="86" y1="18" x2="330" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="72%" stop-color="#DCE8FF"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="56" height="56" rx="14" fill="url(#firet-mark-dark)" fill-opacity="0.14" stroke="url(#firet-mark-dark)" stroke-width="1.5"/>
+  <circle cx="23" cy="24" r="3.2" fill="#599CFF"/>
+  <circle cx="33" cy="24" r="3.2" fill="#2962FF"/>
+  <circle cx="43" cy="24" r="3.2" fill="#089981"/>
+  <circle cx="23" cy="34" r="3.2" fill="#599CFF"/>
+  <circle cx="33" cy="34" r="3.2" fill="#2962FF"/>
+  <circle cx="49" cy="34" r="3.2" fill="#089981" fill-opacity="0.45"/>
+  <circle cx="23" cy="44" r="3.2" fill="#599CFF"/>
+  <circle cx="23" cy="52" r="2.6" fill="#599CFF" fill-opacity="0.65"/>
+  <path d="M35 48L42 40L47 44L54 34" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="47" fill="url(#firet-text-dark)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.03em">FiReT</text>
+  <text x="202" y="45" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif" font-size="14" font-weight="500" letter-spacing="0.14em">WORKSPACE</text>
+</svg>
