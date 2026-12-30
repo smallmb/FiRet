@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import FlashNumber from '../../components/FlashNumber.vue'
 import SkeletonBlock from '../../components/ui/SkeletonBlock.vue'
 import TableSkeletonRows from '../../components/ui/TableSkeletonRows.vue'
+import StockAvatar from './region/StockAvatar.vue'
 import type { ScreenerStock } from './screener-api'
 import { fieldValue, formatValue, SORTABLE_FIELDS, type ScreenerColumn } from './screener'
 
@@ -78,9 +79,7 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
           <tr v-for="{ item, cells } in rows" :key="item.symbol" class="row-KELY08jD listRow" :data-rowkey="item.symbol">
             <td class="cell-gfYX44Hu left-gfYX44Hu cell-fixed-gRRvTZHP onscroll-shadow">
               <span class="tickerCell-t7nCkzMw">
-                <span></span>
-                <img v-if="item.logo_url" :src="item.logo_url" :alt="item.name" loading="lazy"
-                  class="logo-VCNKubWq xsmall-VCNKubWq tickerLogo-t7nCkzMw wrapper-hct2yJvK" />
+                <StockAvatar :symbol="item.symbol" :name="item.name" :src="item.logo_url ?? null" class="screener-avatar" />
                 <RouterLink class="tickerNameBox-t7nCkzMw tickerName-t7nCkzMw"
                   :to="`/symbols/${item.symbol.replace(':', '-')}/`">{{ item.code }}</RouterLink>
                 <RouterLink class="tickerDescription-WjYk5eOQ interactiveTickerDescription-WjYk5eOQ"
@@ -110,6 +109,21 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
 .screener-loading-bar { position: sticky; top: 0; left: 0; z-index: 4; }
 .screener-table { min-width: 1480px; width: 100%; }
 .screener-table th:first-child, .screener-table td:first-child { min-width: 240px; }
+.screener-table .tickerCell-t7nCkzMw { display: inline-flex; align-items: center; gap: 8px; }
+.screener-table .tickerNameBox-t7nCkzMw { margin: 0 !important; flex-shrink: 0; }
+.screener-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--control-hover, #f0f0f0);
+  color: var(--color-text-secondary, #787b86);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
 .screener-table th { white-space: nowrap; }
 .screener-table td { font-variant-numeric: tabular-nums; }
 .screener-table .positive-zZRMXAIr { color: var(--color-up, #f23645); }
