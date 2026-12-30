@@ -28,6 +28,12 @@ from app.platform.sync_log import log_sync
 
 LOGGER = logging.getLogger(__name__)
 from app.modules.news.models import NewsSource, NewsArticle, NewsInstrumentRelation
+from app.modules.news.dedupe import (
+    ensure_news_dedupe_columns,
+    find_canonical_duplicate,
+    merge_duplicate_source,
+    story_fingerprint,
+)
 from app.modules.instruments.exchange_models import AStockDimension, HKStockDimension
 from app.modules.instruments.instrument_model import InstrumentDimension
 
@@ -197,6 +203,7 @@ def persist_articles(code, name, scope, url, provider, articles, *, verified_lin
     verified_links = verified_links or {}
     if not articles:
         raise ValueError("source has no valid articles")
+    ensure_news_dedupe_columns()
     with get_session_factory()() as session,session.begin():
         # Fetch and parse outside the transaction. Serialize canonical article
         # lookup/insert across feeds, even when scheduled on separate threads.
@@ -227,8 +234,10 @@ def persist_articles(code, name, scope, url, provider, articles, *, verified_lin
             return count
         matches=None
         news_count=0
+        deduped_count=0
         link_count=0
         existing_keys={key:(aid,digest) for key,aid,digest in session.execute(select(NewsArticle.dedupe_key,NewsArticle.article_id,NewsArticle.content_hash).where(NewsArticle.dedupe_key.in_([a["dedupe_key"] for a in articles]))).all()}
+        batch_fingerprints={}
         for article in articles:
             # A story may occur in the global and market-specific route of the same publisher.
             # Keep one canonical article across routes, while preserving its stock associations.
@@ -240,22 +249,46 @@ def persist_articles(code, name, scope, url, provider, articles, *, verified_lin
                     if matches is None:matches=aliases(session)
                     link_count+=link_stocks(session,article_id,article["title"],article.get("summary"),matches)
                 continue
+            fp=story_fingerprint(article.get("title"))
+            article["story_fingerprint"]=fp
+            # 跨源去重：在 24 小时滑动窗口内命中同题主稿时，合并来源与关联股票，不再冗余写新行。
+            dup_match=(batch_fingerprints.get(fp) if fp else None) or find_canonical_duplicate(
+                session, article.get("title"), article.get("published_at"), fingerprint=fp
+            )
+            if dup_match is not None:
+                canonical_id, canonical_summary=dup_match
+                deduped_count+=1
+                merge_duplicate_source(
+                    session,
+                    canonical_id,
+                    source_name=name,
+                    canonical_url=article["canonical_url"],
+                    published_at=article.get("published_at"),
+                    summary=article.get("summary"),
+                    existing_summary=canonical_summary,
+                )
+                link_count+=attach_verified(canonical_id,article["dedupe_key"])
+                if matches is None:matches=aliases(session)
+                link_count+=link_stocks(session,canonical_id,article["title"],article.get("summary"),matches)
+                continue
             article.update({"source_id":source_id,"fetched_at":datetime.now(timezone.utc)})
             stmt0=pg_insert(NewsArticle).values(article)
             stmt=stmt0.on_conflict_do_update(
                 index_elements=["source_id","dedupe_key"],
                 set_={k:getattr(stmt0.excluded,k) for k in (
-                    "title","summary","published_at","fetched_at","content_hash"
+                    "title","summary","published_at","fetched_at","content_hash","story_fingerprint"
                 )},
             ).returning(NewsArticle.article_id)
             article_id=session.execute(stmt).scalar_one()
             news_count+=1
             link_count+=attach_verified(article_id,article["dedupe_key"])
             existing_keys[article["dedupe_key"]]=(article_id,article["content_hash"])
+            if fp:
+                batch_fingerprints[fp]=(article_id,article.get("summary"))
             if matches is None:matches=aliases(session)
             link_count+=link_stocks(session,article_id,article["title"],article.get("summary"),matches)
     latest=max((a["published_at"] for a in articles if a.get("published_at")),default=None)
-    return {"articles":news_count,"articles_seen":len(articles),"stock_links_added":link_count,
+    return {"articles":news_count,"articles_seen":len(articles),"deduped":deduped_count,"stock_links_added":link_count,
             "latest_published_at":latest.isoformat() if latest else None,
             "latest_age_minutes":round((datetime.now(timezone.utc)-latest).total_seconds()/60,2) if latest else None}
 

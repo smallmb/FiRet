@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed,onBeforeUnmount,onMounted,ref,watch } from 'vue'
 import { useRoute,useRouter } from 'vue-router'
-import { Bot, Moon, Settings, Sun } from '@lucide/vue'
+import { Bot, ChartNoAxesCombined, Moon, Settings, Sun } from '@lucide/vue'
 import { Primitive } from 'reka-ui'
 import HeaderSearch from './HeaderSearch.vue'
 import {type HeaderMenu} from './header-data'
 import { copilotOpen, toggleCopilot } from '../modules/copilot/copilot-state'
 import { colorTheme, toggleColorTheme } from '../platform/theme'
 const route=useRoute(),router=useRouter(),shell=ref<HTMLElement>(),panel=ref<HTMLElement>()
-const activeMenu=computed<HeaderMenu>(()=>route.path.startsWith('/news')?'news':route.path.startsWith('/symbols/')||route.path.startsWith('/markets/stocks-')?'stocks':'markets')
+const activeMenu=computed<HeaderMenu>(()=>route.path.startsWith('/news')?'news':route.path.startsWith('/symbols/')||route.path.startsWith('/stocks')||route.path==='/screener'?'stocks':'markets')
 const mobile=ref(false),search=ref(false)
-const paths:Record<HeaderMenu,string>={markets:'/markets/china/',stocks:'/markets/stocks-china/',news:'/news/'}
+const paths:Record<HeaderMenu,string>={markets:'/markets/china/',stocks:'/stocks',news:'/news'}
 // 三个栏目均直接跳转，窄屏保留一级导航。
 function dismiss(){mobile.value=false}
 function selectTopMenu(event:MouseEvent){const target=event.target as Element|null,link=target?.closest<HTMLAnchorElement>('a[data-main-menu-root-track-id]');if(!link||target?.closest('[role="button"]')||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();dismiss();void router.push(paths[link.dataset.mainMenuRootTrackId as HeaderMenu]||'/')}
@@ -58,7 +58,7 @@ onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);window.
 <ul class="tv-header__main-menu"> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="0" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'markets' }">
 <a data-main-menu-root-track-id="markets" :href="paths.markets">市场</a>
 </li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="1" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'stocks' }">
-<a data-main-menu-root-track-id="stocks" :href="paths.stocks">股票</a>
+<a class="stocks-entry" data-main-menu-root-track-id="stocks" :href="paths.stocks"><ChartNoAxesCombined :size="20" aria-hidden="true" /><span>股票</span></a>
 </li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="2" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'news' }">
 <a data-main-menu-root-track-id="news" :href="paths.news">新闻</a>
 </li> </ul>
@@ -101,6 +101,9 @@ onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);window.
 .theme-entry:hover, .settings-entry:hover, .ai-entry:hover { opacity: .72; }
 .ai-entry[aria-expanded=true] { color: #5278ff; }
 .ai-entry { color: #5278ff; }
+.tv-header__main-menu-item > .stocks-entry { display: inline-flex; align-items: center; gap: 7px; padding: 0 8px; font-size: 13px; font-weight: 600; transition: color .15s ease, opacity .15s ease; }
+.tv-header__main-menu-item--highlighted > .stocks-entry { color: #5278ff; }
+.tv-header__main-menu-item > .stocks-entry:hover { opacity: .72; }
 @media (prefers-reduced-motion: reduce) { .theme-entry, .settings-entry, .ai-entry { transition: none; } }
 /* 公共导航保留既有位置与字阶，所有浮层独立于业务滚动区域。 */
 .tv-header__main-menu-item>a{text-decoration:none!important}.native-header-panel{position:fixed;z-index:1100;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - 72px);overflow:auto;border:1px solid #787b8630;border-radius:12px;background:var(--color-bg-primary,#000);color:var(--color-text-primary);box-shadow:0 10px 40px #0003;font-family:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Arial,sans-serif}.mobile-top-tabs{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #787b8630}.mobile-top-tabs button{padding:8px 14px;background:transparent;color:inherit;border:0;border-radius:20px;font:inherit;cursor:pointer}.mobile-top-tabs button[aria-pressed=true]{background:#787b8630}.mobile-top-tabs button:last-child{margin-left:auto;font-size:24px}.mobile-header-panel{left:8px;top:64px;width:calc(100vw - 16px)}button:focus-visible{outline:2px solid #2962ff;outline-offset:2px}@media(min-width:1024px) and (max-width:1279px){.tv-header__area--menu{display:flex!important}.tv-header__hamburger-menu{display:none!important}.tv-header__middle-wrapper{margin-inline:auto!important}.tv-header__middle-content{gap:32px}.tv-header-search-container__button--full{width:180px}.tv-header__main-menu{gap:16px}}

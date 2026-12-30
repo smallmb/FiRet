@@ -24,6 +24,7 @@ import { CATEGORIES, CATEGORY_LABELS, PAGE_SIZE, RANK_LABELS, RANK_TITLES, SORTA
 import pageStyles from './screener-styles.json'
 import commonStyles from '../../layout/common-styles.json'
 import ScreenerTable from './ScreenerTable.vue'
+import ScreenerSnapshotStatus from './ScreenerSnapshotStatus.vue'
 import StockSectionHeader from './site/StockSectionHeader.vue'
 import SiteFooter from '../../layout/SiteFooter.vue'
 
@@ -66,7 +67,12 @@ const title = computed(() => {
   return market.value === 'HKEX' ? base.replace('中国', '香港') : base
 })
 const category = ref('overview')
-const columns = computed(() => CATEGORIES[category.value]!)
+const columns = computed(() => {
+  const fields = CATEGORIES[category.value]!
+  return rank.value === 'active' && category.value === 'overview'
+    ? [...fields.slice(0, 2), ['Turnover', '成交额', '', 'money'] as typeof fields[number], ...fields.slice(2)]
+    : fields
+})
 const sort = ref('MarketCap')
 const order = ref<'asc' | 'desc'>('desc')
 const items = ref<ScreenerStock[]>([])
@@ -78,6 +84,7 @@ const error = ref('')
 const notice = ref('暂无符合条件的股票')
 const emptyMessage = computed(() => error.value || notice.value)
 const provenance = ref<ApiResponse<ScreenerResult> | null>(null)
+const snapshot = computed(() => provenance.value?.data?.snapshot)
 let controller: AbortController | undefined
 const logoController = new AbortController()
 const logoTimers = new Set<ReturnType<typeof setTimeout>>()
@@ -87,7 +94,7 @@ function rankHref(key: string): string {
   if (key !== 'all-stocks') params.set('screener_rank', key)
   if (market.value === 'HKEX') params.set('market', 'HKEX')
   const qs = params.toString()
-  return `/markets/stocks-china/market-movers-all-stocks/${qs ? `?${qs}` : ''}`
+  return `/stocks/movers${qs ? `?${qs}` : ''}`
 }
 
 function selectMarket(value: unknown): void {
@@ -263,6 +270,8 @@ onBeforeUnmount(() => {
     </div>
   </header>
 
+  <ScreenerSnapshotStatus v-if="snapshot" :snapshot="snapshot" :market="market" />
+
   <TabsRoot :model-value="category" @update:model-value="selectCategory(String($event))">
     <TabsList aria-label="数据分类" class="screener-category-tabs">
       <TabsTrigger v-for="(label,key) in CATEGORY_LABELS" :key="key" :value="key" class="screener-category-tab">{{label}}</TabsTrigger>
@@ -286,7 +295,7 @@ onBeforeUnmount(() => {
   :class="{ 'selected-Wa6TmGN3': rank === key }"
   class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
   :data-overflow-tooltip-text="label" :href="rankHref(key)"
-  :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener/?market=HKEX' : '/screener/'"><span class="content-LEXhwY2Z"><span class="content-Wa6TmGN3">在筛选器中创建更多列表</span></span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div></div>
+  :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener?market=HKEX' : '/screener'"><span class="content-LEXhwY2Z"><span class="content-Wa6TmGN3">在筛选器中创建更多列表</span></span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div></div>
 <div class="containerMobileTabs-y9wjuz_B">
 <div class="scrollWrap-hrQV_BZs overflowScroll-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
 <div aria-orientation="horizontal" class="roundTabs-hrQV_BZs start-hrQV_BZs" id="screener-page" role="tablist"><a v-for="(label, key) in visibleRankLabels" :key="key" :aria-selected="rank === key"
@@ -294,12 +303,13 @@ onBeforeUnmount(() => {
   class="roundTabButton-Wa6TmGN3 small-Wa6TmGN3 primary-Wa6TmGN3 enableCursorPointer-Wa6TmGN3 apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text"
   :data-overflow-tooltip-text="label" :href="rankHref(key)"
   :id="'stocks_market_movers-' + key" role="tab" tabindex="0"><span class="content-Wa6TmGN3">{{ label }}</span></a></div></div>
-<div class="containerMobileLinks-y9wjuz_B"><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener/?market=HKEX' : '/screener/'" id="create-more-lists" role="link"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div>
+<div class="containerMobileLinks-y9wjuz_B"><a class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX secondary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener?market=HKEX' : '/screener'" id="create-more-lists" role="link"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-y9wjuz_B" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div></div>
 <div class="panel-RNbPlPs_">
 <h1 class="titlePanel-RNbPlPs_">{{ title }}</h1>
 <div class="descriptionPanel-RNbPlPs_">股票是可替代的金融工具，代表公司的所有权。交易者投资股票是为了利用买卖价格或股息之间的差异。查看下面的{{ market === 'HKEX' ? '所有香港股票' : '所有中国股票' }}，按代码排序。</div></div>
 <div class="content-RNbPlPs_">
 <div :data-as-of="provenance?.as_of || ''" :data-data-mode="provenance?.data_mode || 'unavailable'" class="root-aXX5cqHh" data-query-type="media">
+<ScreenerSnapshotStatus v-if="snapshot" :snapshot="snapshot" :market="market" />
 <div class="marketHeader-d3fq3Ht9">
 <div class="columnSetWrapper-qZiFS062">
 <div class="scrollWrap-FaV0bK7e" data-name="square-tabs-buttons" style="--ui-lib-private-squareTabs-gap:8px">
@@ -317,7 +327,7 @@ onBeforeUnmount(() => {
 <div class="stretch-Hjrma5sD">
 <ScreenerTable :busy="busy" :columns="columns" :items="items" :market="market" :message="emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"></ScreenerTable></div></div></div></div></div></div>
 <div class="stickyBlock-RNbPlPs_">
-<div class="fakeContent-RNbPlPs_"></div><a class="stickyButton-RNbPlPs_ roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX black-bRjlnCjX primary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener/?market=HKEX' : '/screener/'"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-RNbPlPs_" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div>
+<div class="fakeContent-RNbPlPs_"></div><a class="stickyButton-RNbPlPs_ roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX black-bRjlnCjX primary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener?market=HKEX' : '/screener'"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-RNbPlPs_" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div>
 <div class="loadMoreWrapper-J9sCnI8o" v-if="error || hasMore || (busy && items.length)"><button :disabled="busy" @click="loadPage(!error)" class="button-PkqifcG3 button-mLEhCrVw xlarge-mLEhCrVw gray-mLEhCrVw secondary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="加载更多" tabindex="0"><span class="content-mLEhCrVw">{{ busy ? '加载中…' : error ? '重新加载' : '加载更多' }}</span></button></div></div></div></div>
 </main>
 <SiteFooter />

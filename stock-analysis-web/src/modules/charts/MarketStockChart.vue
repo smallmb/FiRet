@@ -102,7 +102,7 @@ onBeforeUnmount(() => controller?.abort())
           <Primitive v-if="newsFailure" as="button" class="border-0 bg-transparent text-focus" @click="load">重试</Primitive>
         </p>
         <div ref="newsList" class="overflow-y-auto [scrollbar-width:thin] lg:h-0 lg:grow">
-          <RouterLink v-for="item in filtered" :key="item.id" :to="{path:stockPath(symbol)+'news/',query:{article:item.id}}"
+          <RouterLink v-for="item in filtered" :key="item.id" :to="{path:stockPath(symbol)+'/news',query:{article:item.id}}"
             class="block border-0 border-t border-solid border-subtle/15 p-4 hover-row inset-row">
             <span class="text-xs text-subtle">{{ item.published_at?.slice(0,item.publication_precision === 'date' ? 10 : 16).replace('T',' ') }}　{{ item.publisher }}</span>
             <span class="mt-1 block text-sm leading-6 font-medium">{{ item.title }}</span>

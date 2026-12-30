@@ -1,28 +1,32 @@
 """Completed-session statistics; no requests to upstream on the API path."""
-from datetime import timedelta
+from datetime import date, timedelta
 from collections import defaultdict
 from threading import RLock
 from time import monotonic
 from sqlalchemy import text
 from app.platform.database import get_engine
-from app.modules.quotes.trading_calendar import _calendar
 from app.modules.quotes.market_repository import get_quotes
 from app.modules.quotes.intraday_repository import shanghai_now
 from app.modules.quotes.delayed_snapshot_repository import market_rows
+from app.modules.quotes.published_market import market_movers, published_market
 _cache={}
 _lock=RLock()
 
 def snapshot(market, *, closing_only=False):
+ # 总览缓存与已发布批次绑定，发布新批次后立即重新计算。
+ if closing_only:
+  universe=get_quotes(market)
+  day,quotes,meta=market_rows(universe,market,shanghai_now(),closing_only=True)
+ else:
+  universe,quotes,meta=published_market(market)
+  day=date.fromisoformat(meta.pop("session_date"))
+ signature=(meta.get("snapshot_finished_at"),meta.get("quote_as_of"),len(quotes))
  with _lock:
   cached=_cache.get((market,closing_only))
-  if cached and monotonic()-cached[0]<120:return cached[1]
-  universe=get_quotes(market)
-  day,quotes,meta=market_rows(universe,market,shanghai_now(),closing_only=closing_only)
+  if cached and monotonic()-cached[0]<120 and cached[2]==signature:return cached[1]
   prefix="hk" if market=="HKEX" else "a"
   currency="HKD" if market=="HKEX" else "CNY"
   quotes=[q for q in quotes if q.get("currency")==currency]
-  sessions=_calendar(market).sessions_in_range(day-timedelta(days=65),day-timedelta(days=1))
-  days=[x.date() for x in sessions[-10:]]
   baseline=day-timedelta(days=30)
   period_targets={
    "1w":day-timedelta(days=7),"1m":baseline,"3m":day-timedelta(days=90),
@@ -31,12 +35,12 @@ def snapshot(market, *, closing_only=False):
   }
   with get_engine().connect() as c:
    c.exec_driver_sql("SET LOCAL statement_timeout='35s'")
-   history=c.execute(text(f"""SELECT symbol, count(volume) FILTER(WHERE trade_date=ANY(:days)) n,
-      avg(volume) FILTER(WHERE trade_date=ANY(:days)) av,
+   history=c.execute(text(f"""SELECT symbol,
+      (array_agg(volume ORDER BY trade_date DESC) FILTER(WHERE volume IS NOT NULL))[1:10] recent_volumes,
       (array_agg(close ORDER BY trade_date DESC) FILTER(WHERE trade_date<=:baseline))[1] base,
       (array_agg(trade_date ORDER BY trade_date DESC) FILTER(WHERE trade_date<=:baseline))[1] base_day
       FROM fact_{prefix}_stock_daily_bar WHERE adjust_mode='none' AND trade_date BETWEEN :start AND :end
-      GROUP BY symbol"""),dict(days=days,baseline=baseline,start=day-timedelta(days=45),end=day-timedelta(days=1))).mappings().all()
+      GROUP BY symbol"""),dict(baseline=baseline,start=day-timedelta(days=45),end=day-timedelta(days=1))).mappings().all()
    dimension_table="dim_hk_stock" if prefix=="hk" else "dim_a_stock"
    classification=c.execute(text(f"""SELECT d.symbol,trim(d.sector) sector,trim(d.industry) name,
      v.market_cap,v.dividend_yield_percent,v.trade_date valuation_date
@@ -87,8 +91,9 @@ def snapshot(market, *, closing_only=False):
    industry_member_counts[industry_key]+=1
    sector_member_counts[sector_name]+=1
   for row in quotes:
-   q=dict(row);h=hist.get(q["symbol"],{});avg=h.get("av")
-   q["relative_volume"]=q["volume"]/float(avg) if avg and h["n"]==10 and q.get("volume_unit")=="share" else None
+   q=dict(row);h=hist.get(q["symbol"],{});volumes=h.get("recent_volumes") or []
+   avg=sum(volumes)/10 if len(volumes)==10 else None
+   q["relative_volume"]=q["volume"]/float(avg) if avg and q.get("volume_unit")=="share" else None
    low=q.get("low");high=q.get("high")
    q["volatility"]=(high-low)/low*100 if low and high and 0<low<=high else None
    base=h.get("base")
@@ -130,18 +135,20 @@ def snapshot(market, *, closing_only=False):
     **{f"return_{period}":None for period in (*period_targets,"all")},"industry_count":0,"source_code":node["source_code"]})
   classification_name="TradingView中国股票当前分类" if prefix=="a" else "股票维度表当前分类"
   result=dict(session_date=day.isoformat(),market=market,currency=currency,**meta,quote_count=len(quotes),classified_count=len(classification),matched_count=len(members),classification=classification_name,method="板块表现为成分股总市值加权未复权收益（缺市值时回退等权）；日内振幅=(最高-最低)/最低；量比=截至快照的当日累计量/前10个完整交易日日均量（非同一时刻量比）",industries=industries,sectors=sectors,members=members,quotes=enriched)
-  _cache[(market,closing_only)]=(monotonic(),result)
+  _cache[(market,closing_only)]=(monotonic(),result,signature)
   return result
 
 def rankings(data,limit,keys=("volume","active","volatile","unusual","gainers","losers")):
  """只为当前页面计算需要的排行榜，并限制返回的记录数。"""
- fields={"volume":"volume","active":"turnover","volatile":"volatility","unusual":"relative_volume","gainers":"change_percent","losers":"change_percent"}
+ common=market_movers(data["quotes"],limit) if any(key!="unusual" for key in keys) else {}
  result={}
  for key in keys:
-  rows=[q for q in data["quotes"] if q.get(fields[key]) is not None]
-  if key=="gainers":rows=[q for q in rows if q["change_percent"]>0]
-  if key=="losers":rows=[q for q in rows if q["change_percent"]<0]
-  result[key]=sorted(rows,key=lambda q:q[fields[key]],reverse=key!="losers")[:limit]
+  if key=="unusual":
+   rows=[q for q in data["quotes"] if q.get("relative_volume") is not None]
+   result[key]=sorted(rows,key=lambda q:(-q["relative_volume"],q["symbol"]))[:limit]
+  elif key=="volatile":
+   result[key]=[{**q,"volatility":q["volatility"]*100} for q in common[key]]
+  else:result[key]=common[key]
  return result
 
 def ranking_coverage(data):

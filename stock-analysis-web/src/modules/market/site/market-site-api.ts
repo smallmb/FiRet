@@ -35,4 +35,4 @@ export const number = (value: number | null | undefined) => value == null || !Nu
 export const compact = (value: number | null | undefined) => value == null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 2 }).format(value)
 export const percent = (value: number | null | undefined) => value == null || !Number.isFinite(value) ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(2)}%`
 export const tone = (value: number | null | undefined) => value == null ? '' : value > 0 ? 'positive' : value < 0 ? 'negative' : ''
-export const stockPath = (symbol: string) => `/symbols/${symbol.replace(':', '-')}/`
+export const stockPath = (symbol: string) => `/symbols/${symbol.replace(':', '-')}`

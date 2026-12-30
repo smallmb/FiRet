@@ -14,7 +14,7 @@ import { stockAmount, stockNumber, stockFacts } from './stock-page-model'
 const props=defineProps<{symbol:string;title:string;bundle:StockPageBundle}>()
 const profile=computed(()=>props.bundle.fundamentals.profile)
 const latest=computed(()=>props.bundle.reports[0]?.report)
-const link=(tab:string)=>'/symbols/'+props.symbol.replace(':','-')+'/'+tab+'/'
+const link=(tab:string)=>'/symbols/'+props.symbol.replace(':','-')+(tab?'/'+tab:'')
 const company=computed<[string,string][]>(()=>{
   const {sector,industry}=props.bundle.detail.profile
   const info=profile.value

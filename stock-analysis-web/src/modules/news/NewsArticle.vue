@@ -15,7 +15,7 @@ const props=defineProps<{item:ReaderNewsItem;fullscreen?:boolean;related?:Reader
 defineEmits<{symbol:[code:string];select:[id:string];copy:[]}>()
 const article=computed(()=>readerArticle(props.item)),heading=ref<HTMLElement>()
 const provider=computed(()=>providers.source.find(row=>row.label===props.item.publisher))
-const providerPath=computed(()=>`/news/top-providers/${encodeURIComponent(provider.value?.value || props.item.publisher)}/`)
+const providerPath=computed(()=>`/news/top-providers/${encodeURIComponent(provider.value?.value || props.item.publisher)}`)
 const providerFlow=computed(()=>`/news-flow/?source=${encodeURIComponent(provider.value?.value||props.item.publisher)}`)
 const logos:Record<string,[string,string]>={Reuters:['/assets/news-reuters-light.svg','/assets/news-reuters-dark.svg'],Gelonghui:['/assets/news-gelonghui-light.svg','/assets/news-gelonghui-dark.svg'],BusinessWire:['/assets/news-businesswire-light.svg','/assets/news-businesswire-dark.svg']}
 // 标识按来源别名匹配，筛选和归属仍使用数据库原名。
@@ -68,7 +68,7 @@ onMounted(()=>heading.value?.focus({preventScroll:true}))
   <!-- 正文、侧栏和来源推荐均由新闻数据驱动，保留原来的信息区域和访问边界。 -->
   <article class="native-news-article nf-article" :class="{'text-subtle!':fullscreen,'article-restricted':item.article_access==='restricted'}">
     <nav v-if="fullscreen" class="article-breadcrumbs" aria-label="新闻路径">
-      <RouterLink to="/news/">新闻</RouterLink><span>/</span>
+      <RouterLink to="/news">新闻</RouterLink><span>/</span>
       <RouterLink :to="providerPath">{{ item.publisher }}</RouterLink><span>/</span>
       <span class="article-crumb-title">{{ item.title }}</span>
     </nav>

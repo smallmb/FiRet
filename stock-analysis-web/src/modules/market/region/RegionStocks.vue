@@ -65,7 +65,7 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
           </div>
         </template>
       </QueryBlock>
-      <RouterLink :to="{ path: '/markets/stocks-china/market-movers-all-stocks/', query: market === 'HKEX' ? {market} : {} }"
+      <RouterLink :to="{ path: '/stocks/movers', query: market === 'HKEX' ? {market} : {} }"
         class="mt-6 inline-flex items-center font-medium hover:opacity-75">
         <span class="inline-flex items-center text-focus">查看全部{{ market === 'CN' ? '中国' : '香港' }}股票<ChevronRight :size="16"/></span>
       </RouterLink>

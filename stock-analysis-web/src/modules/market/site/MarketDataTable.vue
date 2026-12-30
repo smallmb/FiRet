@@ -27,7 +27,7 @@ function value(row: StockQuote | MarketGroup, key: string) {
   if(key==='member_count') return number(n ?? (row as MarketGroup).stock_count)
   return ['volume','turnover','market_cap'].includes(key) ? compact(n) : number(n)
 }
-function href(row: StockQuote | MarketGroup) { return 'symbol' in row ? stockPath(row.symbol) : {path:'/markets/stocks-china/sectorandindustry-industry/',query:{market:props.market,...(props.sectors?{sector_id:row.sector_id || row.industry_id}:{industry_id:row.industry_id})}} }
+function href(row: StockQuote | MarketGroup) { return 'symbol' in row ? stockPath(row.symbol) : {path:'/stocks/industries',query:{market:props.market,...(props.sectors?{sector_id:row.sector_id || row.industry_id}:{industry_id:row.industry_id})}} }
 </script>
 <template>
   <div class="market-table-scroll" tabindex="0" role="region" aria-label="市场行情表格">
@@ -43,7 +43,7 @@ function href(row: StockQuote | MarketGroup) { return 'symbol' in row ? stockPat
           label="正在加载行情表格"
         />
         <template v-else-if="rows.length">
-          <tr v-for="(row,i) in rows" :key="'symbol' in row?row.symbol:(row.industry_id || row.sector_id || i)"><td v-for="[key] in headers" :key="key" :class="key==='change_percent'||key.startsWith('return_')?tone((row as unknown as Record<string,number>)[key]):''"><RouterLink v-if="key==='name'" :to="href(row)">{{row.name}}<small v-if="'symbol' in row">{{row.code}}</small></RouterLink><RouterLink v-else-if="key==='sector_name' && 'sector_id' in row" :to="{path:'/markets/stocks-china/sectorandindustry-sector/',query:{sector_id:row.sector_id,market}}">{{value(row,key)}}</RouterLink><template v-else-if="key==='price'"><FlashNumber :value="typeof (row as StockQuote).price === 'number' ? (row as StockQuote).price : null" :text="value(row,key)" :identity="'symbol' in row ? row.symbol : ''" /></template><template v-else-if="key==='change_percent'"><FlashNumber :value="typeof (row as StockQuote).change_percent === 'number' ? (row as StockQuote).change_percent : null" :text="value(row,key)" :identity="'symbol' in row ? row.symbol : ''" mode="tint" /></template><template v-else>{{value(row,key)}}</template></td></tr>
+          <tr v-for="(row,i) in rows" :key="'symbol' in row?row.symbol:(row.industry_id || row.sector_id || i)"><td v-for="[key] in headers" :key="key" :class="key==='change_percent'||key.startsWith('return_')?tone((row as unknown as Record<string,number>)[key]):''"><RouterLink v-if="key==='name'" :to="href(row)">{{row.name}}<small v-if="'symbol' in row">{{row.code}}</small></RouterLink><RouterLink v-else-if="key==='sector_name' && 'sector_id' in row" :to="{path:'/stocks/sectors',query:{sector_id:row.sector_id,market}}">{{value(row,key)}}</RouterLink><template v-else-if="key==='price'"><FlashNumber :value="typeof (row as StockQuote).price === 'number' ? (row as StockQuote).price : null" :text="value(row,key)" :identity="'symbol' in row ? row.symbol : ''" /></template><template v-else-if="key==='change_percent'"><FlashNumber :value="typeof (row as StockQuote).change_percent === 'number' ? (row as StockQuote).change_percent : null" :text="value(row,key)" :identity="'symbol' in row ? row.symbol : ''" mode="tint" /></template><template v-else>{{value(row,key)}}</template></td></tr>
         </template>
         <tr v-else><td :colspan="headers.length" class="empty">暂无数据</td></tr>
       </tbody>

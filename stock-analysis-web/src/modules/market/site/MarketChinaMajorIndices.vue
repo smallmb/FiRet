@@ -182,7 +182,7 @@ function detailHref(card: IndexCard): string {
     index_symbol: card.definition.symbol,
     index_name: card.quote?.name || card.definition.name,
   })
-  return `/symbols/${card.definition.symbol.replace(':', '-')}/?${params}`
+  return `/symbols/${card.definition.symbol.replace(':', '-')}?${params}`
 }
 
 function quoteStatus(quote?: IndexQuote): string {

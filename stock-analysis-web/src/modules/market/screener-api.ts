@@ -37,6 +37,15 @@ export interface ScreenerResult {
   has_more: boolean
   rank_available?: boolean
   rank_notice?: string
+  snapshot?: {
+    session_date: string
+    quote_as_of: string | null
+    snapshot_mode: string
+    snapshot_stale: boolean
+    ranked_count: number
+    universe_count: number
+    is_partial: boolean
+  }
 }
 
 // 使用已有 Axios 通道，并保留完整来源元数据；测试模式也不伪造行情。

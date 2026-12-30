@@ -501,33 +501,21 @@ def market_movers(
     from app.modules.quotes.intraday_repository import shanghai_now
 
     selected_market = _stock_market(market)
-    from app.modules.quotes.market_repository import get_quotes
-    from app.modules.quotes.delayed_snapshot_repository import market_rows
-    universe = _filtered_quotes(get_quotes(selected_market),selected_market)
+    from app.modules.quotes.published_market import published_market, market_movers
+    base_market = "HKEX" if selected_market == "HKEX" else "CN"
+    universe, items, snapshot_meta = published_market(base_market)
+    universe = _filtered_quotes(universe, selected_market)
+    mover_items = _filtered_quotes(items, selected_market)
     now = shanghai_now()
-    target, items, snapshot_meta = market_rows(universe,selected_market,now)
-    mover_items = [item for item in items if selected_market != "CN" or item["market"] in {"SSE","SZSE"}]
-    # 首页榜单沿用沪深股票范围，不混入北交所股票。
-    denominator = len([q for q in universe if q["market"] in {"SSE","SZSE"}]) if selected_market=="CN" else snapshot_meta["universe_count"]
-    denominator = max(denominator,len(mover_items))
-    coverage = {**snapshot_meta,"session_date":target.isoformat(),"ranked_count":len(mover_items),
+    target = date.fromisoformat(snapshot_meta["session_date"])
+    # 中国大陆范围包含沪、深、北三所，覆盖率以同一启用目录为分母。
+    denominator = len(universe)
+    coverage = {**snapshot_meta,"ranked_count":len(mover_items),
                 "quote_universe_count":denominator,"is_partial":len(mover_items)<denominator}
-    gainers = sorted((item for item in mover_items if item["change_percent"] > 0), key=lambda item: item["change_percent"], reverse=True)[:limit]
-    losers = sorted((item for item in mover_items if item["change_percent"] < 0), key=lambda item: item["change_percent"])[:limit]
-    active = sorted(mover_items, key=lambda item: item.get("turnover", 0.0), reverse=True)[:limit]
-    # 成交量榜使用相同发布截面，按股数排序，保留原成交额榜的口径。
-    volume = sorted(
-        (item for item in mover_items if item.get("volume") is not None),
-        key=lambda item: item["volume"], reverse=True,
-    )[:limit]
-    for item in mover_items:
-        low, high = item.get("low"), item.get("high")
-        item["volatility"] = (high - low) / low * 100 if low and high and 0 < low <= high else None
-    volatile = sorted(
-        (item for item in mover_items if item.get("volatility") is not None),
-        key=lambda item: item["volatility"],
-        reverse=True,
-    )[:limit]
+    ranks = market_movers(mover_items, limit)
+    gainers, losers, active, volume, volatile = (ranks[key] for key in ("gainers", "losers", "active", "volume", "volatile"))
+    # 详情卡片使用百分数，排序统一使用未乘百分比的振幅。
+    volatile = [{**item, "volatility": item["volatility"] * 100} for item in volatile]
 
     def with_session_metadata(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """根据数据源行情时点和交易所日历，附加可验证的延时与开市状态。"""
@@ -575,14 +563,14 @@ def market_movers(
         symbols = {row["symbol"] for row in (*gainers, *losers, *volume, *volatile)}
         try:
             data["previews"] = published_previews(
-                selected_market, target, now, symbols, snapshot_meta["snapshot_finished_at"]
+                base_market, target, now, symbols, snapshot_meta["snapshot_finished_at"]
             )
         except Exception:
             LOGGER.exception("榜单分时预览读取失败：%s", selected_market)
             data["preview_error"] = True
-    result = _database_payload(items, data)
-    result.update(data_mode="stale" if snapshot_meta["snapshot_stale"] else "delayed" if items else "unavailable",
-                  status="success" if items else "stale",
+    result = _database_payload(mover_items, data)
+    result.update(data_mode="stale" if snapshot_meta["snapshot_stale"] else "delayed" if mover_items else "unavailable",
+                  status="success" if mover_items else "stale",
                   warning=("最新盘中快照尚未就绪或已滞后；展示最近可用行情。" if snapshot_meta["snapshot_stale"] else
                            f"{target} 行情仅覆盖 {len(mover_items)}/{denominator} 只，排名可能不完整。" if coverage["is_partial"] else None))
     return result

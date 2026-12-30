@@ -26,7 +26,7 @@ const dateOf = (row: Listing | Report) => 'listing_date' in row ? row.listing_da
     <div v-for="column in (reports?1:Math.min(2,visible.length))" :key="column">
       <div class="labels"><span>{{ reports?'最近披露':'最近上市' }}</span><span>{{ reports?'报告期':'交易所' }}</span><span v-if="reports">基本每股收益</span></div>
       <RouterLink v-for="row in visible.filter((_,i)=>reports || i%2===column-1)" :key="row.symbol+dateOf(row)+('report_period' in row?row.report_period:'')"
-        :to="stockPath(row.symbol)+(reports?'financials-overview/':'')" class="record hover-row group">
+        :to="stockPath(row.symbol)+(reports?'/financials-overview':'')" class="record hover-row group">
         <time :datetime="dateOf(row)">{{ dateOf(row).slice(0,4) }}<br>{{ dateOf(row).slice(5) }}</time>
         <StockIdentity :row="row" class="identity"/>
         <template v-if="'report_period' in row">

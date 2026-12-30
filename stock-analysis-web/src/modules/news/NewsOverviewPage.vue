@@ -78,7 +78,7 @@ watch([selected, busy, listView], () => {
   if (visibleRows.value[key].length === 0) void load(true)
 })
 function categoryUrl(key: GroupKey, value = selected.value[key]): string {
-  return `/news/${bases[key]}/${value === 'financial_statement' ? 'financial-statements' : encodeURIComponent(value)}/`
+  return `/news/${bases[key]}/${value === 'financial_statement' ? 'financial-statements' : encodeURIComponent(value)}`
 }
 function flowUrl(key: GroupKey | 'stories'): string {
   const query = new URLSearchParams()
@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
     <header class="flex flex-col items-center gap-4 pt-[calc(var(--site-header-height,64px)+48px)] pb-12 text-center lg:pt-[calc(var(--site-header-height,64px)+84px)] lg:pb-16">
       <h1 class="text-[36px]/[44px] font-semibold lg:text-[56px]/[64px]">{{ title }}</h1>
       <p v-if="!listView" class="text-lg font-normal lg:text-[28px]/[36px]">追踪国内市场动态、公司公告和财经快讯。</p>
-      <RouterLink v-else to="/news/" class="text-sm"><span class="text-focus">返回新闻首页</span></RouterLink>
+      <RouterLink v-else to="/news" class="text-sm"><span class="text-focus">返回新闻首页</span></RouterLink>
     </header>
     <nav v-if="floating && !listView" class="fixed top-[calc(var(--site-header-height,64px)+8px)] left-1/2 z-30 flex -translate-x-1/2 gap-1 rounded-full bg-surface/90 p-2 ring-1 ring-current/20 backdrop-blur-md" aria-label="新闻分区">
       <Primitive v-for="key in sections" :key="key" as="button" :aria-pressed="activeSection === key" class="cursor-pointer rounded-full border-0 px-3 py-2 font-sans text-sm whitespace-nowrap"

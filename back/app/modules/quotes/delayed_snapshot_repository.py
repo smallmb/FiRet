@@ -129,7 +129,11 @@ def market_rows(universe,market,now,*,closing_only=False):
             effective=now-DELAY
             row_times=[datetime.fromisoformat(q["as_of"]).astimezone(SHANGHAI) for q in rows]
             quote_as_of=max(row_times)
-            stale=quote_market_status(representative,effective)=="open" and effective-quote_as_of>timedelta(minutes=30 if market=="HKEX" else 15)
+            close_at=session_close_at(representative,target.isoformat())
+            stale=(effective>=close_at and quote_as_of<close_at) or (
+                quote_market_status(representative,effective)=="open"
+                and effective-quote_as_of>timedelta(minutes=30 if market=="HKEX" else 15)
+            )
             mode="close" if market!="HKEX" and quote_as_of>=session_close_at(representative,target.isoformat()) else "intraday_delayed"
             return target,rows,{"snapshot_mode":mode,"quote_as_of":quote_as_of.isoformat(),
              "quote_from":min(row_times).isoformat(),"snapshot_started_at":batch["started_at"].isoformat(),"snapshot_finished_at":batch["finished_at"].isoformat(),

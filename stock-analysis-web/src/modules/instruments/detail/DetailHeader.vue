@@ -19,9 +19,9 @@ const route = useRoute()
 const market = props.symbol.split(':')[0]!
 const code = props.symbol.split(':')[1]!
 const hk = market === 'HKEX'
-const base = '/symbols/' + props.symbol.replace(':','-') + '/'
+const base = '/symbols/' + props.symbol.replace(':','-')
 const region = {path:'/markets/china/',query:hk?{market:'HKEX'}:{}}
-const listing = props.index ? '/markets/indices/quotes-' + (hk?'hk':'cn') + '/' : '/markets/stocks-china/market-movers-all-stocks/' + (hk?'?market=HKEX':'')
+const listing = props.index ? '/markets/indices/quotes-' + (hk?'hk':'cn') + '/' : '/stocks/movers' + (hk?'?market=HKEX':'')
 // 与全站搜索共用自选列表，兼容原先仅存股票代码的记录。
 function readSaved():string[] {
   try {
@@ -42,7 +42,7 @@ function toggle() {
   } catch { /* 存储被禁用时不误报收藏成功。 */ }
 }
 function target(tab:string) {
-  return {path:base + (tab ? tab + '/' : ''), query:props.index ? { view:'index', index_symbol:props.symbol, index_name:props.title } : {}}
+  return {path:base + (tab ? '/' + tab : ''), query:props.index ? { view:'index', index_symbol:props.symbol, index_name:props.title } : {}}
 }
 const states = {open:'交易中',break:'午间休市',closed:'已休市'}
 // 面包屑与列表页面使用同一分类口径，分类缺失时不显示空层级。

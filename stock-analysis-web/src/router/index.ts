@@ -34,7 +34,7 @@ export const router = createRouter({
 router.beforeEach((to) => {
   if (isRemovedMarketRoute(to.path, to.query)) return { path: '/404.html', replace: true }
   // 旧新闻收藏可能携带已停用的市场筛选，保留其余筛选条件。
-  if ((to.path.startsWith('/news/') || to.path.startsWith('/news-flow/')) && typeof to.query.market === 'string') {
+  if (((to.path === '/news' || to.path.startsWith('/news/')) || to.path.startsWith('/news-flow/')) && typeof to.query.market === 'string') {
     const markets = to.query.market.split(',')
       const retained = markets.filter(value => !['forex', 'currencies', 'futures', 'crypto'].includes(value.toLowerCase()))
     if (retained.length !== markets.length) {
@@ -52,6 +52,13 @@ router.beforeEach((to) => {
     const security = detailIdentity(String(to.params.symbol), to.query)
     if (security.kind === 'stock' || /^(NASDAQ|NYSE):/.test(security.symbol))
       return { path: '/404.html', replace: true }
+  }
+  // 旧股票目录通过别名匹配，随后恢复规范路径，后续筛选也使用短地址。
+  if (['native-stocks-overview','native-active-stocks','native-market-sectors','native-market-industries','stock-screener','native-screener','news-overview','symbol-detail','data-source-settings'].includes(String(to.name))) {
+    const params = { ...to.params }
+    if (to.name === 'stock-screener' && params.rank === 'all-stocks') delete params.rank
+    const canonical = router.resolve({ name: to.name!, params }).path.replace(/\/$/, '')
+    if (to.path !== canonical) return { path: canonical, query: to.query, hash: to.hash, replace: true }
   }
   // 老链接通过查询参数借用其他证券路径，先恢复真实标识，再进入详情组件。
   if (to.path.startsWith('/symbols/')) {

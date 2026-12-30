@@ -13,7 +13,7 @@ const labels: Record<string,string> = {
 }
 // 报告期与公告日期分别显示，数据库没有文件链接时提供财务报表入口。
 const showReports = computed(() => view.value === 'reports' || !result.value?.items?.length)
-const statements = computed(() => '/symbols/' + props.symbol.replace(':','-') + '/financials-income-statement/')
+const statements = computed(() => '/symbols/' + props.symbol.replace(':','-') + '/financials-income-statement')
 </script>
 
 <template>

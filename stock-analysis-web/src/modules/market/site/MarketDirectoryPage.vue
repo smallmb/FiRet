@@ -7,7 +7,7 @@ import MarketSiteHeader from './MarketSiteHeader.vue'
 import MarketDataTable from './MarketDataTable.vue'
 import { marketData, type StockQuote, type MarketGroup, type Analysis } from './market-site-api'
 const route=useRoute(),router=useRouter()
-const sectors=computed(()=>route.path.includes('sectorandindustry-sector')), active=computed(()=>route.path.includes('market-movers-active'))
+const sectors=computed(()=>route.name==='native-market-sectors'), active=computed(()=>route.name==='native-active-stocks')
 const market=computed(()=>route.query.market==='HKEX'?'HKEX':'CN'), offset=computed(()=>Math.max(0,Number(route.query.offset)||0))
 const groups=ref<MarketGroup[]>([]),stocks=ref<StockQuote[]>([]),total=ref(0),busy=ref(false),error=ref(''),performance=ref(false),name=ref('')
 const industrySelected=ref(false),sectorSelected=ref(false)

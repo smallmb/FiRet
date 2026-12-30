@@ -42,7 +42,7 @@ const sections = computed(() => {
     {
       key: 'overview' as const,
       label: '概览',
-      to: { path: '/markets/stocks-china/', query: q },
+      to: { path: '/stocks', query: q },
       active: props.section === 'overview',
     },
     {
@@ -50,8 +50,8 @@ const sections = computed(() => {
       label: '行情',
       to: {
         path: props.market === 'HKEX'
-          ? '/markets/stocks-china/market-movers-active/'
-          : '/markets/stocks-china/market-movers-all-stocks/',
+          ? '/stocks/movers/active'
+          : '/stocks/movers',
         query: q,
       },
       active: props.section === 'movers',
@@ -59,13 +59,13 @@ const sections = computed(() => {
     {
       key: 'sectors' as const,
       label: '板块和行业',
-      to: { path: '/markets/stocks-china/sectorandindustry-sector/', query: q },
+      to: { path: '/stocks/sectors', query: q },
       active: props.section === 'sectors',
     },
     {
       key: 'screener' as const,
       label: '股票筛选器',
-      to: { path: '/screener/', query: q },
+      to: { path: '/screener', query: q },
       active: false,
     },
   ]
@@ -79,7 +79,7 @@ function regionTarget(key: 'CN' | 'HKEX') {
     nextQuery.market = 'HKEX'
     // 港股暂不展示板块目录，切换市场时自动回到港股股票概览页。
     if (props.section === 'sectors') {
-      return { path: '/markets/stocks-china/', query: { market: 'HKEX' } }
+      return { path: '/stocks', query: { market: 'HKEX' } }
     }
   } else {
     delete nextQuery.market
@@ -94,7 +94,7 @@ function regionTarget(key: 'CN' | 'HKEX') {
       <RouterLink to="/markets/">市场</RouterLink><span>/</span>
       <RouterLink :to="{ path: '/markets/china/', query }">{{ regions[market].region }}</RouterLink><span>/</span>
       <template v-if="breadcrumbTail">
-        <RouterLink :to="{ path: '/markets/stocks-china/', query }">股票</RouterLink><span>/</span>
+        <RouterLink :to="{ path: '/stocks', query }">股票</RouterLink><span>/</span>
         <span aria-current="page">{{ breadcrumbTail }}</span>
       </template>
       <span v-else aria-current="page">股票</span>

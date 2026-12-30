@@ -4,7 +4,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const newsRoutes: RouteRecordRaw[] = [
     { path: '/news-flow/', alias: '/news-flow/index.html', name: 'news-flow', component: () => import('./NewsFlowPage.vue') },
     {
-      path: '/news/:section(top-stories|markets|corporate-activity|top-providers)?/:value?/',
+      path: '/news/:section(top-stories|markets|corporate-activity|top-providers)?/:value?',
       alias: '/news/:section(top-stories|markets|corporate-activity|top-providers)?/:value?/index.html',
       name: 'news-overview',
       component: () => import('./NewsOverviewPage.vue'),

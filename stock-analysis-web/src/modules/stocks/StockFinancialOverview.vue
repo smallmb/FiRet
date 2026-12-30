@@ -25,7 +25,7 @@ function series(fields: [string, string][]) {
     ),
   )
 }
-const link = (tab: string) => `/symbols/${props.symbol.replace(':', '-')}/${tab}/`
+const link = (tab: string) => `/symbols/${props.symbol.replace(':', '-')}/${tab}`
 </script>
 
 <template>

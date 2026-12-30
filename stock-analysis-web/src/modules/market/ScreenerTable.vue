@@ -81,9 +81,9 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
               <span class="tickerCell-t7nCkzMw">
                 <StockAvatar :symbol="item.symbol" :name="item.name" :src="item.logo_url ?? null" class="screener-avatar" />
                 <RouterLink class="tickerNameBox-t7nCkzMw tickerName-t7nCkzMw"
-                  :to="`/symbols/${item.symbol.replace(':', '-')}/`">{{ item.code }}</RouterLink>
+                  :to="`/symbols/${item.symbol.replace(':', '-')}`">{{ item.code }}</RouterLink>
                 <RouterLink class="tickerDescription-WjYk5eOQ interactiveTickerDescription-WjYk5eOQ"
-                  :to="`/symbols/${item.symbol.replace(':', '-')}/`">{{ item.name }}</RouterLink>
+                  :to="`/symbols/${item.symbol.replace(':', '-')}`">{{ item.name }}</RouterLink>
                 <div class="marksContainer-UiZ1dogR"><span class="dataMode-hemod8Gc"></span></div>
               </span>
             </td>

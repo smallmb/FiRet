@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
       <RouterLink :to="`/chart/?symbol=${encodeURIComponent(symbol)}`">选择以比较 ＋</RouterLink>
     </header>
     <div class="peer-cards">
-      <RouterLink v-for="peer in peers" :key="peer.symbol" :to="`/symbols/${peer.symbol.replace(':', '-')}/`">
+      <RouterLink v-for="peer in peers" :key="peer.symbol" :to="`/symbols/${peer.symbol.replace(':', '-')}`">
         <strong>{{ peer.symbol.split(':')[1] }}</strong>
         <span>{{ peer.name }}</span>
         <span class="peer-num">{{ stockNumber(peer.detail?.quote.price) }} <small>{{ peer.detail?.profile.currency }}</small></span>

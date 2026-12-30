@@ -34,10 +34,10 @@ export const rankings = [
 export function rankPath(market: Region, rank: string) {
   if (market === 'HKEX') {
     const key = rankings.find(row => row[2] === rank)?.[0] ?? 'active'
-    return { path: '/markets/stocks-china/market-movers-active/', query: { market, rank: key } }
+    return { path: '/stocks/movers/active', query: { market, rank: key } }
   }
-  return { path: '/markets/stocks-china/market-movers-' + rank + '/' }
+  return { path: '/stocks/movers/' + rank }
 }
 export function sectorPath(id?: string | number) {
-  return { path: '/markets/stocks-china/sectorandindustry-sector/', query: id ? { sector_id: id } : {} }
+  return { path: '/stocks/sectors', query: id ? { sector_id: id } : {} }
 }

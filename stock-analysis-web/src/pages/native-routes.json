@@ -36,5 +36,15 @@
   "/news/top-providers/reuters/",
   "/news/top-stories/all/",
   "/screener/",
-  "/yield-curves/"
+  "/yield-curves/",
+  "/stocks",
+  "/stocks/movers",
+  "/stocks/movers/active",
+  "/stocks/sectors",
+  "/stocks/industries",
+  "/stocks/sectors/producer-manufacturing",
+  "/stocks/industries/electrical-products",
+  "/news",
+  "/screener",
+  "/settings"
 ]

@@ -99,7 +99,7 @@ onBeforeUnmount(()=>clearTimeout(timer))
         </Primitive>
         <div ref="body" class="h-full overflow-y-auto overscroll-contain pt-20 pb-16 md:px-16 md:pt-[120px]">
           <NewsArticle v-if="item" :key="item.id" :item="item" fullscreen @copy="copy"
-            @symbol="code=>router.push('/symbols/'+code.replace(':','-')+'/')"/>
+            @symbol="code=>router.push('/symbols/'+code.replace(':','-'))"/>
           <p v-else-if="failed" class="mx-auto max-w-[680px] text-center" role="alert">文章不存在或暂不可用
             <Primitive as="button" class="rounded-lg border-0 bg-transparent p-2 text-focus hover:bg-hovered" @click="retry++">重试</Primitive>
           </p>

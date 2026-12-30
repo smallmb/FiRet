@@ -22,7 +22,7 @@ const eps = (value: number | null) => value == null ? '—' : value.toLocaleStri
     <template v-for="(group,i) in [rows.slice(0,3), rows.slice(3)]" :key="i">
       <component :is="i ? CollapsibleContent : 'div'">
         <RouterLink v-for="row in group" :key="row.symbol + ('report_period' in row ? row.report_period : '')"
-          :to="stockPath(row.symbol) + (reports ? 'financials-overview/' : '')"
+          :to="stockPath(row.symbol) + (reports ? '/financials-overview' : '')"
 
           class="hover-row group flex min-h-20 items-center gap-3 border-0 border-b border-solid border-subtle/20 py-3">
           <time :datetime="dateOf(row)" class="w-14 shrink-0 rounded-md bg-hovered py-1 text-center text-xs">

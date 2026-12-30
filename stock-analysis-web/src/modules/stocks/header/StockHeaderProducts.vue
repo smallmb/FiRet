@@ -11,7 +11,7 @@ const controller=new AbortController()
 const copied=ref('')
 const busy=ref(false)
 const error=ref('')
-const path=(row:ListingProduct)=>'/symbols/'+row.exchange+'-'+row.code+'/'
+const path=(row:ListingProduct)=>'/symbols/'+row.exchange+'-'+row.code
 // 弹层仅在打开时请求上市资料，关闭或离开证券时由组件清理。
 async function load(open:boolean){
   if(!open||busy.value||rows.value.length)return

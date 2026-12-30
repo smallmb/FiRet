@@ -17,7 +17,7 @@ onBeforeUnmount(()=>observer?.disconnect())
     <div class="flex w-max min-w-full gap-5 border-0 border-b-[3px] border-solid border-subtle/30 md:gap-6">
       <RouterLink v-for="([key,title],i) in stockHeaderTabs" :key="key"
         :ref="el=>{if(el)links[i]=(el as unknown as {$el:HTMLElement}).$el}"
-        :to="`/symbols/${slug}/${key?key+'/':''}`"
+        :to="`/symbols/${slug}${key?'/'+key:''}`"
         :aria-current="tab===key?'page':undefined" @keydown="keys($event,i)"
         class="relative flex h-8 shrink-0 items-center whitespace-nowrap text-sm font-semibold text-subtle hover:text-ink focus-visible:text-ink md:text-base">
         <span :class="{'text-ink':tab===key}">{{ title }}</span>

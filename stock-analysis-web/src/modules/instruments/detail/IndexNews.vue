@@ -27,7 +27,7 @@ function copy() {
     <RouterLink :to="to" class="mb-5 inline-block text-focus">‹ 返回指数新闻</RouterLink>
     <NewsArticle :key="current.id" :item="current" :latest="items" @copy="copy"
       @select="id=>router.push(articleLink(id))"
-      @symbol="code=>router.push('/symbols/'+code.replace(':','-')+'/')"/>
+      @symbol="code=>router.push('/symbols/'+code.replace(':','-'))"/>
   </section>
   <DetailStories v-else :items="stories" :busy="busy" :more="compact?to:undefined"/>
 </template>

@@ -32,7 +32,7 @@ export function indexQuoteRow(quote: IndexQuote): IndexQuoteRow {
     ? ((percent || signed) && value > 0 ? '+' : '') + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (percent ? '%' : '') : '—'
   const tone = (value: number | null | undefined) => value == null ? 'neutral' : value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral'
   const query = new URLSearchParams({ view: 'index', index_symbol: quote.symbol, index_name: quote.name, index_route: quote.symbol.replace(':', '-') })
-  return { symbol: quote.symbol, ticker: quote.code, name: quote.name, logo: (logos as Record<string, string>)[quote.symbol] || '', href: `/symbols/${quote.symbol.replace(':', '-')}/?${query}`, asOf: quote.as_of,
+  return { symbol: quote.symbol, ticker: quote.code, name: quote.name, logo: (logos as Record<string, string>)[quote.symbol] || '', href: `/symbols/${quote.symbol.replace(':', '-')}?${query}`, asOf: quote.as_of,
     cells: [{ text: number(quote.price), tone: 'neutral' }, { text: number(quote.change_percent, true), tone: tone(quote.change_percent) }, { text: number(quote.change, false, true), tone: tone(quote.change) }, { text: number(quote.high), tone: 'neutral' }, { text: number(quote.low), tone: 'neutral' }] }
 }
 

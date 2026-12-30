@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from app.platform.database import Base
 from app.platform.clock import _now_utc
@@ -64,6 +66,8 @@ class NewsArticle(Base):
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now_utc, comment="本系统抓取该新闻的时间。")
     language: Mapped[str | None] = mapped_column(String(16), comment="文章语言代码，例如 zh-CN 或 en。")
     content_hash: Mapped[str | None] = mapped_column(String(64), comment="标题与摘要规范化后生成的内容校验值。")
+    story_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True, comment="跨源规范化标题指纹（SHA-256），用于跨媒体去重。")
+    duplicate_sources: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True, comment="被合并的同题其他来源记录（source/url/published_at）。")
 
 class NewsInstrumentRelation(Base):
     """维护新闻文章与 A 股、港股标的之间的多对多关联。"""

@@ -20,6 +20,7 @@
   "/markets/world-economy/charts-gov-debt-and-budget/",
   "/markets/world-economy/countries/china/",
   "/markets/world-economy/countries/united-states/",
+  "/news",
   "/news-flow/",
   "/news/",
   "/news/corporate-activity/",
@@ -36,6 +37,15 @@
   "/news/top-providers/panews/",
   "/news/top-providers/reuters/",
   "/news/top-stories/all/",
+  "/screener",
   "/screener/",
+  "/settings",
+  "/stocks",
+  "/stocks/industries",
+  "/stocks/industries/electrical-products",
+  "/stocks/movers",
+  "/stocks/movers/active",
+  "/stocks/sectors",
+  "/stocks/sectors/producer-manufacturing",
   "/yield-curves/"
 ]

@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
   <section class="stock-technicals" :class="{ 'is-compact-card': compact }" :aria-busy="busy">
     <header class="technical-head">
       <div class="technical-title-group">
-        <SectionLink small :title="compact ? '技术指标' : '指标概览'" :to="compact ? `/symbols/${symbol.replace(':', '-')}/technicals/` : undefined" />
+        <SectionLink small :title="compact ? '技术指标' : '指标概览'" :to="compact ? `/symbols/${symbol.replace(':', '-')}/technicals` : undefined" />
         <p class="technical-subtitle">
           <span>总结指标的建议。</span>
           <span

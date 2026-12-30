@@ -23,8 +23,8 @@ watch([()=>props.symbol,page],load,{immediate:true})
 onBeforeUnmount(()=>{revision++;controller?.abort()})
 </script>
 <template>
-<DetailStories v-if="compact&&!error" :busy="busy" :more="`/symbols/${symbol.replace(':','-')}/news/`"
-  :items="(stories||[]).map(item=>({...item,to:{path:`/symbols/${symbol.replace(':','-')}/news/`,query:{article:item.id}}}))"/>
+<DetailStories v-if="compact&&!error" :busy="busy" :more="`/symbols/${symbol.replace(':','-')}/news`"
+  :items="(stories||[]).map(item=>({...item,to:{path:`/symbols/${symbol.replace(':','-')}/news`,query:{article:item.id}}}))"/>
 <section v-else class="stock-news" :aria-busy="busy">
   <StockSentiment v-if="!compact" :symbol="symbol" />
   <header><h2>新闻</h2></header>

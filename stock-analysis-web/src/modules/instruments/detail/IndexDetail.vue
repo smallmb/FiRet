@@ -46,7 +46,7 @@ const busy=ref(false)
 const title=computed(()=>quote.value?.name||String(route.query.index_name||code))
 useCopilotInstrument(props.symbol, title, 'index')
 const logo=computed(()=>quote.value && indexQuoteRow(quote.value).logo)
-const link=(key:string)=>({path:'/symbols/'+props.symbol.replace(':','-')+'/'+key+'/',query:{view:'index',index_symbol:props.symbol,index_name:title.value}})
+const link=(key:string)=>({path:'/symbols/'+props.symbol.replace(':','-')+(key?'/'+key:''),query:{view:'index',index_symbol:props.symbol,index_name:title.value}})
 const daily=computed(()=>history.daily.value)
 const recent=computed(()=>daily.value.at(-1))
 

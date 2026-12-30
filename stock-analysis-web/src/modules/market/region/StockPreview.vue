@@ -26,7 +26,7 @@ const coverage = computed(() => {
 })
 const extra = computed(() => {
   if (props.metric === 'volume' && props.row.volume != null) return '成交量 ' + compact(props.row.volume) + ' 股'
-  if (props.metric === 'volatile' && props.row.volatility != null) return '波动率 ' + number(props.row.volatility) + '%'
+  if (props.metric === 'volatile' && props.row.volatility != null) return '日内振幅 ' + number(props.row.volatility) + '%'
   return ''
 })
 </script>

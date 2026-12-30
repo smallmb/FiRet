@@ -9,8 +9,8 @@ import type { Movers, Region } from './api'
 const props = defineProps<{ data: Movers; market: Region; refreshing?: boolean }>()
 const emit = defineEmits<{ refresh: [] }>()
 const lists = [
-  ['volume', '最高成交量股票', 'active', '查看交易最活跃的所有股票'],
-  ['volatile', '波动最大的股票', 'most-volatile', '查看价格变化最大的所有股票'],
+  ['volume', '最高成交量股票', 'volume', '查看成交量最大的所有股票'],
+  ['volatile', '日内振幅最大的股票', 'most-volatile', '查看日内振幅最大的所有股票'],
   ['gainers', '股票赢家', 'gainers', '查看每日涨幅最大的所有股票'],
   ['losers', '股票输家', 'losers', '查看每日跌幅最大的所有股票'],
 ] as const
@@ -21,9 +21,7 @@ const isDelayed = computed(() => props.data.snapshot_mode === 'intraday_delayed'
 // 成交量走筛选器的股数排序，避免旧活跃榜页面按成交额展示。
 function link(rank: string) {
   const query = props.market === 'HKEX' ? { market: 'HKEX' } : {}
-  return rank === 'active'
-    ? { path: '/markets/stocks-china/market-movers-all-stocks/', query: { ...query, screener_rank: rank } }
-    : { path: '/markets/stocks-china/market-movers-' + rank + '/', query }
+  return { path: '/stocks/movers/' + rank, query }
 }
 </script>
 <template>

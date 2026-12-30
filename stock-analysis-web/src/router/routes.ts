@@ -6,7 +6,7 @@ import { economyRoutes } from '../modules/economy/economy-routes'
 // 运行与测试共用业务路由，所有页面均由 Vue 加载。
 export const routes: RouteRecordRaw[] = [
     ...marketSiteRoutes.filter(record => !['native-home','native-china-market'].includes(String(record.name))),
-    { path: '/screener/', alias: '/screener/index.html', name: 'native-screener', component: () => import('../modules/market/StockScreenerPage.vue') },
+    { path: '/screener', alias: ['/screener/', '/screener/index.html'], name: 'native-screener', component: () => import('../modules/market/StockScreenerPage.vue') },
     { path: '/', alias: ['/snapshot-home.html','/index.html'], name: 'native-home', component: () => import('../pages/home/HomePage.vue') },
     {
       path: '/markets/china/',
@@ -24,7 +24,8 @@ export const routes: RouteRecordRaw[] = [
     ...newsRoutes,
     // 股票排行与筛选共享后端分页接口。
     {
-      path: '/markets/stocks-china/market-movers-:rank(all-stocks|gainers|losers|large-cap|small-cap|largest-employers|high-dividend|highest-net-income|highest-cash|highest-profit-per-employee|highest-revenue-per-employee|unusual-volume|most-volatile|high-beta|best-performing|highest-revenue|most-expensive|penny-stocks|overbought|oversold|ath|atl|52wk-high|52wk-low)/',
+      path: '/stocks/movers/:rank(all-stocks|gainers|losers|large-cap|small-cap|largest-employers|high-dividend|highest-net-income|highest-cash|highest-profit-per-employee|highest-revenue-per-employee|volume|unusual-volume|most-volatile|high-beta|best-performing|highest-revenue|most-expensive|penny-stocks|overbought|oversold|ath|atl|52wk-high|52wk-low)?',
+      alias: ['/markets/stocks-china/market-movers-:rank(all-stocks|gainers|losers|large-cap|small-cap|largest-employers|high-dividend|highest-net-income|highest-cash|highest-profit-per-employee|highest-revenue-per-employee|volume|unusual-volume|most-volatile|high-beta|best-performing|highest-revenue|most-expensive|penny-stocks|overbought|oversold|ath|atl|52wk-high|52wk-low)?/', '/markets/stocks-china/market-movers-:rank(all-stocks|gainers|losers|large-cap|small-cap|largest-employers|high-dividend|highest-net-income|highest-cash|highest-profit-per-employee|highest-revenue-per-employee|volume|unusual-volume|most-volatile|high-beta|best-performing|highest-revenue|most-expensive|penny-stocks|overbought|oversold|ath|atl|52wk-high|52wk-low)?/index.html'],
       name: 'stock-screener',
       component: () => import('../modules/market/StockScreenerPage.vue'),
     },
@@ -33,7 +34,7 @@ export const routes: RouteRecordRaw[] = [
     // 证券详情和子页签统一走 Vue，宏观指标沿用独立详情组件。
     ...economyRoutes,
     {
-      path: '/symbols/:symbol/:tab([a-zA-Z0-9-]+)?/',
+      path: '/symbols/:symbol/:tab([a-zA-Z0-9-]+)?',
       alias: '/symbols/:symbol/:tab([a-zA-Z0-9-]+)?/index.html',
       name: 'symbol-detail', component: () => import('../modules/instruments/detail/SymbolRoute.vue'),
     },

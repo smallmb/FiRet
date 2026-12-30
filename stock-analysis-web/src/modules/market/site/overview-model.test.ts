@@ -35,7 +35,7 @@ describe('股票概览数据口径', () => {
     ])
   })
   it('榜单跳转保留地区及对应的排名口径', () => {
-    expect(rankPath('HKEX','unusual-volume')).toEqual({path:'/markets/stocks-china/market-movers-active/',query:{market:'HKEX',rank:'unusual'}})
-    expect(rankPath('CN','most-volatile').path).toBe('/markets/stocks-china/market-movers-most-volatile/')
+    expect(rankPath('HKEX','unusual-volume')).toEqual({path:'/stocks/movers/active',query:{market:'HKEX',rank:'unusual'}})
+    expect(rankPath('CN','most-volatile').path).toBe('/stocks/movers/most-volatile')
   })
 })

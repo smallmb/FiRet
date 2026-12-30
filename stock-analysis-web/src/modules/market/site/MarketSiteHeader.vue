@@ -6,7 +6,7 @@ import StockSectionHeader from './StockSectionHeader.vue'
 const props = defineProps<{ title: string; stocks?: boolean }>()
 const route = useRoute()
 const market = computed<'CN' | 'HKEX'>(() => (route.query.market === 'HKEX' ? 'HKEX' : 'CN'))
-const section = computed(() => (route.path.includes('market-movers') ? 'movers' : 'sectors'))
+const section = computed(() => (route.path.startsWith('/stocks/movers') ? 'movers' : 'sectors'))
 </script>
 <template>
   <StockSectionHeader

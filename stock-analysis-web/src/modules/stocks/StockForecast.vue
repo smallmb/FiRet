@@ -20,7 +20,7 @@ const ratingHint = '基于最近一期分析师五档评级样本加权综合视
       <EpsEstimates v-if="!symbol.startsWith('HKEX:')" :symbol="symbol" />
     </template>
     <div class="forecast-head">
-      <SectionLink small title="分析师评级" :to="compact ? `/symbols/${symbol.replace(':', '-')}/forecast-price-target/` : undefined" />
+      <SectionLink small title="分析师评级" :to="compact ? `/symbols/${symbol.replace(':', '-')}/forecast-price-target` : undefined" />
       <p class="forecast-subtitle">
         <span>专业评级的综合视图。</span>
         <span

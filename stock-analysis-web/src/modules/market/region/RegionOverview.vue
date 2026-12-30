@@ -41,7 +41,7 @@ onBeforeUnmount(() => observer.disconnect())
         <div class="mt-4"><MarketChinaMajorIndices :market="market"/></div>
       </section>
       <section id="stocks" ref="stocks" class="min-w-0 text-subtle">
-        <SectionLink :title="stocksName" :to="{path:'/markets/stocks-china/market-movers-all-stocks/',query:hk?{market}:{} }"/>
+        <SectionLink :title="stocksName" :to="{path:'/stocks/movers',query:hk?{market}:{} }"/>
         <RegionStocks :market="market" :store="store"/>
       </section>
       <section id="economy" ref="economy" class="min-w-0">

@@ -56,7 +56,7 @@ const safe = (url:string) => /^https?:\/\//i.test(url)
         <h4 v-if="rows.length" class="mt-4 text-sm font-semibold">{{ key === 'current' ? '本篇新闻' : '历史披露 · 当前存续待核实' }}</h4>
         <article v-for="edge in rows" :key="edge.symbol" class="border-b border-subtle/20 py-3">
           <div class="flex flex-wrap items-center gap-2 text-sm">
-            <RouterLink :to="'/symbols/'+edge.symbol.replace(':','-')+'/news/'" class="font-semibold hover:text-focus">{{ edge.name }}</RouterLink>
+            <RouterLink :to="'/symbols/'+edge.symbol.replace(':','-')+'/news'" class="font-semibold hover:text-focus">{{ edge.name }}</RouterLink>
             <span class="rounded-full bg-hovered px-2 py-1 text-xs">{{ edge.role }}</span>
             <span class="text-subtle">{{ date(edge.published) }} · {{ edge.source }}</span>
           </div>
