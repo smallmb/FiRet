@@ -19,7 +19,6 @@ export function resource<T>(load: (market: Region, signal: AbortSignal) => Promi
     try {
       const result = await load(market, signal)
       if (signal.aborted) return
-      if (result == null) throw new Error()
       data.value = result
       updatedAt = Date.now()
       error.value = ''
@@ -27,7 +26,8 @@ export function resource<T>(load: (market: Region, signal: AbortSignal) => Promi
       if (!signal.aborted) {
         error.value = isAxiosError(cause) && [401, 403].includes(cause.response?.status ?? 0)
           ? '暂无访问权限'
-          : data.value ? '刷新失败，显示上次结果' : '加载失败'
+          : data.value != null && (!Array.isArray(data.value) || data.value.length > 0)
+            ? '刷新失败，显示上次结果' : '加载失败'
       }
     } finally {
       if (!signal.aborted) {

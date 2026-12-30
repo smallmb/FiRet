@@ -16,6 +16,7 @@ const ready = ref(false)
 // 历史列表由面板持有，删除当前会话后仍可继续管理其他会话。
 const historyOpen = ref(false)
 const storageError = ref('')
+const jumpRequest = ref(0)
 const session = computed(() => sessions.value.find(item => item.id === threadId.value))
 let selection = 0
 let poll: ReturnType<typeof setTimeout> | undefined
@@ -49,6 +50,12 @@ function newSession() {
 }
 async function select(id: string) {
   const current = ++selection
+  // 选择当前会话时保留运行中的消息，仅请求滚动到最新位置。
+  if (ready.value && id === threadId.value) {
+    jumpRequest.value++
+    storageError.value = ''
+    return
+  }
   try {
     const result = await readSession(id)
     if (current !== selection) return
@@ -90,6 +97,7 @@ onBeforeUnmount(() => { clearTimeout(poll); selection++ })
   <CopilotRuntime v-if="ready" :key="threadId" :context="context" :overlay="overlay"
     :history-open="historyOpen" @history="historyOpen = $event"
     :thread-id="threadId" :messages="messages" :session="session" :sessions="sessions" :storage-error="storageError"
+    :jump-request="jumpRequest"
     @close="$emit('close')" @toggle-overlay="$emit('toggleOverlay')" @new-session="newSession"
     @select="select" @saved="refresh" @archive="archive" @remove="remove" />
   <section v-else class="copilot loading" aria-label="正在加载会话">

@@ -11,7 +11,7 @@ import { copilotAttachments, messageSkillsKey, prepareCopilotBody, type CopilotS
 import { loadReasoningEffort, saveReasoningEffort } from './copilot-reasoning'
 
 const props = defineProps<{
-  context: CopilotContext; overlay: boolean; threadId: string; messages: UIMessage[]; historyOpen: boolean
+  context: CopilotContext; overlay: boolean; threadId: string; messages: UIMessage[]; historyOpen: boolean; jumpRequest: number
   session?: CopilotSession; sessions: CopilotSession[]; storageError: string
 }>()
 const emit = defineEmits<{
@@ -19,7 +19,6 @@ const emit = defineEmits<{
   archive: [id: string, archived: boolean]; remove: [id: string]
 }>()
 const error = ref('')
-const generating = ref(false)
 let requestController: AbortController | undefined
 
 // 请求和响应流共用取消信号，直到流读完才结束生成状态。
@@ -30,7 +29,6 @@ onBeforeUnmount(stopRequest)
 function finishRequest(controller: AbortController) {
   if (requestController !== controller) return
   requestController = undefined
-  generating.value = false
 }
 const skillId = ref('')
 const skills = ref<CopilotSkill[]>([])
@@ -50,6 +48,8 @@ watch(reasoningEffort, saveReasoningEffort)
 // 每个会话使用独立的 SDK 运行时，恢复时直接传入已保存的消息。
 const config = AuiConfig({ threads: AISDKChat({
   id: props.threadId, messages: props.messages,
+  // 使用 Assistant UI 的消息队列管理连续发送和优先引导。
+  unstable_enableMessageQueue: true,
   adapters: { attachments: copilotAttachments, history: createCopilotHistory(props.threadId, props.messages),
     suggestion: createSuggestionAdapter({
       count: 3, maxMessages: 10,
@@ -86,7 +86,6 @@ const config = AuiConfig({ threads: AISDKChat({
       }
       const controller = new AbortController()
       requestController = controller
-      generating.value = true
       try {
         const signal = init?.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal
         const response = await fetch(input, { ...init, signal,
@@ -120,7 +119,7 @@ const config = AuiConfig({ threads: AISDKChat({
 <template>
   <AuiProvider :config="config">
     <DockCopilotThread :context="context" :overlay="overlay" :history-open="historyOpen" :error="error || storageError" :skill-id="skillId"
-      :generating="generating" @stop="stopRequest"
+      :jump-request="jumpRequest"
       :skills="skills" :skills-failed="skillsFailed"
       v-model:reasoning-effort="reasoningEffort"
       :session="session" :sessions="sessions"

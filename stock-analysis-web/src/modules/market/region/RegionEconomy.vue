@@ -24,7 +24,8 @@ async function select(value: string) {
 }
 </script>
 <template>
-  <QueryBlock :query="query" :market="market">
+  <QueryBlock :query="query" :market="market" :is-empty="rows => !rows.some(row => row.points.length)"
+    empty-text="暂无经济指标数据">
     <template #default="{ data }">
       <div class="mt-6 grid min-w-0 grid-cols-1 gap-14 text-subtle md:gap-20 max-md:[&_h3]:text-2xl">
         <section ref="summary" class="min-w-0">

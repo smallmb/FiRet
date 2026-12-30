@@ -60,19 +60,52 @@ def save_config(config):
     temporary.replace(SETTINGS)
 
 
+def _search_json(config, params):
+    """请求搜索服务，本机服务直连以免被系统代理转发。"""
+    host = urlsplit(config.base_url).hostname
+    local = host in ("localhost", "127.0.0.1", "::1", "searxng")
+    response = httpx.get(config.base_url + "/search", params=params, timeout=15,
+                         follow_redirects=False, trust_env=not local)
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        raise ValueError("搜索响应缺少结果列表")
+    return data
+
+
 def web_search(query, topic="general", config=None):
     """调用 SearXNG JSON 搜索，保留来源与抓取时间。"""
     config = config or load_config()
     if not config.base_url:
         raise SearchError("请先在设置中配置 SearXNG 搜索服务。")
+    params = {"q": query[:300], "format": "json", "language": "zh-CN", "categories": topic}
+    scope = topic
+    primary_failed = False
     try:
-        response = httpx.get(config.base_url + "/search", params={
-            "q": query[:300], "format": "json", "language": "zh-CN", "categories": topic,
-        }, timeout=20, follow_redirects=False)
-        response.raise_for_status()
-        data = response.json()
-        if not isinstance(data.get("results"), list):
-            raise ValueError
+        try:
+            data = _search_json(config, params)
+        except httpx.HTTPStatusError as exc:
+            # 新闻搜索上游可能暂时返回网关错误，允许改用网页搜索。
+            if topic != "news" or exc.response.status_code not in (502, 503, 504):
+                raise
+            data = {"results": []}
+            primary_failed = True
+        except httpx.TimeoutException:
+            if topic != "news":
+                raise
+            data = {"results": []}
+            primary_failed = True
+        if topic == "news" and not data["results"]:
+            primary_failed = primary_failed or bool(data.get("unresponsive_engines"))
+            # 部分新闻引擎在本机网络下会拒绝访问，使用可独立指定的网页引擎补查。
+            fallback = {"q": query[:300], "format": "json", "language": "zh-CN",
+                        "engines": "360search,yandex,bing"}
+            data = _search_json(config, fallback)
+            scope = "web_fallback"
+            if not data["results"] and (primary_failed or data.get("unresponsive_engines")):
+                raise SearchError("新闻及网页搜索引擎暂不可用，请检查 SearXNG 的网络和引擎状态。")
+        elif not data["results"] and data.get("unresponsive_engines"):
+            raise SearchError("搜索引擎暂不可用，请检查 SearXNG 的网络和引擎状态。")
     except httpx.TimeoutException:
         raise SearchError("搜索服务响应超时，请稍后重试或缩短关键词。") from None
     except httpx.HTTPStatusError as exc:
@@ -93,7 +126,7 @@ def web_search(query, topic="general", config=None):
         results.append(dict(title=str(item.get("title") or "")[:250], url=url,
                             snippet=snippet[:700], published_at=item.get("publishedDate"),
                             engine=item.get("engine"), fetched_at=now))
-    return dict(query=query, results=results, fetched_at=now)
+    return dict(query=query, results=results, fetched_at=now, search_scope=scope)
 
 
 def _public_target(url):

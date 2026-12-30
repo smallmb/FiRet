@@ -113,6 +113,7 @@
   opacity: 0.72;
 }
 .market-index-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; background: transparent; color: #787b86; font-size: 14px; pointer-events: none; }
+.market-index-empty button { pointer-events: auto; }
 .market-index-footnote { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 14px; color: var(--region-muted); font-size: 11px; line-height: 18px; }
 .market-index-footnote a { color: inherit; }
 .market-index-panel.is-expanded { position: fixed; z-index: 6000; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 24px; overflow: auto; background: #000; }

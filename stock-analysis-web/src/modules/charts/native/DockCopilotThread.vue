@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ThreadPrimitiveMessages, ThreadPrimitiveViewport, useAuiState,
 } from '@assistant-ui/vue'
@@ -17,13 +17,13 @@ import type { CopilotSession } from './copilot-sessions'
 import type { ReasoningEffort } from './copilot-reasoning'
 
 const props = defineProps<{
-  context: CopilotContext; overlay: boolean; error: string; skillId: string; historyOpen: boolean; generating: boolean
+  context: CopilotContext; overlay: boolean; error: string; skillId: string; historyOpen: boolean; jumpRequest: number
   reasoningEffort: ReasoningEffort
   skills: CopilotSkill[]; skillsFailed: boolean
   session?: CopilotSession; sessions: CopilotSession[]
 }>()
 const emit = defineEmits<{
-  close: []; toggleOverlay: []; newSession: []; select: [id: string]; history: [open: boolean]; stop: []
+  close: []; toggleOverlay: []; newSession: []; select: [id: string]; history: [open: boolean]
   archive: [id: string, archived: boolean]; remove: [id: string]
   skill: [id: string]
   'update:reasoningEffort': [value: ReasoningEffort]
@@ -31,6 +31,18 @@ const emit = defineEmits<{
 const messageCount = useAuiState(state => state.thread.messages.length)
 const running = useAuiState(state => state.thread.isRunning)
 const title = computed(() => props.session?.title || '新会话')
+const scrollArea = ref<HTMLElement>()
+let jumpFrame = 0
+// 历史列表选择当前会话时，在布局更新后定位到最新消息。
+watch(() => props.jumpRequest, async () => {
+  await nextTick()
+  cancelAnimationFrame(jumpFrame)
+  jumpFrame = requestAnimationFrame(() => {
+    const viewport = scrollArea.value?.querySelector<HTMLElement>('.thread-viewport')
+    viewport?.scrollTo({ top: viewport.scrollHeight, behavior: 'instant' })
+  })
+})
+onBeforeUnmount(() => cancelAnimationFrame(jumpFrame))
 const dragging = ref(false)
 let drag: { pointerId: number; x: number; y: number; left: number; top: number } | null = null
 
@@ -93,23 +105,25 @@ function newSession() { emit('history', false); emit('newSession') }
 
     </header>
     <div class="thread-body">
-      <ThreadPrimitiveViewport class="thread-viewport">
-        <div v-if="messageCount" class="messages" aria-live="polite">
-          <ThreadPrimitiveMessages><ChartCopilotMessage /></ThreadPrimitiveMessages>
-        </div>
-        <CopilotSuggestions v-if="!running && !session?.archived" :context="context"
-          :skills="skills" :skill-id="skillId" :empty="!messageCount" />
-        <!-- 输入区固定在底部，内容从渐变模糊层下方滚过。 -->
-        <div class="active-composer">
-          <CopilotEdgeBlur edge="bottom" />
+      <div ref="scrollArea" class="thread-scroll-area">
+        <ThreadPrimitiveViewport class="thread-viewport">
+          <div v-if="messageCount" class="messages" aria-live="polite">
+            <ThreadPrimitiveMessages><ChartCopilotMessage /></ThreadPrimitiveMessages>
+          </div>
+          <CopilotSuggestions v-if="!running && !session?.archived" :context="context"
+            :skills="skills" :skill-id="skillId" :empty="!messageCount" />
           <CopilotScrollLatest />
-          <button v-if="session?.archived" class="restore" @click="emit('archive', session.id, false)">恢复会话后继续提问</button>
-          <CopilotComposer v-else :context="context" :error="error" :skill-id="skillId"
-            :skills="skills" :skills-failed="skillsFailed" :generating="generating" @stop="emit('stop')"
-            :reasoning-effort="reasoningEffort" @update:reasoning-effort="emit('update:reasoningEffort', $event)"
-            @skill="emit('skill', $event)" />
-        </div>
-      </ThreadPrimitiveViewport>
+        </ThreadPrimitiveViewport>
+      </div>
+      <!-- 输入区位于滚动容器外，始终贴合面板底部。 -->
+      <div class="active-composer">
+        <CopilotEdgeBlur edge="bottom" />
+        <button v-if="session?.archived" class="restore" @click="emit('archive', session.id, false)">恢复会话后继续提问</button>
+        <CopilotComposer v-else :context="context" :error="error" :skill-id="skillId"
+          :skills="skills" :skills-failed="skillsFailed"
+          :reasoning-effort="reasoningEffort" @update:reasoning-effort="emit('update:reasoningEffort', $event)"
+          @skill="emit('skill', $event)" />
+      </div>
     </div>
     <CopilotHistory v-if="historyOpen" :sessions="sessions" :active-id="session?.id" :error="error"
       @select="select" @new-session="newSession" @close="emit('history', false)"
@@ -136,7 +150,8 @@ function newSession() { emit('history', false); emit('newSession') }
 .icon-button { display: grid; place-items: center; border: 0; border-radius: 7px; color: var(--ai-muted); cursor: pointer; background: none; }
 .icon-button { width: 28px; height: 28px; flex: none; }
 .icon-button:hover { background: var(--ai-hover); color: var(--ai-text); }
-.thread-body { position: relative; height: 100%; min-height: 0; }
+.thread-body { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.thread-scroll-area { position: relative; flex: 1; min-height: 0; }
 /* 到达会话顶部或底部时，滚轮留在助手内。 */
 .thread-viewport { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; display: flex; flex-direction: column; scrollbar-width: none; }
 /* 隐藏会话滚动条，保留滚轮、触控和键盘滚动。 */
@@ -147,6 +162,6 @@ function newSession() { emit('history', false); emit('newSession') }
 .messages :deep(.message) { transition: opacity .16s ease; }
 .messages:has(.menu-open) :deep(.message:not(.menu-open)) { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .messages :deep(.message) { transition: none; } }
-.active-composer { position: sticky; bottom: 0; z-index: 2; margin-top: auto; flex: none; padding: 10px 12px 12px; }
+.active-composer { position: relative; z-index: 2; flex: none; padding: 10px 12px 12px; background: var(--ai-bg); }
 .restore { width: 100%; padding: 12px; border: 1px solid var(--ai-border); border-radius: 12px; background: transparent; color: var(--ai-text); cursor: pointer; }
 </style>

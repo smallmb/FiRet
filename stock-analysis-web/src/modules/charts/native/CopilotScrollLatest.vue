@@ -63,9 +63,9 @@ onBeforeUnmount(cancelJump)
 </template>
 
 <style scoped>
-/* 按输入区的完整宽度居中，滚动条不影响按钮的对齐方式。 */
+/* 按滚动区域宽度居中，按钮固定在输入区上方。 */
 .jump-anchor {
-  position: absolute; bottom: calc(100% + 10px); inset-inline: 0; z-index: 2;
+  position: absolute; bottom: 10px; inset-inline: 0; z-index: 2;
   display: flex; justify-content: center; pointer-events: none;
 }
 .jump-anchor :deep(.scroll-latest) {

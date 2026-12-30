@@ -16,7 +16,7 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
   <div class="region-stocks mt-5 grid min-w-0 grid-cols-1 gap-10 md:gap-14 max-md:[&_h3]:text-2xl">
     <section class="min-w-0">
       <SectionLink small title="社区趋势"/>
-      <QueryBlock :query="store.trends" :market="market">
+      <QueryBlock :query="store.trends" :market="market" empty-text="暂无社区趋势">
         <template #default="{ data }">
           <CommunityTrends :rows="data"/>
         </template>
@@ -41,7 +41,8 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
     </section>
     <section class="min-w-0">
       <SectionLink small title="市场广度"/>
-      <QueryBlock :query="store.breadth" :market="market">
+      <QueryBlock :query="store.breadth" :market="market" :is-empty="data => data.sample_size === 0"
+        empty-text="暂无市场广度数据">
         <template #default="{ data }">
           <BreadthPanel :data="data"/>
         </template>
@@ -70,7 +71,7 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
         <span class="inline-flex items-center text-focus">查看全部{{ market === 'CN' ? '中国' : '香港' }}股票<ChevronRight :size="16"/></span>
       </RouterLink>
     </section>
-    <QueryBlock :query="store.movers" :market="market">
+    <QueryBlock :query="store.movers" :market="market" empty-text="暂无股票榜单">
       <template #default="{ data }">
         <StockRankings :market="market" :data="data" :refreshing="store.movers.busy" @refresh="store.movers.refresh(market)"/>
       </template>
@@ -105,7 +106,7 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
       <div class="region-calendars-grid">
         <section class="min-w-0">
           <SectionLink small title="财报日历"/>
-          <QueryBlock :query="store.calendar" :market="market">
+          <QueryBlock :query="store.calendar" :market="market" empty-text="暂无财报披露记录">
             <template #default="{ data }">
               <StockCalendar :rows="data" reports/>
             </template>
@@ -126,7 +127,7 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
         </section>
         <section class="min-w-0">
           <SectionLink small title="上市日历"/>
-          <QueryBlock :query="store.listings" :market="market">
+          <QueryBlock :query="store.listings" :market="market" empty-text="暂无上市记录">
             <template #default="{ data }">
               <StockCalendar :rows="data"/>
             </template>

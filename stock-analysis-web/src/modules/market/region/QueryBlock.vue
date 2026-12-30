@@ -5,8 +5,17 @@ import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import type { Region } from './api'
 
 // 各区块独立显示首次加载、重试、空结果和刷新失败状态，并在骨架与真实内容间平滑淡入。
-const props = defineProps<{ query: { data?: T; error: string; busy: boolean; refresh: (market: Region) => Promise<void> }; market: Region }>()
-const hasData = computed(() => props.query.data != null && (!Array.isArray(props.query.data) || props.query.data.length > 0))
+const props = defineProps<{
+  query: { data?: T; error: string; busy: boolean; refresh: (market: Region) => Promise<void> }
+  market: Region
+  isEmpty?: (data: T) => boolean
+  emptyText?: string
+}>()
+// 数组和带统计信息的对象分别按实际业务数据判断空结果。
+const hasData = computed(() => {
+  const data = props.query.data
+  return data != null && !(props.isEmpty?.(data) ?? (Array.isArray(data) && data.length === 0))
+})
 </script>
 <template>
   <div :aria-busy="query.busy" class="min-w-0">
@@ -27,7 +36,7 @@ const hasData = computed(() => props.query.data != null && (!Array.isArray(props
           </div>
         </slot>
       </div>
-      <p v-else-if="!query.error" key="empty" role="status" class="py-6 text-sm text-subtle">暂无数据</p>
+      <p v-else-if="!query.error" key="empty" role="status" class="py-6 text-sm text-subtle">{{ emptyText || '暂无数据' }}</p>
     </Transition>
   </div>
 </template>

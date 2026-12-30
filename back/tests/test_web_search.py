@@ -37,6 +37,47 @@ class WebSearchTests(unittest.TestCase):
         with self.assertRaises(search.SearchError):
             search.web_search("公司", config=search.SearchConfig())
 
+    def test_news_falls_back_to_web_when_engines_fail(self):
+        # 新闻引擎返回空结果或网关错误时，保留网页补查的来源标记。
+        config = search.SearchConfig(base_url="http://127.0.0.1:8080")
+        request = httpx.Request("GET", "http://127.0.0.1:8080/search")
+        fallback = httpx.Response(200, request=request, json={
+            "results": [{"title": "公告", "url": "https://example.com/notice", "engine": "360search"}]})
+        for primary in (
+            httpx.Response(200, request=request, json={"results": [], "unresponsive_engines": [["news", "timeout"]]}),
+            httpx.Response(502, request=request),
+        ):
+            with self.subTest(status=primary.status_code), patch.object(
+                search.httpx, "get", side_effect=[primary, fallback]
+            ) as get:
+                result = search.web_search("公司 新闻", "news", config)
+                self.assertEqual(result["search_scope"], "web_fallback")
+                self.assertEqual(result["results"][0]["engine"], "360search")
+                self.assertIsNone(result["results"][0]["published_at"])
+                self.assertEqual(get.call_args_list[0].kwargs["params"]["categories"], "news")
+                self.assertIn("360search", get.call_args_list[1].kwargs["params"]["engines"])
+                self.assertFalse(get.call_args.kwargs["trust_env"])
+
+    def test_unresponsive_engines_are_reported(self):
+        # 引擎故障不应被当作一次成功的空搜索。
+        request = httpx.Request("GET", "http://localhost:8080/search")
+        empty = httpx.Response(200, request=request, json={
+            "results": [], "unresponsive_engines": [["news", "timeout"]]})
+        config = search.SearchConfig(base_url="http://localhost:8080")
+        with patch.object(search.httpx, "get", return_value=empty):
+            with self.assertRaisesRegex(search.SearchError, "暂不可用"):
+                search.web_search("公司", "news", config)
+            with self.assertRaisesRegex(search.SearchError, "暂不可用"):
+                search.web_search("公司", "general", config)
+
+    def test_configuration_error_is_not_hidden_by_fallback(self):
+        # JSON 未启用等客户端错误应直接报告。
+        request = httpx.Request("GET", "http://localhost:8080/search")
+        with patch.object(search.httpx, "get", return_value=httpx.Response(403, request=request)) as get:
+            with self.assertRaisesRegex(search.SearchError, "HTTP 403"):
+                search.web_search("公司", "news", search.SearchConfig(base_url="http://localhost:8080"))
+            self.assertEqual(get.call_count, 1)
+
     def test_search_over_http(self):
         # 使用本机协议模拟服务验证实际查询参数和 JSON 响应。
         class SearchHandler(BaseHTTPRequestHandler):

@@ -588,9 +588,16 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="market-index-panel" :class="{ 'is-expanded': expanded }" :aria-busy="chartBusy">
-    <p v-if="quoteError || barsError" role="status">
-      {{ quoteError ? '指数行情更新失败' : '走势图更新失败' }}
-      <Primitive as="button" @click="loadQuotes(true); loadBars(true)">重试</Primitive>
+    <p v-if="quoteError" role="status" class="py-2 text-sm text-subtle">
+      {{ quoteRows.length ? '指数行情更新失败，显示上次结果' : '指数行情加载失败' }}
+      <Primitive as="button" class="text-focus" :disabled="quoteBusy" @click="loadQuotes(true)">重试</Primitive>
+    </p>
+    <p v-else-if="!quoteBusy && !quoteRows.length" role="status" class="py-2 text-sm text-subtle">
+      暂无指数行情
+    </p>
+    <p v-if="barsError && !noBars" role="status" class="py-2 text-sm text-subtle">
+      走势图更新失败，显示上次结果
+      <Primitive as="button" class="text-focus" @click="loadBars(true)">重试</Primitive>
     </p>
     <div ref="ribbonHost" class="market-index-ribbon">
       <div ref="cardsHost" class="market-index-cards" role="list" aria-label="主要指数">
@@ -694,7 +701,10 @@ onBeforeUnmount(() => {
         </div>
       </Transition>
       <SessionAxis v-if="noBars && !chartBusy && period==='1天'" :hong-kong="market==='HKEX'"/>
-      <p v-if="noBars && !barsError && !chartBusy" class="market-index-empty">{{ period==='1天' ? '等待分时行情发布' : '暂无图表数据' }}</p>
+      <div v-if="noBars && !chartBusy && barsError" class="market-index-empty" role="status">
+        <span>走势图加载失败 <Primitive as="button" class="text-focus" @click="loadBars(true)">重试</Primitive></span>
+      </div>
+      <p v-else-if="noBars && !chartBusy" class="market-index-empty" role="status">{{ period==='1天' ? '暂无分时数据' : '暂无图表数据' }}</p>
     </div>
 
     <!-- 周期和图形都保持单选，方向键可在同组按钮之间移动。 -->

@@ -11,7 +11,7 @@ async function request(method: string, test = false) {
   const response = await fetch('/api/v1/settings/web-search' + (test ? '/test' : ''), {
     method, headers: { 'Content-Type': 'application/json', 'X-FiReT-Settings': '1' },
     body: method === 'GET' ? undefined : JSON.stringify({ base_url: address.value.trim() }),
-    cache: 'no-store', signal: AbortSignal.timeout(30000),
+    cache: 'no-store', signal: AbortSignal.timeout(60000),
   })
   const data = await response.json()
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '搜索配置请求失败。')
@@ -24,7 +24,8 @@ async function run(method: string, test = false) {
   failed.value = false
   try {
     const data = await request(method, test)
-    if (test) message.value = '连接成功，返回 ' + data.count + ' 条搜索结果。'
+    if (test) message.value = '连接成功，返回 ' + data.count + ' 条搜索结果。' +
+      (data.search_scope === 'web_fallback' ? ' 新闻引擎未返回结果，已通过网页搜索补查。' : '')
     else {
       saved.value = data.base_url
       address.value = data.base_url

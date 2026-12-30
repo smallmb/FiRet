@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ComposerPrimitiveAttachments, ComposerPrimitiveInput,
+import { ComposerPrimitiveAttachments, ComposerPrimitiveCancel, ComposerPrimitiveInput,
   ComposerPrimitiveSend, useAui, useAuiEvent, useAuiState } from '@assistant-ui/vue'
-import { ArrowUp, CloudUpload, Sparkles, Square, X } from '@lucide/vue'
+import { ArrowUp, CloudUpload, CornerUpRight, Sparkles, Square, X } from '@lucide/vue'
 import type { CopilotContext } from '../../copilot/copilot-state'
 import CopilotAddMenu from './CopilotAddMenu.vue'
 import CopilotAttachmentChip from './CopilotAttachmentChip.vue'
@@ -10,19 +10,42 @@ import type { CopilotSkill } from './copilot-input'
 import CopilotReasoningMenu from './CopilotReasoningMenu.vue'
 import type { ReasoningEffort } from './copilot-reasoning'
 
-const props = defineProps<{ context: CopilotContext; error: string; skillId: string; reasoningEffort: ReasoningEffort; generating: boolean
+const props = defineProps<{ context: CopilotContext; error: string; skillId: string; reasoningEffort: ReasoningEffort
   skills: CopilotSkill[]; skillsFailed: boolean }>()
-const emit = defineEmits<{ skill: [id: string]; stop: []; 'update:reasoningEffort': [value: ReasoningEffort] }>()
+const emit = defineEmits<{ skill: [id: string]; 'update:reasoningEffort': [value: ReasoningEffort] }>()
 const attachmentError = ref('')
 const selectedSkill = computed(() => props.skills.find(skill => skill.id === props.skillId))
 const aui = useAui()
 const canCancel = useAuiState(state => state.composer.canCancel)
+const canSend = useAuiState(state => state.composer.canSend)
+const queue = useAuiState(state => state.composer.queue)
 const attachmentCount = useAuiState(state => state.composer.attachments.length)
 const fileDragging = ref(false)
 let dragDepth = 0
-function stop() {
-  aui.thread.cancelRun()
-  emit('stop')
+// 普通发送进入 SDK 队列，引导则让当前回复停止并优先处理新消息。
+function sendQueued() {
+  if (canSend.value) aui.composer.send({ steer: false })
+}
+function sendSteer() {
+  if (canSend.value) aui.composer.send({ steer: true })
+}
+function submitQueued(event: KeyboardEvent) {
+  if (!canCancel.value || event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+  event.preventDefault()
+  sendQueued()
+}
+function prioritize(id: string) {
+  aui.composer.queueItem({ id }).move({ lane: 'steer' })
+}
+function removeQueued(id: string) {
+  aui.composer.queueItem({ id }).remove()
+}
+// 停止后 SDK 会暂停队列，显式发送首条消息以恢复处理。
+function resumeQueue() {
+  const item = queue.value[0]
+  if (!item) return
+  aui.composer.queueItem({ id: item.id }).remove()
+  aui.thread.append({ role: 'user', content: [...item.parts] })
 }
 useAuiEvent('composer.attachmentAddError', ({ message }) => { attachmentError.value = message || '添加附件失败。' })
 useAuiEvent('composer.attachmentAdd', () => { attachmentError.value = '' })
@@ -69,6 +92,15 @@ function dropFiles(event: DragEvent) {
 <template>
   <div class="composer-wrap">
     <p v-if="error || attachmentError" class="error" role="alert">{{ attachmentError || error }}</p>
+    <!-- 队列内容和操作由 Assistant UI 的会话运行时管理。 -->
+    <div v-if="queue.length" class="queued-messages" aria-label="排队消息">
+      <div v-for="item in queue" :key="item.id" class="queued-message">
+        <span>排队中 · {{ item.prompt || '附件' }}</span>
+        <button type="button" @click="prioritize(item.id)">引导</button>
+        <button type="button" aria-label="移除排队消息" @click="removeQueued(item.id)"><X :size="13" /></button>
+      </div>
+      <button v-if="!canCancel" type="button" @click="resumeQueue">继续处理队列</button>
+    </div>
     <div class="composer-row">
       <CopilotAddMenu :skill-id="skillId" :skills="skills" :failed="skillsFailed" @skill="emit('skill', $event)" />
       <div class="composer-box" :class="{ 'file-dragging': fileDragging }"
@@ -84,16 +116,17 @@ function dropFiles(event: DragEvent) {
           </ComposerPrimitiveAttachments>
         </div>
         <ComposerPrimitiveInput class="input" rows="1" aria-label="向 AI 助手提问"
-          :placeholder="'symbol' in context ? '询问当前图表…' : '询问当前页面…'" @paste="pasteFiles" />
+          :placeholder="'symbol' in context ? '询问当前图表…' : '询问当前页面…'" @paste="pasteFiles" @keydown="submitQueued" />
         <div v-if="fileDragging" class="drop-overlay" aria-hidden="true">
           <div class="drop-pill"><span class="drop-icon"><CloudUpload :size="19" /></span>
             <span>{{ attachmentCount >= 3 ? '附件已达上限' : '松开以添加文件' }}</span></div>
         </div>
       </div>
-      <!-- 发送与停止按钮独立于输入框。 -->
-      <button v-if="generating || canCancel" type="button" data-cursor-hint="停止生成" aria-description="停止生成"
-        class="send" aria-label="停止生成" @click="stop"><Square :size="13" /></button>
-      <ComposerPrimitiveSend v-else data-cursor-hint="发送" aria-description="发送" class="send" aria-label="发送"><ArrowUp :size="18" /></ComposerPrimitiveSend>
+      <button v-if="canCancel && canSend" type="button" class="send" aria-label="引导当前会话"
+        data-cursor-hint="引导当前会话" @click="sendSteer"><CornerUpRight :size="17" /></button>
+      <ComposerPrimitiveCancel v-if="canCancel" class="send" aria-label="停止生成" data-cursor-hint="停止生成"><Square :size="13" /></ComposerPrimitiveCancel>
+      <ComposerPrimitiveSend :data-cursor-hint="canCancel ? '加入队列' : '发送'" class="send"
+        :aria-label="canCancel ? '加入队列' : '发送'" @click.prevent="sendQueued"><ArrowUp :size="18" /></ComposerPrimitiveSend>
     </div>
     <!-- 思考设置和页面信息位于输入框下方。 -->
     <div class="composer-bottom">
@@ -129,5 +162,9 @@ function dropFiles(event: DragEvent) {
 .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ai-accent); }
 .send { flex: none; display: grid; place-items: center; width: var(--composer-control-size); height: var(--composer-control-size); border: 0; border-radius: 50%; background: var(--ai-accent); color: #fff; cursor: pointer; }
 .send:disabled { opacity: .4; cursor: default; }
+.queued-messages { display: grid; gap: 4px; margin-bottom: 8px; font-size: 12px; color: var(--ai-muted); }
+.queued-message { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--ai-surface); }
+.queued-message span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queued-messages button { border: 0; background: transparent; color: var(--ai-text); cursor: pointer; }
 .error { color: #ef6464; font-size: 13px; margin: 0 0 8px; }
 </style>

@@ -49,6 +49,7 @@ const analyzing = ref(false)
 const warning = ref('')
 type WebResult = { title:string; url:string; snippet:string; published_at:string|null; fetched_at:string }
 const webResults = ref<WebResult[]>()
+const webScope = ref('')
 const webBusy = ref(false)
 const webError = ref('')
 let webRequest:AbortController | undefined
@@ -59,11 +60,14 @@ async function searchWeb() {
   webBusy.value = true
   webError.value = ''
   try {
-    const { data } = await requestRaw<{ results:WebResult[] }>({
+    const { data } = await requestRaw<{ results:WebResult[]; search_scope:string }>({
       url:'/stocks/' + encodeURIComponent(props.symbol) + '/events/' + active.value.id + '/web-search',
-      method:'POST', headers:{ 'X-FiReT-Settings':'1' }, signal:controller.signal, timeout:30000,
+      method:'POST', headers:{ 'X-FiReT-Settings':'1' }, signal:controller.signal, timeout:60000,
     })
-    if (!controller.signal.aborted) webResults.value = data.results
+    if (!controller.signal.aborted) {
+      webResults.value = data.results
+      webScope.value = data.search_scope
+    }
   } catch (error) {
     const detail = isAxiosError(error) ? error.response?.data?.detail : undefined
     if (!controller.signal.aborted) webError.value = typeof detail === 'string' ? detail : '联网搜索失败。'
@@ -80,6 +84,7 @@ watch(() => [props.symbol, active.value?.id, active.value?.evidence].join('|'), 
   webRequest?.abort()
   webBusy.value = false
   webResults.value = undefined
+  webScope.value = ''
   webError.value = ''
   panel.value = 'summary'
   review.value = undefined
@@ -203,6 +208,7 @@ onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort(); 
             <p v-if="webError" role="alert" class="mt-2 text-sm">{{ webError }}</p>
             <template v-if="webResults">
               <p class="mt-3 text-sm text-subtle">外部搜索结果 · 仅供核对，未计入情绪统计</p>
+              <p v-if="webScope === 'web_fallback'" class="text-sm text-subtle">新闻引擎未返回结果，以下为网页补查结果。</p>
               <p v-if="!webResults.length" class="text-sm text-subtle">未找到相关网页。</p>
               <div v-for="item in webResults" :key="item.url" class="mt-3 text-sm">
                 <a v-if="safe(item.url)" :href="item.url" target="_blank" rel="noopener noreferrer" class="text-focus">{{ item.title }} ↗</a>

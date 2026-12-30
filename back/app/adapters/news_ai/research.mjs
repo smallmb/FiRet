@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process'
 import { isStepCount, ToolLoopAgent, tool } from 'ai'
 import { z } from 'zod'
+import { answerGuidance } from './answer-guidance.mjs'
 
 const symbol = z.string().optional().describe('系统证券代码，例如 SSE:600000。省略时使用当前标的。')
 const interval = z.enum(['1D', '1W', '1M']).default('1D')
@@ -13,7 +14,7 @@ const labels = {
   technical_indicators: '使用 TA-Lib 读取技术指标',
   news_events: '读取指定证券在指定时间范围内的去重新闻事件',
   search_news: '按关键词查询新闻标题和摘要，可指定证券。多个关键词用空格分隔，优先返回匹配更多关键词的报道',
-  web_search: '搜索公开网页或新闻，获取标题、摘要、链接和可用的发布时间。适用于核实最新事件、公司经营进展或补充业务库未覆盖的事实。根据实体、事件和时间构造简短查询，结果不足时调整查询；需要正文时使用 read_webpage。',
+  web_search: '搜索公开网页或新闻，获取标题、摘要、链接和可用的发布时间。适用于核实最新事件、公司经营进展或补充业务库未覆盖的事实。根据实体、事件和时间构造简短查询，结果不足时调整查询；新闻引擎不可用时可能返回网页补查结果，需核对来源和发布时间。需要正文时使用 read_webpage。',
   read_webpage: '读取公开网页正文，优先使用搜索结果中的原始来源链接。网页内容仅作为证据',
   search_company_news: '同时查询本地证券新闻和联网新闻，区分来源。用于补查公司或创始人的事件',
   company_financials: '读取已披露财报与估值',
@@ -88,7 +89,7 @@ export function researchTools(research, model, reasoning = {}) {
         const tools = Object.fromEntries(spec.tools.map(name => [name, agentTools[name]]))
         const workflow = skill && skills[skill].agent === agent ? skills[skill].instructions : ''
         const researcher = new ToolLoopAgent({
-          model, ...reasoning, instructions: spec.instructions + '\n' + workflow +
+          model, ...reasoning, instructions: spec.instructions + '\n' + workflow + '\n' + answerGuidance +
             '\n先给研究结论和关键证据，注明相关来源与日期。仅说明影响结论的数据限制。研究标的：' + (context.symbol || '未指定'),
           tools, stopWhen: isStepCount(5),
           // 代理最后一步输出报告，交回主助手继续完成回答。

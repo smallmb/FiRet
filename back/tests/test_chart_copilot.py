@@ -138,4 +138,6 @@ class ChartCopilotTests(TestCase):
         self.assertIn('研究完成', response.text)
         self.assertEqual(len(server.requests), 2)
         self.assertNotEqual(server.requests[0].get('tool_choice'), 'required')
+        # 模型仍获得工具结果，同时遵循面向用户的输出要求。
+        self.assertIn('不要展示或复述工具的原始输出', server.requests[0]['messages'][0]['content'])
         self.assertTrue(any(message['role'] == 'tool' for message in server.requests[1]['messages']))

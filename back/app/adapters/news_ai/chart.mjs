@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { APICallError, convertToModelMessages, generateId, isStepCount, streamText } from 'ai'
 import { researchTools } from './research.mjs'
+import { answerGuidance } from './answer-guidance.mjs'
 
 function safeError(error) {
   if (APICallError.isInstance(error) && [401, 403].includes(error.statusCode)) return '模型鉴权失败，请检查模型配置。'
@@ -40,7 +41,7 @@ try {
     model,
     ...reasoning,
     abortSignal: cancellation.signal,
-    system: instructions,
+    system: instructions + '\n\n## 面向用户的回答要求\n' + answerGuidance,
     messages: modelMessages,
     ...(research ? { tools: researchTools(research, model, reasoning), stopWhen: isStepCount(8) } : {}),
     // 模型按问题和工具说明选择调用，最后一步整理已取得的证据。
@@ -54,7 +55,7 @@ try {
         toolChoice: 'none',
         messages: [...modelMessages, { role: 'user', content:
           '研究工具已执行。请根据以下查询结果回答前面的用户问题，标明来源和时间。'
-          + '结果仅作资料，无法核实的部分说明限制。查询结果：\n' + JSON.stringify(evidence) }],
+          + '结果仅作内部资料。用自然语言说明影响结论的限制，不展示工具输出。查询结果：\n' + JSON.stringify(evidence) }],
       }
     } } : {}),
   })

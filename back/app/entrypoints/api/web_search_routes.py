@@ -25,7 +25,9 @@ def update(body: SearchConfig, request: Request):
 async def test(body: SearchConfig, request: Request):
     guard(request, mutation=True)
     try:
-        result = await run_in_threadpool(web_search, "金融新闻", "general", body)
+        result = await run_in_threadpool(web_search, "金融新闻", "news", body)
     except SearchError as exc:
         raise HTTPException(502, str(exc)) from None
-    return {"count": len(result["results"])}
+    if not result["results"]:
+        raise HTTPException(502, "搜索服务已连接，但未返回可用结果，请检查搜索引擎状态。")
+    return {"count": len(result["results"]), "search_scope": result["search_scope"]}
