@@ -2,10 +2,6 @@
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
-  PopoverContent,
-  PopoverPortal,
-  PopoverRoot,
-  PopoverTrigger,
   Primitive,
   SelectContent,
   SelectItem,
@@ -28,6 +24,7 @@ import { CATEGORIES, CATEGORY_LABELS, PAGE_SIZE, RANK_LABELS, RANK_TITLES, SORTA
 import pageStyles from './screener-styles.json'
 import commonStyles from '../../layout/common-styles.json'
 import ScreenerTable from './ScreenerTable.vue'
+import StockSectionHeader from './site/StockSectionHeader.vue'
 import SiteFooter from '../../layout/SiteFooter.vue'
 
 type ScreenerMarket = 'CN' | 'HKEX'
@@ -42,7 +39,6 @@ const marketOptions = {
   CN: { name: '中国股票', region: '中国大陆', flag: '/assets/7303ab24661c5848-CN.svg' },
   HKEX: { name: '中国香港股票', region: '中国香港', flag: '/assets/hong-kong-flag.svg' },
 } as const
-const sectionOpen = ref(false)
 const filterText = ref('')
 const filtered = computed(() => items.value.filter(row => (row.code + row.name).includes(filterText.value.trim())))
 const rank = computed(() => {
@@ -55,15 +51,6 @@ const rank = computed(() => {
 const title = computed(() => {
   const base = RANK_TITLES[rank.value]!
   return market.value === 'HKEX' ? base.replace('中国', '香港') : base
-})
-const sectionLinks = computed(() => {
-  const query = market.value === 'HKEX' ? { market: 'HKEX' } : {}
-  return [
-    { key: 'movers', label: '行情榜单', to: { path: '/markets/stocks-china/market-movers-all-stocks/', query }, active: true },
-    { key: 'overview', label: '股票概览', to: { path: '/markets/stocks-china/', query }, active: false },
-    { key: 'sectors', label: '板块和行业', to: { path: '/markets/stocks-china/sectorandindustry-sector/', query }, active: false },
-    { key: 'screener', label: '股票筛选器', to: { path: '/screener/', query }, active: false },
-  ]
 })
 const category = ref('overview')
 const columns = computed(() => CATEGORIES[category.value]!)
@@ -275,64 +262,10 @@ onBeforeUnmount(() => {
 
   <Primitive v-if="error || hasMore || (busy && items.length)" as="button" class="screener-load-more" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
 </section>
-<div v-else class="js-market-page-screener-tab-container"  data-props-id="Royngm" data-render-mode="modern">
-<div class="marketHeader-ehTTl5sc withBreadcrumbs-ehTTl5sc">
-<div class="pageHead-RmPELyLI">
-<div class="landingHeader-RZE78cDu withBreadcrumbs-RZE78cDu">
-<nav aria-label="面包屑导航" class="breadcrumbsContainer-nhIKRd5K breadcrumbsContainerScroll-nhIKRd5K">
-<ul class="breadcrumbsList-nhIKRd5K breadcrumbs-RZE78cDu">
-<li class="breadcrumbsListItem-nhIKRd5K"><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="'/markets/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">市场</span></span></a></li>
-<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="market === 'HKEX' ? '/markets/china/?market=HKEX' : '/markets/china/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">{{ marketOptions[market].region }}</span></span></a></li>
-<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children textButton-_C3FMGUx link-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" :href="market === 'HKEX' ? '/markets/stocks-china/?market=HKEX' : '/markets/stocks-china/'"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">股票</span></span></a></li>
-<li class="breadcrumbsListItem-nhIKRd5K"><span aria-hidden="true" class="divider-Zbu2hlfp small-Zbu2hlfp">/</span><a aria-current="page" class="breadcrumb-Zbu2hlfp apply-overflow-tooltip apply-overflow-tooltip--allow-text apply-overflow-tooltip--check-children currentPage-Zbu2hlfp textButton-_C3FMGUx link-_C3FMGUx dimmed-_C3FMGUx light-gray-_C3FMGUx small-_C3FMGUx" href="#" tabindex="-1"><span class="background-_C3FMGUx states-without-bg-_C3FMGUx"></span><span class="content-_C3FMGUx"><span class="breadcrumbContent-Zbu2hlfp">{{ title }}</span></span></a></li></ul></nav>
-<div class="category-RZE78cDu category-ehTTl5sc">
-  <SelectRoot :model-value="market" @update:model-value="selectMarket">
-    <SelectTrigger class="button-JgOVUs5f" aria-label="切换股票市场">
-      <img alt="" class="logo-VCNKubWq xsmall-VCNKubWq flag-JgOVUs5f wrapper-hct2yJvK" :src="marketOptions[market].flag"/>
-      <div class="container-O6hwAvjv">
-        <h2 class="header-JgOVUs5f"><span class="noBreak-eLOYnvAP">{{ marketOptions[market].name }}<div class="arrowWrap-JgOVUs5f"><span aria-hidden="true" class="iconXSmall-JgOVUs5f" role="img"><svg height="12" viewBox="0 0 12 12" width="12" xmlns="http://www.w3.org/2000/svg"><path d="m1.02 4.76 1.3-1.52L6 6.36l3.69-3.12 1.29 1.52L6 8.98 1.02 4.76Z" fill="currentColor"></path></svg></span><span aria-hidden="true" class="iconSmall-JgOVUs5f" role="img"><svg height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m.6 6.063 1.8-2.126L8 8.675l5.6-4.738 1.8 2.126L8 12.325.6 6.063z" fill="currentColor"></path></svg></span></div></span></h2>
-      </div>
-    </SelectTrigger>
-    <SelectPortal>
-      <SelectContent position="popper" :side-offset="6" class="region-view z-[6010] min-w-[200px] rounded-xl bg-surface p-1 font-sans text-ink shadow-xl ring-1 ring-subtle/30">
-        <SelectViewport>
-          <SelectItem v-for="(opt, key) in marketOptions" :key="key" :value="key" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm outline-none data-[highlighted]:bg-hovered">
-            <img :src="opt.flag" alt="" class="size-5 rounded-full">
-            <SelectItemText>{{ opt.name }}</SelectItemText>
-            <SelectItemIndicator class="ml-auto"><Check class="size-4 text-focus" /></SelectItemIndicator>
-          </SelectItem>
-        </SelectViewport>
-      </SelectContent>
-    </SelectPortal>
-  </SelectRoot>
+<div v-else class="js-market-page-screener-tab-container" data-props-id="Royngm" data-render-mode="modern">
+<div class="screener-section-header">
+  <StockSectionHeader :market="market" section="movers" :breadcrumb-tail="title" />
 </div>
-<div class="container-O6hwAvjv">
-<div class="btnContainer-q4dkGMX6">
-  <PopoverRoot v-model:open="sectionOpen">
-    <PopoverTrigger class="headerBtn-q4dkGMX6" aria-label="切换股票页面">
-      <div class="container-O6hwAvjv">
-        <h2 class="header-q4dkGMX6"><span class="noBreak-eLOYnvAP">行情<div class="arrowWrap-q4dkGMX6"><span aria-hidden="true" class="iconSmall-q4dkGMX6" role="img"><svg height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m.6 6.063 1.8-2.126L8 8.675l5.6-4.738 1.8 2.126L8 12.325.6 6.063z" fill="currentColor"></path></svg></span><span aria-hidden="true" class="iconLarge-q4dkGMX6" role="img"><svg height="28" viewBox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg"><path d="m.271 11.698 4.458-5.396L14 13.96l9.271-7.658 4.458 5.396L14 23.04.271 11.698z" fill="currentColor"></path></svg></span></div></span></h2>
-      </div>
-    </PopoverTrigger>
-    <PopoverPortal>
-      <PopoverContent align="center" :side-offset="8" class="region-view z-[6010] min-w-[180px] rounded-xl bg-surface p-1.5 font-sans text-ink shadow-xl ring-1 ring-subtle/30">
-        <nav aria-label="股票栏目切换" class="flex flex-col gap-0.5">
-          <RouterLink
-            v-for="item in sectionLinks"
-            :key="item.key"
-            :to="item.to"
-            class="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium hover:bg-hovered"
-            :class="item.active ? 'bg-hovered text-ink' : 'text-subtle'"
-            @click="sectionOpen = false"
-          >
-            <span>{{ item.label }}</span>
-            <Check v-if="item.active" class="size-4 text-focus" />
-          </RouterLink>
-        </nav>
-      </PopoverContent>
-    </PopoverPortal>
-  </PopoverRoot>
-</div></div></div></div></div>
 <div class="container-BO1ZFYXY container-RNbPlPs_ withStickyButton-RNbPlPs_" data-query-type="media">
 <div class="containerDesktopTabs-y9wjuz_B">
 <div class="scrollWrap-hrQV_BZs overflowWrap-hrQV_BZs" data-name="round-tabs-anchors" style="--ui-lib-roundTabs-gap:8px">
@@ -381,6 +314,9 @@ onBeforeUnmount(() => {
 <style>
 /* 宽表与页签在自己的容器滚动，公共页头由外层布局持续保留。 */
 .stock-screener-page .scrollWrap-F_MkGfxD, .stock-screener-page .scrollWrap-FaV0bK7e { overflow-x: auto; }
+.screener-section-header { max-width: 1920px; margin: 0 auto; padding: 0 40px; }
+@media (min-width: 1920px) { .screener-section-header { padding-inline: 100px; } }
+@media (max-width: 767px) { .screener-section-header { padding-inline: 20px; } }
 
 /* 独立股票筛选器：参考 TradingView 筛选器紧凑工具栏、分类页签与表格容器层次。 */
 .standalone-screener {
