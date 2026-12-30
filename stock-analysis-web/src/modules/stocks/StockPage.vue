@@ -16,6 +16,7 @@ import PeerComparison from '../instruments/detail/PeerComparison.vue'
 import DetailChart from '../instruments/detail/DetailChart.vue'
 import { sessionPoints, useHistory } from '../instruments/detail/useHistory'
 import RegionFooter from '../market/region/RegionFooter.vue'
+import SkeletonBlock from '../../components/ui/SkeletonBlock.vue'
 import { useCopilotInstrument } from '../copilot/copilot-state'
 
 const props = defineProps<{symbol?:string}>()
@@ -98,7 +99,7 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer);document.removeEven
 <template>
   <main class="region-view native-stock-page mx-auto min-h-dvh max-w-[2000px] bg-surface px-4 pt-[calc(var(--site-header-height,64px)+24px)] md:pt-[calc(var(--site-header-height,64px)+38px)] pb-20 font-sans text-ink tabular-nums md:px-8 xl:px-10"
     data-vue-page="stock" :data-stock-symbol="symbol" :aria-busy="busy">
-    <DetailHeader v-bind="display" :symbol="symbol" :title="title" :logo="profile?.logo_url" :unit="profile?.currency||(symbol.startsWith('HKEX:')?'HKD':'CNY')"
+    <DetailHeader v-bind="display" :busy="busy" :symbol="symbol" :title="title" :logo="profile?.logo_url" :unit="profile?.currency||(symbol.startsWith('HKEX:')?'HKD':'CNY')"
       :sector="profile?.sector" :industry="profile?.industry" :status="bundle?.detail.quote.market_status"
       :delay="bundle?.detail.quote.delay_minutes" :exchange="exchangeName" :tabs="stockHeaderTabs" :active="active"/>
     <div class="stock-tab-content mt-8 min-w-0 md:mt-12">
@@ -113,7 +114,14 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer);document.removeEven
         <DetailSeasonals :daily="state.daily.value" :busy="state.busy.value"/>
       </section>
       <StockForecast v-else-if="tab==='forecast-price-target'" :symbol="symbol"/>
-      <p v-else-if="busy" role="status">正在加载股票资料…</p>
+      <div v-else-if="busy" class="mt-8 grid gap-6 md:grid-cols-2" role="status" aria-label="正在加载股票资料">
+        <div v-for="card in 4" :key="`stock-skel-${card}`" class="rounded-2xl border border-solid border-subtle/15 p-5 space-y-3">
+          <SkeletonBlock width="128px" height="18px" />
+          <SkeletonBlock width="100%" height="14px" />
+          <SkeletonBlock width="88%" height="14px" />
+          <SkeletonBlock width="72%" height="14px" />
+        </div>
+      </div>
       <template v-else-if="bundle">
         <StockFinancials v-if="tab.startsWith('financials-')" :bundle="bundle"/>
         <StockOverview v-else-if="!tab" :symbol="symbol" :title="title" :bundle="bundle">

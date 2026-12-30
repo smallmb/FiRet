@@ -83,10 +83,16 @@ function adjust(value:string){
           </div>
         </div>
         <PriceCanvas v-if="rows.length" ref="chart" :rows="rows" :symbol="symbol" :candles="candles&&ohlc" :session="intraday?minute:undefined" :baseline="selected?.before" class="h-[280px] grow md:h-[320px] min-[1800px]:h-[380px]"/>
+        <div v-else-if="busy" role="status" aria-label="正在加载行情走势" class="relative flex h-[280px] grow flex-col justify-end overflow-hidden rounded-xl px-4 pt-6 pb-8 md:h-[320px] min-[1800px]:h-[380px]">
+          <div class="firet-loading-bar absolute inset-x-0 top-0" aria-hidden="true" />
+          <div class="grid h-[72%] grid-cols-12 items-end gap-3 md:gap-5" aria-hidden="true">
+            <span v-for="(h, i) in [34, 48, 42, 60, 52, 68, 56, 74, 64, 70, 58, 78]" :key="i" class="firet-skel w-full rounded-t-md opacity-70" :style="{ height: `${h}%` }" />
+          </div>
+        </div>
         <div v-else role="status" class="relative grid h-[280px] grow place-content-center justify-items-center md:h-[320px] min-[1800px]:h-[380px]">
           <SessionAxis v-if="intraday" :hong-kong="symbol.startsWith('HKEX:')"/>
-          {{ busy?'行情加载中…':error||(intraday?'等待分时行情发布':'暂无历史日线') }}
-          <Primitive v-if="!busy" as="button" class="border-0 bg-transparent p-3 text-focus" @click="load()">重试</Primitive>
+          {{ error||(intraday?'等待分时行情发布':'暂无历史日线') }}
+          <Primitive as="button" class="border-0 bg-transparent p-3 text-focus" @click="load()">重试</Primitive>
         </div>
         <div class="mt-7 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]" role="group" aria-label="图表时间范围">
           <Primitive v-for="w in windows" :key="w.title" as="button" type="button" :aria-pressed="period===w.title" @click="choose(w.title)"

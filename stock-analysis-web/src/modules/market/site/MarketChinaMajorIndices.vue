@@ -1,3 +1,28 @@
+<script lang="ts">
+import type { Time } from 'lightweight-charts'
+import type { IndexQuote } from '../index-quote-api'
+
+interface IndexBar {
+  time: string | number | Time
+  open?: number | null
+  high?: number | null
+  low?: number | null
+  close: number
+}
+
+interface PreparedBars {
+  bars: IndexBar[]
+  whitespace: { time: Time }[]
+  timezone: string
+}
+
+type Market = 'CN' | 'HKEX'
+
+// 跨市场切换复用最近一次已加载的指数行情与走势缓存，回切时秒出旧快照并后台静默刷新。
+const regionalQuotesCache: Partial<Record<Market, IndexQuote[]>> = {}
+const sharedBarsCache = new Map<string, PreparedBars>()
+</script>
+
 <script setup lang="ts">
 
 import { Primitive, ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
@@ -10,12 +35,12 @@ import {
   createChart,
   type IChartApi,
   type ISeriesApi,
-  type Time,
 } from 'lightweight-charts'
-import { getRegionalIndices, type IndexQuote } from '../index-quote-api'
+import { getRegionalIndices } from '../index-quote-api'
 import logos from '../index-quote-logos.json'
 import SessionAxis from '../SessionAxis.vue'
 import FlashNumber from '../../../components/FlashNumber.vue'
+import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import { buildTradingSessionWhitespace, mergeChartTimeline, toChartTime } from '../chart-time'
 import { marketData } from './market-site-api'
 
@@ -26,14 +51,6 @@ interface IndexDefinition {
   logo?: string
 }
 
-interface IndexBar {
-  time: string | number | Time
-  open?: number | null
-  high?: number | null
-  low?: number | null
-  close: number
-}
-
 interface IndexBarsPayload {
   bars: IndexBar[]
   whitespace?: { time: string | number | Time }[]
@@ -41,18 +58,10 @@ interface IndexBarsPayload {
   timezone?: string
 }
 
-interface PreparedBars {
-  bars: IndexBar[]
-  whitespace: { time: Time }[]
-  timezone: string
-}
-
 interface IndexCard {
   definition: IndexDefinition
   quote?: IndexQuote
 }
-
-type Market = 'CN' | 'HKEX'
 
 const props = defineProps<{ market: Market }>()
 
@@ -68,12 +77,20 @@ const mainlandDefinitions: IndexDefinition[] = [
   { symbol: 'SSE:000044', name: '上证中盘指数', code: 'SSE' },
 ]
 
-// 香港卡片顺序与旧页面一致，只展示接口实际返回的主要恒生指数。
-const hongKongPriority = ['HKEX:HSI', 'HKEX:HSTECH', 'HKEX:HSC50', 'HKEX:HSCEI', 'HKEX:HSCI']
+// 香港卡片顺序与旧页面一致，首次加载前先展示静态卡槽占位，防止切换市场时卡片区塌陷跳动。
+const hongKongDefinitions: IndexDefinition[] = [
+  { symbol: 'HKEX:HSI', name: '恒生指数', code: 'HSI' },
+  { symbol: 'HKEX:HSTECH', name: '恒生科技指数', code: 'HSTECH' },
+  { symbol: 'HKEX:HSC50', name: '恒生中国50指数', code: 'HSC50' },
+  { symbol: 'HKEX:HSCEI', name: '恒生中国企业指数', code: 'HSCEI' },
+  { symbol: 'HKEX:HSCI', name: '恒生综合指数', code: 'HSCI' },
+]
+const hongKongPriority = hongKongDefinitions.map(item => item.symbol)
 const periods = ['1天', '1个月', '3个月', '1年', '5年', '全部'] as const
-const quoteRows = ref<IndexQuote[]>([])
+const quoteRows = ref<IndexQuote[]>(regionalQuotesCache[props.market] ? [...regionalQuotesCache[props.market]!] : [])
 const definitions = computed<IndexDefinition[]>(() => {
   if (props.market === 'CN') return mainlandDefinitions
+  if (!quoteRows.value.length) return hongKongDefinitions
   const preferred = hongKongPriority
     .map(symbol => quoteRows.value.find(quote => quote.symbol === symbol))
     .filter((quote): quote is IndexQuote => Boolean(quote))
@@ -88,10 +105,10 @@ const definitions = computed<IndexDefinition[]>(() => {
 const selectedSymbol = ref(props.market === 'HKEX' ? 'HKEX:HSI' : mainlandDefinitions[0].symbol)
 const period = ref<(typeof periods)[number]>('1天')
 const chartStyle = ref<'area' | 'candles'>('area')
-const chartBusy = ref(false)
+const chartBusy = ref(true)
 const quoteError = ref(false)
 const barsError = ref(false)
-const quoteBusy = ref(false)
+const quoteBusy = ref(!quoteRows.value.length)
 // 仅跟踪整批替换，保证按钮插槽能感知行情加载和缓存切换。
 const bars = shallowRef<IndexBar[]>([])
 const noBars = computed(() => !bars.value.length)
@@ -135,7 +152,13 @@ let quoteRequestId = 0
 let barsRequestId = 0
 let isMounted = false
 let whitespace: { time: Time }[] = []
-const barsCache = new Map<string, PreparedBars>()
+
+function cacheBars(key: string, value: PreparedBars): void {
+  sharedBarsCache.delete(key)
+  sharedBarsCache.set(key, value)
+  // 控制缓存体积，同时保留最近使用的品种和周期。
+  if (sharedBarsCache.size > 32) sharedBarsCache.delete(sharedBarsCache.keys().next().value!)
+}
 
 function quotePrice(value: number | null | undefined): string {
   return value == null || !Number.isFinite(value)
@@ -379,13 +402,6 @@ function paint(): void {
   fitChartToTimeline(timeline[0]?.time, timeline[timeline.length - 1]?.time)
 }
 
-function cacheBars(key: string, value: PreparedBars): void {
-  barsCache.delete(key)
-  barsCache.set(key, value)
-  // 控制缓存体积，同时保留最近使用的品种和周期。
-  if (barsCache.size > 24) barsCache.delete(barsCache.keys().next().value!)
-}
-
 async function loadQuotes(force = false): Promise<void> {
   if ((quoteBusy.value && !force) || !isMounted) return
   quoteBusy.value = true
@@ -397,6 +413,7 @@ async function loadQuotes(force = false): Promise<void> {
     if (!isMounted || requestId !== quoteRequestId) return
     quoteError.value = false
     quoteRows.value = payload.data.indices
+    regionalQuotesCache[props.market] = payload.data.indices
     await nextTick()
     updateArrows()
     if (!definitions.value.some(definition => definition.symbol === selectedSymbol.value)) {
@@ -418,15 +435,17 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
   const requestId = ++barsRequestId
   const key = `${selectedSymbol.value}|${period.value}`
   barsError.value = false
-  const cached = barsCache.get(key)
-  if (!force && cached && period.value !== '1天') {
+  const cached = sharedBarsCache.get(key)
+  if (cached && !liveRefresh) {
     bars.value = cached.bars
     if (!hasOhlc.value) chartStyle.value = 'area'
     whitespace = cached.whitespace
     chartTimezone.value = cached.timezone
-    chartBusy.value = false
     paint()
-    return
+    if (!force && period.value !== '1天') {
+      chartBusy.value = false
+      return
+    }
   }
   barsController = new AbortController()
   const symbol = selectedSymbol.value
@@ -451,13 +470,13 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
     whitespace = requestedPeriod === '1天'
       ? buildTradingSessionWhitespace(bars.value, [], payload.session_date, props.market === 'HKEX' ? 'HK' : 'CN')
       : (payload.whitespace || []).map(point => ({ time: toChartTime(point.time) as Time }))
-    if (requestedPeriod !== '1天') cacheBars(key, { bars: bars.value, whitespace, timezone: chartTimezone.value })
+    cacheBars(key, { bars: bars.value, whitespace, timezone: chartTimezone.value })
     paint()
   } catch (err) {
     if (isMounted && requestId === barsRequestId && !barsController.signal.aborted) {
       console.warn('[MarketChinaMajorIndices] Failed to load index bars:', err)
       barsError.value = true
-      if (liveRefresh && bars.value.length) return
+      if ((liveRefresh || cached) && bars.value.length) return
       bars.value = []
       whitespace = []
       paint()
@@ -479,23 +498,26 @@ function handleKeydown(event: KeyboardEvent): void {
 watch(() => props.market, market => {
   quoteController?.abort()
   barsController?.abort()
-  quoteBusy.value = false
-  quoteRows.value = []
+  quoteBusy.value = !regionalQuotesCache[market]?.length
+  quoteRows.value = regionalQuotesCache[market] ? [...regionalQuotesCache[market]!] : []
   selectedSymbol.value = market === 'HKEX' ? 'HKEX:HSI' : mainlandDefinitions[0].symbol
-  bars.value = []
-  whitespace = []
+  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
+  bars.value = cached ? cached.bars : []
+  whitespace = cached ? cached.whitespace : []
   paint()
   void loadQuotes(true)
 })
 watch(selectedSymbol, () => {
-  bars.value = []
-  whitespace = []
+  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
+  bars.value = cached ? cached.bars : []
+  whitespace = cached ? cached.whitespace : []
   paint()
   void loadBars()
 })
 watch(period, () => {
-  bars.value = []
-  whitespace = []
+  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
+  bars.value = cached ? cached.bars : []
+  whitespace = cached ? cached.whitespace : []
   paint()
   void loadBars()
 })
@@ -537,7 +559,7 @@ onMounted(async () => {
   cardsHost.value?.addEventListener('scroll', updateArrows, { passive: true })
   window.addEventListener('keydown', handleKeydown)
   updateArrows()
-  void loadQuotes()
+  void loadQuotes(true)
   void loadBars()
   quoteTimer = window.setInterval(() => {
     if (document.visibilityState === 'visible' && !quoteBusy.value) void loadQuotes()
@@ -561,7 +583,6 @@ onBeforeUnmount(() => {
   cardsHost.value?.removeEventListener('scroll', updateArrows)
   window.removeEventListener('keydown', handleKeydown)
   chart?.remove()
-  barsCache.clear()
 })
 </script>
 
@@ -620,7 +641,11 @@ onBeforeUnmount(() => {
                 @blur="hideQuoteTooltip"
               />
             </div>
-            <div class="market-index-value-row">
+            <div v-if="quoteBusy && !card.quote" class="market-index-value-row market-index-value-skeleton" aria-hidden="true">
+              <SkeletonBlock inline width="78px" height="15px" radius="4px" />
+              <SkeletonBlock inline width="52px" height="15px" radius="4px" />
+            </div>
+            <div v-else class="market-index-value-row">
               <span class="market-index-price">
                 <FlashNumber
                   :value="card.quote?.price"
@@ -657,9 +682,20 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="market-index-plot-wrap">
+      <div v-if="chartBusy" class="firet-loading-bar market-index-progress" aria-hidden="true" />
       <div ref="chartHost" class="market-index-plot h-[260px] md:h-[318px]" :aria-label="`${selected?.quote?.name || selected?.definition.name || '指数'} ${period}走势`" role="img" />
-      <SessionAxis v-if="noBars && period==='1天'" :hong-kong="market==='HKEX'"/>
-      <p v-if="noBars && !barsError && !chartBusy"  class="market-index-empty">{{ period==='1天' ? '等待分时行情发布' : '暂无图表数据' }}</p>
+      <Transition name="firet-fade">
+        <div v-if="chartBusy && noBars" class="market-index-chart-skeleton" role="status" aria-label="正在加载走势图">
+          <div class="market-index-chart-grid" aria-hidden="true">
+            <span v-for="line in 4" :key="line" class="market-index-chart-gridline" />
+          </div>
+          <div class="market-index-chart-bars" aria-hidden="true">
+            <span v-for="(h, i) in [32, 46, 40, 58, 52, 64, 48, 72, 62, 68, 54, 76]" :key="i" class="firet-skel market-index-chart-col" :style="{ height: `${h}%` }" />
+          </div>
+        </div>
+      </Transition>
+      <SessionAxis v-if="noBars && !chartBusy && period==='1天'" :hong-kong="market==='HKEX'"/>
+      <p v-if="noBars && !barsError && !chartBusy" class="market-index-empty">{{ period==='1天' ? '等待分时行情发布' : '暂无图表数据' }}</p>
     </div>
 
     <!-- 周期和图形都保持单选，方向键可在同组按钮之间移动。 -->

@@ -10,6 +10,7 @@ import '../../styles/typography.css'
 import { collapseDuplicateNews, type DisplayNewsItem } from './duplicate-stories'
 import NewsReaderDialog from './NewsReaderDialog.vue'
 import NewsCards from './NewsCards.vue'
+import SkeletonBlock from '../../components/ui/SkeletonBlock.vue'
 import SiteFooter from '../../layout/SiteFooter.vue'
 import { createSectionScroll } from './section-scroll'
 
@@ -163,7 +164,17 @@ onBeforeUnmount(() => {
     <div v-if="error" role="alert" class="py-6 text-center">{{ error }}
       <Primitive as="button" class="cursor-pointer border-0 bg-transparent text-focus" @click="load()">重试</Primitive>
     </div>
-    <div v-if="busy && !payload" role="status" class="py-16 text-center">加载中…</div>
+    <div v-if="busy && !payload" role="status" aria-label="正在加载新闻" class="grid grid-cols-1 gap-6 py-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-for="n in 9" :key="`news-ov-skel-${n}`" class="flex flex-col gap-3 rounded-2xl border border-solid border-subtle/15 p-5">
+        <div class="flex items-center gap-2">
+          <SkeletonBlock width="72px" height="12px" radius="4px" />
+          <SkeletonBlock width="48px" height="12px" radius="4px" />
+        </div>
+        <SkeletonBlock width="100%" height="18px" radius="4px" />
+        <SkeletonBlock width="80%" height="18px" radius="4px" />
+        <SkeletonBlock width="58%" height="13px" radius="4px" />
+      </div>
+    </div>
     <div v-else-if="payload" class="flex flex-col gap-20">
       <div v-if="payload.warning" role="status">{{ payload.warning }}</div>
       <section v-for="key in visibleGroups" :id="key === 'stories' ? 'top_stories' : groups[key].id" :key="key" class="flex min-w-0 flex-col gap-6">

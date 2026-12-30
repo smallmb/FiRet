@@ -1,9 +1,12 @@
 <script setup lang="ts" generic="T">
+import { computed } from 'vue'
 import { Primitive } from 'reka-ui'
+import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import type { Region } from './api'
 
-// 各区块独立显示首次加载、重试、空结果和刷新失败状态。
-defineProps<{ query: { data?: T; error: string; busy: boolean; refresh: (market: Region) => Promise<void> }; market: Region }>()
+// 各区块独立显示首次加载、重试、空结果和刷新失败状态，并在骨架与真实内容间平滑淡入。
+const props = defineProps<{ query: { data?: T; error: string; busy: boolean; refresh: (market: Region) => Promise<void> }; market: Region }>()
+const hasData = computed(() => props.query.data != null && (!Array.isArray(props.query.data) || props.query.data.length > 0))
 </script>
 <template>
   <div :aria-busy="query.busy" class="min-w-0">
@@ -11,12 +14,20 @@ defineProps<{ query: { data?: T; error: string; busy: boolean; refresh: (market:
       {{ query.error }}
       <Primitive as="button" class="border-0 bg-transparent text-focus" :disabled="query.busy" @click="query.refresh(market)">重试</Primitive>
     </p>
-    <slot v-if="query.data != null && (!Array.isArray(query.data) || query.data.length)" :data="query.data" />
-    <template v-else-if="!query.error && query.busy">
-      <slot name="loading">
-        <p role="status" class="py-6 text-sm text-subtle">正在加载…</p>
-      </slot>
-    </template>
-    <p v-else-if="!query.error" role="status" class="py-6 text-sm text-subtle">暂无数据</p>
+    <Transition name="firet-fade" mode="out-in">
+      <div v-if="hasData" key="content" class="min-w-0">
+        <slot :data="query.data!" />
+      </div>
+      <div v-else-if="!query.error && query.busy" key="loading" class="min-w-0">
+        <slot name="loading">
+          <div class="space-y-3 py-5" role="status" aria-label="正在加载数据">
+            <SkeletonBlock width="38%" height="18px" />
+            <SkeletonBlock width="100%" height="14px" />
+            <SkeletonBlock width="84%" height="14px" />
+          </div>
+        </slot>
+      </div>
+      <p v-else-if="!query.error" key="empty" role="status" class="py-6 text-sm text-subtle">暂无数据</p>
+    </Transition>
   </div>
 </template>

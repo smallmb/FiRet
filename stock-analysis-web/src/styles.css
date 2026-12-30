@@ -52,11 +52,17 @@ body,
   --ui-density-font-scale: 1;
   --control-hover: #f0f0f0;
   --control-selected: #e3e3e3;
+  --skel-base: rgb(19 23 34 / 0.08);
+  --skel-shine: rgb(19 23 34 / 0.16);
+  --skel-bar: #2962ff;
 }
 
 :root[data-theme=dark] {
   --control-hover: #222;
   --control-selected: #333;
+  --skel-base: rgb(255 255 255 / 0.08);
+  --skel-shine: rgb(255 255 255 / 0.16);
+  --skel-bar: #599cff;
 }
 
 html[data-price-scheme="cn"] {
@@ -102,4 +108,78 @@ html[data-tabular-nums="false"] :is(table, td, th, [data-numeric], .tabular-nums
 :is(.native-chart,.native-news-flow,#news-overview-page,.instrument-market,.stock-screener-page,.economy-page,.market-directory,.region-view)
 :is(button:not(.save),[role="tab"],[role="option"]):not(:disabled):is([aria-pressed=true],[aria-selected=true],.selected) {
   background-color: var(--control-selected);
+}
+
+/* 全站骨架屏扫光、增量刷新进度条与内容淡入过渡，兼容深浅主题与减动效设置。 */
+.firet-skel {
+  display: block;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+  background-size: 220% 100%;
+  animation: firet-shimmer 1.45s ease-in-out infinite;
+}
+
+.firet-skel--inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+@keyframes firet-shimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -40% 0; }
+}
+
+.firet-loading-bar {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--skel-bar) 18%, transparent);
+  pointer-events: none;
+}
+
+.firet-loading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, var(--skel-bar), transparent);
+  animation: firet-bar-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes firet-bar-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+.firet-stale-surface {
+  opacity: 0.58;
+  transition: opacity 160ms ease;
+}
+
+.firet-fade-enter-active,
+.firet-fade-leave-active {
+  transition: opacity 160ms ease-out;
+}
+
+.firet-fade-enter-from,
+.firet-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firet-skel {
+    animation: none;
+    background: var(--skel-base);
+  }
+  .firet-loading-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .firet-stale-surface,
+  .firet-fade-enter-active,
+  .firet-fade-leave-active {
+    transition: none;
+  }
 }

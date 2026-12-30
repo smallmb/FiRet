@@ -2,6 +2,7 @@
 import { nextTick, ref } from 'vue'
 import MarketMacroSummary from '../site/MarketMacroSummary.vue'
 import SectionLink from '../../../components/ui/SectionLink.vue'
+import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import MacroTable from './MacroTable.vue'
 import MacroCalendar from './MacroCalendar.vue'
 import QueryBlock from './QueryBlock.vue'
@@ -23,17 +24,43 @@ async function select(value: string) {
 }
 </script>
 <template>
-  <QueryBlock :query="query" :market="market" v-slot="{data}">
-    <div class="mt-6 grid min-w-0 grid-cols-1 gap-14 text-subtle md:gap-20 max-md:[&_h3]:text-2xl">
-      <section ref="summary" class="min-w-0">
-        <SectionLink small title="主要经济指标"/>
-        <MarketMacroSummary :rows="data" v-model="code"/>
-      </section>
-      <div class="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2 xl:gap-16">
-        <MacroTable v-for="[title,category,codes] in groups" :key="category" :title="title" :category="category"
-          :codes="codes" :rows="data" @select="select"/>
+  <QueryBlock :query="query" :market="market">
+    <template #default="{ data }">
+      <div class="mt-6 grid min-w-0 grid-cols-1 gap-14 text-subtle md:gap-20 max-md:[&_h3]:text-2xl">
+        <section ref="summary" class="min-w-0">
+          <SectionLink small title="主要经济指标"/>
+          <MarketMacroSummary :rows="data" v-model="code"/>
+        </section>
+        <div class="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-2 xl:gap-16">
+          <MacroTable v-for="[title,category,codes] in groups" :key="category" :title="title" :category="category"
+            :codes="codes" :rows="data" @select="select"/>
+        </div>
+        <MacroCalendar :rows="data"/>
       </div>
-      <MacroCalendar :rows="data"/>
-    </div>
+    </template>
+    <template #loading>
+      <div class="mt-6 grid min-w-0 grid-cols-1 gap-12" role="status" aria-label="正在加载经济指标">
+        <div class="space-y-4">
+          <SkeletonBlock width="140px" height="22px" />
+          <div class="flex gap-3 overflow-hidden">
+            <div v-for="n in 5" :key="n" class="w-48 shrink-0 rounded-2xl border border-solid border-subtle/15 p-4 space-y-2.5">
+              <SkeletonBlock width="96px" height="14px" />
+              <SkeletonBlock width="72px" height="20px" />
+              <SkeletonBlock width="56px" height="12px" />
+            </div>
+          </div>
+          <SkeletonBlock width="100%" height="220px" radius="14px" />
+        </div>
+        <div class="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-2">
+          <div v-for="group in 2" :key="group" class="space-y-3">
+            <SkeletonBlock width="112px" height="20px" />
+            <div v-for="row in 4" :key="row" class="flex items-center justify-between border-0 border-b border-solid border-subtle/15 py-3">
+              <SkeletonBlock width="140px" height="14px" />
+              <SkeletonBlock width="72px" height="14px" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
   </QueryBlock>
 </template>

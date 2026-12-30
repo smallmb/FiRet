@@ -3,12 +3,14 @@ import { onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { isAxiosError } from 'axios'
 import { queries, type Region } from './api'
 
-// 各区块独立请求，退出页面时取消，失败刷新保留上一次同地区结果。
+// 各区块独立请求，切走市场时只取消在途请求、保留已加载缓存，回切即可秒出并静默刷新。
 function resource<T>(load: (market: Region, signal: AbortSignal) => Promise<T>) {
   const data = shallowRef<T>()
   const error = ref('')
-  const busy = ref(false)
+  const busy = ref(true)
+  let updatedAt = 0
   let controller: AbortController | undefined
+
   async function refresh(market: Region) {
     if (controller) return
     controller = new AbortController()
@@ -19,10 +21,14 @@ function resource<T>(load: (market: Region, signal: AbortSignal) => Promise<T>) 
       if (signal.aborted) return
       if (result == null) throw new Error()
       data.value = result
+      updatedAt = Date.now()
       error.value = ''
     } catch (cause) {
-      if (!signal.aborted) error.value = isAxiosError(cause) && [401,403].includes(cause.response?.status ?? 0)
-        ? '暂无访问权限' : data.value ? '刷新失败，显示上次结果' : '加载失败'
+      if (!signal.aborted) {
+        error.value = isAxiosError(cause) && [401, 403].includes(cause.response?.status ?? 0)
+          ? '暂无访问权限'
+          : data.value ? '刷新失败，显示上次结果' : '加载失败'
+      }
     } finally {
       if (!signal.aborted) {
         busy.value = false
@@ -30,39 +36,78 @@ function resource<T>(load: (market: Region, signal: AbortSignal) => Promise<T>) 
       }
     }
   }
-  function clear() {
+
+  function isStale(maxAgeMs: number): boolean {
+    return data.value == null || Date.now() - updatedAt > maxAgeMs
+  }
+
+  function prepare() {
+    if (data.value == null && !error.value) busy.value = true
+  }
+
+  function abort() {
     controller?.abort()
     controller = undefined
-    data.value = undefined
-    error.value = ''
     busy.value = false
   }
-  return { data, busy, error, refresh, clear }
+
+  function clear() {
+    abort()
+    data.value = undefined
+    updatedAt = 0
+    error.value = ''
+  }
+
+  return { data, busy, error, refresh, isStale, prepare, abort, clear }
+}
+
+function createMarketBucket() {
+  return {
+    trends: resource(queries.trends),
+    movers: resource(queries.movers),
+    listings: resource(queries.listings),
+    breadth: resource(queries.breadth),
+    calendar: resource(queries.calendar),
+    macro: resource(queries.macro),
+  }
 }
 
 const useRegionStore = defineStore('market-region', () => ({
-  trends: resource(queries.trends), movers: resource(queries.movers),
-  listings: resource(queries.listings),
-  breadth: resource(queries.breadth), calendar: resource(queries.calendar), macro: resource(queries.macro),
+  CN: createMarketBucket(),
+  HKEX: createMarketBucket(),
 }))
+
+const STATIC_CACHE_TTL_MS = 5 * 60 * 1000
 
 export function useRegion(market: Region) {
   const store = useRegionStore()
-  const live = [store.trends, store.movers, store.breadth]
-  const all = [...live, store.calendar, store.listings, store.macro]
+  const bucket = store[market]
+  const live = [bucket.trends, bucket.movers, bucket.breadth]
+  const staticBlocks = [bucket.calendar, bucket.listings, bucket.macro]
+  const all = [...live, ...staticBlocks]
   let timer: number
-  function refresh() {
+
+  // 首帧尚未命中缓存的区块立即进入骨架占位，避免挂载前短暂闪现“暂无数据”。
+  all.forEach(item => item.prepare())
+
+  function refreshLive() {
     if (!document.hidden) live.forEach(item => void item.refresh(market))
   }
+
   onMounted(() => {
-    all.forEach(item => void item.refresh(market))
-    timer = window.setInterval(refresh, 20000)
-    document.addEventListener('visibilitychange', refresh)
+    live.forEach(item => void item.refresh(market))
+    staticBlocks.forEach(item => {
+      if (item.isStale(STATIC_CACHE_TTL_MS)) void item.refresh(market)
+    })
+    timer = window.setInterval(refreshLive, 20_000)
+    document.addEventListener('visibilitychange', refreshLive)
   })
+
   onBeforeUnmount(() => {
     window.clearInterval(timer)
-    document.removeEventListener('visibilitychange', refresh)
-    all.forEach(item => item.clear())
+    document.removeEventListener('visibilitychange', refreshLive)
+    all.forEach(item => item.abort())
   })
-  return store
+
+  return bucket
 }

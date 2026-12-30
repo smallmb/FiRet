@@ -66,14 +66,14 @@ async function warmLogos(batch: ScreenerStock[]): Promise<void> {
   }
 }
 
-async function loadPage(append = false): Promise<void> {
+async function loadPage(append = false, keepPrevious = false): Promise<void> {
   if (append && (busy.value || !hasMore.value)) return
   controller?.abort()
   const current = new AbortController()
   controller = current
   busy.value = true
   error.value = ''
-  if (!append) {
+  if (!append && !keepPrevious) {
     items.value = []
     total.value = 0
     page.value = 0
@@ -111,7 +111,7 @@ function selectCategory(value: string): void {
   category.value = value
   sort.value = 'TickerUniversal'
   order.value = 'asc'
-  void loadPage()
+  void loadPage(false, items.value.length > 0)
 }
 
 function sortBy(field: string): void {
@@ -119,7 +119,7 @@ function sortBy(field: string): void {
   order.value = sort.value === field ? (order.value === 'asc' ? 'desc' : 'asc')
     : ['TickerUniversal', 'Sector'].includes(field) ? 'asc' : 'desc'
   sort.value = field
-  void loadPage()
+  void loadPage(false, items.value.length > 0)
 }
 
 watch(rank, () => {
@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
   <div class="overflow-auto">
     <ScreenerTable :busy="busy" :columns="columns" :items="filtered" :message="filterText?'已加载股票中没有匹配项':emptyMessage" :order="order" :sort="sort" :total="filterText?filtered.length:total" @sort="sortBy"/>
   </div>
-  <Primitive v-if="busy || error || hasMore" as="button" class="my-5 w-full cursor-pointer rounded-lg border-0 bg-hovered py-3 text-base text-ink" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
+  <Primitive v-if="error || hasMore || (busy && items.length)" as="button" class="my-5 w-full cursor-pointer rounded-lg border-0 bg-hovered py-3 text-base text-ink" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
 </section>
 <div v-else class="js-market-page-screener-tab-container"  data-props-id="Royngm" data-render-mode="modern">
 <div class="marketHeader-ehTTl5sc withBreadcrumbs-ehTTl5sc">
@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
 <ScreenerTable :busy="busy" :columns="columns" :items="items" :message="emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"></ScreenerTable></div></div></div></div></div></div>
 <div class="stickyBlock-RNbPlPs_">
 <div class="fakeContent-RNbPlPs_"></div><a class="stickyButton-RNbPlPs_ roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX black-bRjlnCjX primary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="'/screener/'"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-RNbPlPs_" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div>
-<div class="loadMoreWrapper-J9sCnI8o" v-if="busy || error || hasMore"><button :disabled="busy" @click="loadPage(!error)" class="button-PkqifcG3 button-mLEhCrVw xlarge-mLEhCrVw gray-mLEhCrVw secondary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="加载更多" tabindex="0"><span class="content-mLEhCrVw">{{ busy ? '加载中…' : error ? '重新加载' : '加载更多' }}</span></button></div></div></div></div>
+<div class="loadMoreWrapper-J9sCnI8o" v-if="error || hasMore || (busy && items.length)"><button :disabled="busy" @click="loadPage(!error)" class="button-PkqifcG3 button-mLEhCrVw xlarge-mLEhCrVw gray-mLEhCrVw secondary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="加载更多" tabindex="0"><span class="content-mLEhCrVw">{{ busy ? '加载中…' : error ? '重新加载' : '加载更多' }}</span></button></div></div></div></div>
 </main>
 <SiteFooter />
 </div>

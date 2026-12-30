@@ -6,10 +6,11 @@ import { classificationLink } from '../../stocks/header/header-model'
 import { Star, ChevronDown } from '@lucide/vue'
 import StockDetailTabs from '../../stocks/header/StockDetailTabs.vue'
 import StockHeaderProducts from '../../stocks/header/StockHeaderProducts.vue'
+import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import { stockNumber } from '../../stocks/stock-page-model'
 
 const props = defineProps<{
-  symbol:string; title:string; exchange:string; logo?:string|null; unit:string; index?:boolean
+  symbol:string; title:string; exchange:string; logo?:string|null; unit:string; index?:boolean; busy?:boolean
   sector?:string|null; industry?:string|null; status?:'open'|'break'|'closed'|null; delay?:number
   source?:string; stamp?:string|null; price?:number|null; change?:number|null; pct?:number|null
   tabs:readonly (readonly [string,string])[]; active:string
@@ -101,13 +102,22 @@ watch(() => route.fullPath, async () => {
       <Star :size="19" :fill="favorite?'currentColor':'none'"/>
     </Primitive>
     <div class="col-span-3 self-start md:col-span-1 md:col-start-2">
-      <div class="flex flex-wrap items-baseline gap-x-3">
-        <span class="flex items-baseline gap-1"><strong class="text-[30px] leading-tight font-semibold text-subtle md:text-4xl">{{ stockNumber(price) }}</strong><span class="text-sm text-subtle">{{ unit }}</span></span>
-        <span v-if="pct!=null" class="flex gap-2 text-base font-semibold md:text-lg" :class="pct>0?'text-fall':pct<0?'text-rise':'text-subtle'">
-          <span v-if="change!=null">{{ sign(change) }}</span>{{ sign(pct) }}%
-        </span>
-      </div>
-      <p class="pt-1 text-sm text-subtle">{{ [source,stamp?.slice(0,19).replace('T',' ')].filter(Boolean).join(' · ') || '暂无可用报价' }}</p>
+      <template v-if="busy && price == null">
+        <div class="flex flex-wrap items-baseline gap-3 py-1" aria-hidden="true">
+          <SkeletonBlock width="142px" height="36px" radius="8px" />
+          <SkeletonBlock width="84px" height="22px" radius="6px" />
+        </div>
+        <div class="pt-2"><SkeletonBlock width="180px" height="14px" radius="4px" /></div>
+      </template>
+      <template v-else>
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <span class="flex items-baseline gap-1"><strong class="text-[30px] leading-tight font-semibold text-subtle md:text-4xl">{{ stockNumber(price) }}</strong><span class="text-sm text-subtle">{{ unit }}</span></span>
+          <span v-if="pct!=null" class="flex gap-2 text-base font-semibold md:text-lg" :class="pct>0?'text-fall':pct<0?'text-rise':'text-subtle'">
+            <span v-if="change!=null">{{ sign(change) }}</span>{{ sign(pct) }}%
+          </span>
+        </div>
+        <p class="pt-1 text-sm text-subtle">{{ [source,stamp?.slice(0,19).replace('T',' ')].filter(Boolean).join(' · ') || '暂无可用报价' }}</p>
+      </template>
     </div>
   </header>
   <StockDetailTabs v-if="!index" id="symbol-page-tabs" :slug="symbol.replace(':','-')" :tab="active"/>

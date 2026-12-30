@@ -15,6 +15,7 @@ import RegionFooter from '../../market/region/RegionFooter.vue'
 import BreadthPanel from '../../market/region/BreadthPanel.vue'
 import type { Breadth } from '../../market/region/api'
 import SectionLink from '../../../components/ui/SectionLink.vue'
+import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import { getRegionalIndices, indexQuoteRow, type IndexQuote } from '../../market/index-quote-api'
 import { marketData } from '../../market/site/market-site-api'
 import { requestRaw } from '../../../platform/http'
@@ -81,7 +82,7 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer)})
 </script>
 <template>
   <main data-vue-page="index-detail" :data-symbol="symbol" class="region-view mx-auto min-h-dvh max-w-[2000px] bg-surface px-4 pt-[calc(var(--site-header-height,64px)+24px)] md:pt-[calc(var(--site-header-height,64px)+38px)] pb-20 font-sans text-ink tabular-nums md:px-8 xl:px-10">
-    <DetailHeader index v-bind="display" :symbol="symbol" :title="title" :exchange="exchanges[exchange!]||exchange!" :logo="logo" unit="点" :status="quote?.market_status" :tabs="tabs" :active="tab"/>
+    <DetailHeader index v-bind="display" :busy="busy" :symbol="symbol" :title="title" :exchange="exchanges[exchange!]||exchange!" :logo="logo" unit="点" :status="quote?.market_status" :tabs="tabs" :active="tab"/>
     <p v-if="failed.length" role="status" class="pt-4 text-sm text-subtle">{{ failed.join('、') }}刷新失败
       <Primitive as="button" @click="refresh" class="border-0 bg-transparent text-focus">重试</Primitive>
     </p>
@@ -92,7 +93,13 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer)})
         <section v-if="overview">
           <SectionLink small :title="title+'市场广度'"/>
           <BreadthPanel v-if="breadth" :data="breadth" :index-name="title"/>
-          <p v-else role="status" class="pt-5">{{ busy?'加载中…':'暂无该指数成分股的广度统计' }}</p>
+          <div v-else-if="busy" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" role="status" aria-label="正在加载指数市场广度">
+            <div v-for="n in 4" :key="`idx-b-skel-${n}`" class="rounded-2xl border border-solid border-subtle/15 p-5 space-y-4">
+              <SkeletonBlock width="130px" height="18px" />
+              <SkeletonBlock width="100%" height="140px" radius="12px" />
+            </div>
+          </div>
+          <p v-else role="status" class="pt-5">暂无该指数成分股的广度统计</p>
           <RouterLink v-if="composition?.members.length" :to="link('components')" class="mt-6 inline-block"><span class="font-semibold text-focus">查看全部成分股 ›</span></RouterLink>
         </section>
         <IndexInformation v-if="overview" :exchange="exchanges[exchange!]||exchange!" :symbol="symbol" :daily="daily"/>
@@ -108,7 +115,16 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer)})
         <section v-if="overview||tab==='components'">
           <SectionLink small :title="overview?'成分股':'指数公司'" :to="overview?link('components'):undefined"/>
           <IndexMembers v-if="composition" :members="composition.members" :stamp="composition.as_of" :compact="overview"/>
-          <p v-else class="pt-4">{{ busy?'加载中…':'暂无成分股数据' }}</p>
+          <div v-else-if="busy" class="mt-5 space-y-3" role="status" aria-label="正在加载成分股数据">
+            <div v-for="n in 6" :key="`idx-m-skel-${n}`" class="flex items-center justify-between gap-4 border-0 border-b border-solid border-subtle/15 py-3">
+              <div class="flex items-center gap-3">
+                <SkeletonBlock circle width="32px" />
+                <SkeletonBlock width="120px" height="15px" />
+              </div>
+              <SkeletonBlock width="76px" height="15px" />
+            </div>
+          </div>
+          <p v-else class="pt-4">暂无成分股数据</p>
           <RouterLink v-if="overview&&composition?.members.length" :to="link('components')" class="mt-6 inline-block font-semibold text-focus">查看全部 {{ composition.members.length }} 只成分股 ›</RouterLink>
         </section>
         <p v-if="!tabs.some(([key])=>key===tab)">该指数暂未提供此栏目</p>

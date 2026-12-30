@@ -191,17 +191,14 @@ defineProps<{ market: Region; store: ReturnType<typeof useRegion> }>()
   border-radius: 16px;
 }
 .region-skel {
-  background: color-mix(in srgb, var(--color-text-primary, var(--region-ink, #ddd)) 9%, transparent);
-  animation: region-pulse 1.5s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.9; }
+  background: linear-gradient(90deg, var(--skel-base, rgb(120 123 134 / 0.14)) 25%, var(--skel-shine, rgb(120 123 134 / 0.24)) 50%, var(--skel-base, rgb(120 123 134 / 0.14)) 75%);
+  background-size: 220% 100%;
+  animation: firet-shimmer 1.45s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .region-skel {
     animation: none;
-    opacity: 0.6;
+    background: var(--skel-base, rgb(120 123 134 / 0.14));
   }
 }
 </style>
