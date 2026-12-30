@@ -30,7 +30,7 @@ function href(row: StockQuote | MarketGroup) { return 'symbol' in row ? stockPat
 <template>
   <div class="market-table-scroll" tabindex="0" role="region" aria-label="市场行情表格">
     <div v-if="busy && rows.length" class="firet-loading-bar market-table-progress" aria-hidden="true" />
-    <table :aria-busy="busy">
+    <table class="hover-table" :aria-busy="busy">
       <thead><tr><th v-for="[key,label] in headers" :key="key" :aria-sort="sort===key?(descending?'descending':'ascending'):'none'"><button @click="setSort(key)">{{label}} <span v-if="sort===key">{{descending?'↓':'↑'}}</span></button></th></tr></thead>
       <tbody :class="{ 'firet-stale-surface': busy && rows.length }">
         <TableSkeletonRows
@@ -49,5 +49,6 @@ function href(row: StockQuote | MarketGroup) { return 'symbol' in row ? stockPat
   </div>
 </template>
 <style scoped>
-.market-table-scroll{position:relative;overflow:auto;max-width:100%;overscroll-behavior-inline:contain}.market-table-progress{position:sticky;top:0;left:0;z-index:3}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;line-height:18px}th,td{text-align:right;border-bottom:1px solid #787b8628;padding:15px 14px;height:49px;box-sizing:border-box}th{font-weight:400;font-size:12px;height:63px;color:var(--color-text-secondary)}th:first-child,td:first-child{text-align:left;min-width:180px}th button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}td a{font-weight:500;color:inherit;text-decoration:none}td a:hover{color:#2962ff}td small{font-size:12px;color:var(--color-text-secondary)}td:first-child small{display:block;margin-top:4px}tbody tr:hover{background:#787b860c}td{font-variant-numeric:tabular-nums}.positive{color:var(--color-up,#f23645)}.negative{color:var(--color-down,#089981)}.empty{text-align:center;height:160px;color:var(--color-text-secondary)}
+.market-table-scroll{position:relative;overflow:auto;max-width:100%;overscroll-behavior-inline:contain}.market-table-progress{position:sticky;top:0;left:0;z-index:3}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;line-height:18px}th,td{text-align:right;border-bottom:1px solid #787b8628;padding:15px 14px;height:49px;box-sizing:border-box}th{font-weight:400;font-size:12px;height:63px;color:var(--color-text-secondary)}th:first-child,td:first-child{text-align:left;min-width:180px}th button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}td a{font-weight:500;color:inherit;text-decoration:none}td a:hover{color:#2962ff}td small{font-size:12px;color:var(--color-text-secondary)}td:first-child small{display:table;margin-top:4px;padding:2px 6px;border-radius:6px;background:var(--control-hover)}
+tr:is(:hover,:focus-within) td:first-child small{background:#2962ff;color:#fff}td{font-variant-numeric:tabular-nums}.positive{color:var(--color-up,#f23645)}.negative{color:var(--color-down,#089981)}.empty{text-align:center;height:160px;color:var(--color-text-secondary)}
 </style>

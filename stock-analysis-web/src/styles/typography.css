@@ -2,6 +2,7 @@
 @import "@fontsource-variable/geist/index.css";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" source(none);
+@source "../layout/SiteFooter.vue";
 @source "../modules/news";
 @source "../modules/settings/MarketRecoverySwitch.vue";
 @source "../modules/market/StockScreenerPage.vue";
@@ -86,22 +87,7 @@
 .region-view .market-index-panel { font-family: inherit }
 @media (prefers-reduced-motion: reduce) { .region-view :is(button,a) { transition: none } }
 
-/* 高亮向两侧延伸，分隔线与原有文字对齐，保持证券名称和报价的位置。 */
+/* 列表的悬停层与行情表共用全站规则，分隔线保持原宽度。 */
 .detail-list-row {
-  position: relative;
-  isolation: isolate;
   border-bottom: 1px solid color-mix(in srgb, var(--region-muted) 20%, transparent);
 }
-.detail-list-row:is(:hover, :focus-within)::before {
-  content: '';
-  position: absolute;
-  inset: 3px -10px;
-  border-radius: 8px;
-  background: var(--control-hover);
-  pointer-events: none;
-  z-index: -1;
-}
-/* 完整表格保留滚动和首列吸附，只在整行外侧设置圆角。 */
-.detail-data-table tbody tr:is(:hover,:focus-within) > :is(td,th) { background-color: var(--control-hover); }
-.detail-data-table tbody tr > :first-child { border-radius: 8px 0 0 8px; }
-.detail-data-table tbody tr > :last-child { border-radius: 0 8px 8px 0; }

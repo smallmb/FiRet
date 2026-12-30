@@ -15,14 +15,14 @@ const items = computed(() => props.codes.flatMap(code => props.rows.filter(row =
 <template>
   <article class="min-w-0">
     <SectionLink small :title="title" :to="target"/>
-    <table class="mt-5 w-full border-collapse text-left text-sm md:text-base">
+    <table class="hover-table mt-5 [--table-row-inset:-10px] w-full border-collapse text-left text-sm md:text-base">
       <thead class="text-sm text-subtle">
         <tr class="h-10 border-0 border-b border-solid border-subtle/20">
           <th class="font-normal">指标</th><th class="font-normal">阶段</th><th class="text-right font-normal">最新价</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in items" :key="row.code" class="group h-[50px] cursor-pointer border-0 border-solid border-subtle/20 not-last:border-b hover:bg-hovered focus-within:bg-hovered" @click="$emit('select',row.code)">
+        <tr v-for="row in items" :key="row.code" class="group h-[50px] cursor-pointer border-0 border-solid border-subtle/20 not-last:border-b" @click="$emit('select',row.code)">
           <td class="pr-2">
             <Primitive as="button" type="button" class="border-0 bg-transparent p-0 text-left font-sans text-[length:inherit] font-medium text-ink group-hover:text-focus"
               :aria-label="'查看' + row.name + '历史走势'">{{ row.name }}</Primitive>

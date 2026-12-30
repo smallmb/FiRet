@@ -32,7 +32,7 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
 <template>
   <div class="screener-table-wrap">
     <div v-if="busy && items.length" class="firet-loading-bar screener-loading-bar" aria-hidden="true" />
-    <table class="table-hnkhljHP screener-table" :aria-busy="busy" aria-label="中国股票行情与财务数据">
+    <table class="table-hnkhljHP screener-table hover-table" :aria-busy="busy" aria-label="中国股票行情与财务数据">
       <thead>
         <tr class="row-KELY08jD">
           <th v-for="column in columns" :key="column[0]" class="cell-uLlsBC46 cell-hjxvJxl6"

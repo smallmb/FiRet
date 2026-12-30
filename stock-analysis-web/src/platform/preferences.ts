@@ -14,6 +14,7 @@ export interface UserPreferences {
   headerStyle: HeaderStyle
   tabularNums: boolean
   quoteFlash: boolean
+  reducedMotion: boolean
   uiDensity: UiDensity
   defaultMarket: DefaultMarket
 }
@@ -28,6 +29,7 @@ export const DEFAULT_PREFERENCES: Readonly<UserPreferences> = Object.freeze({
   headerStyle: 'solid',
   tabularNums: true,
   quoteFlash: true,
+  reducedMotion: false,
   uiDensity: 'comfortable',
   defaultMarket: 'CN',
 })
@@ -89,6 +91,7 @@ function sanitizePreferences(
       : defaults.headerStyle,
     tabularNums: typeof input.tabularNums === 'boolean' ? input.tabularNums : defaults.tabularNums,
     quoteFlash: typeof input.quoteFlash === 'boolean' ? input.quoteFlash : defaults.quoteFlash,
+    reducedMotion: typeof input.reducedMotion === 'boolean' ? input.reducedMotion : defaults.reducedMotion,
     uiDensity: UI_DENSITIES.has(input.uiDensity as UiDensity)
       ? (input.uiDensity as UiDensity)
       : defaults.uiDensity,
@@ -160,6 +163,13 @@ const state = preferencesScope.run(() => {
     },
   })
 
+  const reducedMotion = computed<boolean>({
+    get: () => preferences.value.reducedMotion,
+    set: value => {
+      preferences.value.reducedMotion = Boolean(value)
+    },
+  })
+
   const uiDensity = computed<UiDensity>({
     get: () => preferences.value.uiDensity,
     set: value => {
@@ -185,6 +195,7 @@ const state = preferencesScope.run(() => {
     headerStyle,
     tabularNums,
     quoteFlash,
+    reducedMotion,
     uiDensity,
     defaultMarket,
   }
@@ -198,6 +209,7 @@ export const priceColorScheme = state.priceColorScheme
 export const headerStyle = state.headerStyle
 export const tabularNums = state.tabularNums
 export const quoteFlash = state.quoteFlash
+export const reducedMotion = state.reducedMotion
 export const uiDensity = state.uiDensity
 export const defaultMarket = state.defaultMarket
 
@@ -226,6 +238,7 @@ export function applyPreferencesToDocument(): void {
   root.setAttribute('data-header-style', prefs.headerStyle)
   root.setAttribute('data-tabular-nums', String(prefs.tabularNums))
   root.setAttribute('data-quote-flash', String(prefs.quoteFlash))
+  root.setAttribute('data-reduced-motion', String(prefs.reducedMotion))
   root.setAttribute('data-density', prefs.uiDensity)
 
   if (typeof window !== 'undefined') {

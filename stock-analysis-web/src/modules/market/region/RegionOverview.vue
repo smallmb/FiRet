@@ -2,7 +2,7 @@
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import '../../../styles/typography.css'
 import '../site/market-china-major-indices.css'
-import RegionFooter from './RegionFooter.vue'
+import SiteFooter from '../../../layout/SiteFooter.vue'
 import SectionLink from '../../../components/ui/SectionLink.vue'
 import MarketSectionTabs from '../MarketSectionTabs.vue'
 import MarketRegionSelector from '../site/MarketRegionSelector.vue'
@@ -50,5 +50,5 @@ onBeforeUnmount(() => observer.disconnect())
       </section>
     </div>
   </main>
-  <RegionFooter/>
+  <SiteFooter/>
 </template>

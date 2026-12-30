@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import { quoteFlash } from '../platform/preferences'
+import { quoteFlash, reducedMotion } from '../platform/preferences'
 import { resolveTickDirection, splitChangedSuffix, type FlashDirection } from '../platform/quote-flash'
 
 const props = withDefaults(defineProps<{
@@ -58,7 +58,7 @@ watch(
       return
     }
 
-    const dir = quoteFlash.value && !prefersReducedMotion()
+    const dir = quoteFlash.value && !reducedMotion.value && !prefersReducedMotion()
       ? resolveTickDirection(prevValue, nextValue)
       : null
 

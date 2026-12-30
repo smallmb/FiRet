@@ -48,6 +48,38 @@ watch(host,(element,_,cleanup)=>{
   let reference:IPriceLine|undefined
   const area=chart.addSeries(AreaSeries,{lineWidth:2,priceLineVisible:false,autoscaleInfoProvider})
   const candles=chart.addSeries(CandlestickSeries,{borderVisible:false,priceLineVisible:false,autoscaleInfoProvider})
+  // 昨收文字和价格分别绘制在图内和右轴，按图表字号计算整块标签的悬停范围。
+  const closeTitle='上个收盘'
+  const fontSize=chart.options().layout.fontSize
+  const titleWidth=fontSize*(closeTitle.length+1)
+  const labelHeight=fontSize*(1+2*2.5/12) // 图表默认字号为 12 像素，上下各留 2.5 像素。
+  let pointer:PointerEvent|undefined
+  let hoverFrame=0
+  function setCloseLine(visible:boolean) {
+    if(reference && reference.options().lineVisible!==visible)reference.applyOptions({lineVisible:visible})
+    if(visible)hovered.value=undefined
+  }
+  function hideCloseLine() {
+    pointer=undefined
+    setCloseLine(false)
+  }
+  const onPointerMove=(event:PointerEvent)=>{
+    if(!reference||event.pointerType==='touch')return hideCloseLine()
+    const bounds=element.getBoundingClientRect()
+    if(event.clientX-bounds.left<chart.timeScale().width()-titleWidth||event.clientX>=bounds.right)return hideCloseLine()
+    pointer=event
+    const closeY=area.priceToCoordinate(reference.options().price)
+    const last=props.rows.at(-1)?.close
+    if(closeY==null||last==null)return hideCloseLine()
+    // 两个价格相近时，图表会把昨收标签移到最新价标签上方或下方。
+    const lastY=area.priceToCoordinate(last)
+    const labelY=lastY!=null && Math.abs(closeY-lastY)<labelHeight
+      ? lastY+(closeY>lastY?labelHeight:-labelHeight) : closeY
+    setCloseLine(Math.abs(event.clientY-bounds.top-labelY)<=labelHeight/2)
+  }
+  element.addEventListener('pointermove',onPointerMove)
+  element.addEventListener('pointerleave',hideCloseLine)
+  element.addEventListener('pointercancel',hideCloseLine)
   const lookup=new Map<number,PricePoint>()
   const theme=ref(0)
   const observer=new MutationObserver(()=>theme.value++)
@@ -70,7 +102,8 @@ watch(host,(element,_,cleanup)=>{
     const color=last==null||base==null||last===base?style.color:last>base?up:down
     if(reference){area.removePriceLine(reference);reference=undefined}
     if(props.session?.previous_close!=null && !props.candles){
-      reference=area.createPriceLine({price:props.session.previous_close,color:'#808080',lineWidth:1,lineStyle:LineStyle.Dotted,title:'上个收盘'})
+      reference=area.createPriceLine({price:props.session.previous_close,color:'#808080',lineWidth:1,lineStyle:LineStyle.Dotted,
+        title:closeTitle,axisLabelVisible:true,lineVisible:false})
     }
     chart.applyOptions({layout:{textColor:style.color},grid:{vertLines:grid,horzLines:grid},timeScale:{
       timeVisible:!!props.session, secondsVisible:false, fixRightEdge:false,
@@ -97,13 +130,18 @@ watch(host,(element,_,cleanup)=>{
     }))
     visibleCount = times.length
     fitTimeline()
+    // 行情自动刷新后，按新坐标重新判断停留在右轴附近的鼠标。
+    if(pointer){
+      cancelAnimationFrame(hoverFrame)
+      hoverFrame=requestAnimationFrame(()=>{if(pointer)onPointerMove(pointer)})
+    }
   },{immediate:true})
   // 跟随十字线定位报价，靠近价格轴时向左展开，离开有效交易点即隐藏。
   chart.subscribeCrosshairMove(({point,time})=>{
     const row=lookup.get(Number(time))
     const width=chart.timeScale().width()
     const height=chart.panes()[0]?.getHeight()??element.clientHeight
-    if(!row||!point||point.x<0||point.x>width||point.y<0||point.y>height){
+    if(reference?.options().lineVisible||!row||!point||point.x<0||point.x>width||point.y<0||point.y>height){
       hovered.value=undefined
       return
     }
@@ -117,7 +155,13 @@ watch(host,(element,_,cleanup)=>{
   const anchor=tag.value!
   const capture=()=>{anchor.href=chart.takeScreenshot().toDataURL('image/png')}
   anchor.addEventListener('click',capture)
-  cleanup(()=>{stop();observer.disconnect();resize.disconnect();anchor.removeEventListener('click',capture);chart.remove()})
+  cleanup(()=>{
+    cancelAnimationFrame(hoverFrame)
+    element.removeEventListener('pointermove',onPointerMove)
+    element.removeEventListener('pointerleave',hideCloseLine)
+    element.removeEventListener('pointercancel',hideCloseLine)
+    stop();observer.disconnect();resize.disconnect();anchor.removeEventListener('click',capture);chart.remove()
+  })
 },{flush:'post'})
 </script>
 <template>

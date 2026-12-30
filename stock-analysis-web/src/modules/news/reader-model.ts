@@ -46,10 +46,16 @@ export function newsParagraphs(summary?:string|null) {
 }
 
 // 仅在标题明确提到关联证券时优先展示主体，其他情况保留全部关联。
+// 资讯只提供沪深北和港股的行情跳转，原文仍保留海外公司名称。
+export function isDomesticNewsSymbol(code: string) {
+  return /^(SSE|SZSE|BSE|HKEX):/.test(code)
+}
+
 export function headlineSymbols(item:ReaderNewsItem) {
-  const matched = item.symbols.filter(({name})=>{
+  const domestic = item.symbols.filter(s => isDomesticNewsSymbol(s.code))
+  const matched = domestic.filter(({name})=>{
     const short = name.replace(/-[A-Z]+$/i,'').replace(/(集团|股份|控股)$/,'')
     return short.length>=2 && item.title.includes(short)
   })
-  return matched.length ? matched : item.symbols
+  return matched.length ? matched : domestic
 }

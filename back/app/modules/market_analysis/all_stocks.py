@@ -20,9 +20,16 @@ from app.modules.fundamentals.models import (
     FinancialReport,
 )
 from app.modules.fundamentals.extensions import CompanyProfile
-from app.modules.instruments.exchange_models import AStockDimension
+from app.modules.instruments.exchange_models import AStockDimension, HKStockDimension
 from app.modules.instruments.instrument_model import InstrumentDimension
-from app.modules.quotes.models import AStockDailyBar, AStockQuote, MainlandIndexDailyBar
+from app.modules.quotes.models import (
+    AStockDailyBar,
+    AStockQuote,
+    HKIndexDailyBar,
+    HKStockDailyBar,
+    HKStockQuote,
+    MainlandIndexDailyBar,
+)
 from app.modules.technical.models import TechnicalIndicator, TechnicalRating
 
 
@@ -201,7 +208,24 @@ RANK_DISPLAY_FIELDS = {
     "oversold": ("RelativeStrengthIndex|14|TimeResolution1D", "RSI,14", 1.0),
 }
 _RANK_SCORE_CACHE_TTL_SECONDS = 300
-_RANK_SCORE_CACHE: dict[tuple[str, str], tuple[float, list[int], dict[int, float]]] = {}
+_RANK_SCORE_CACHE: dict[tuple[str, str, str], tuple[float, list[int], dict[int, float]]] = {}
+
+
+def _normalize_screener_market(market: str | None) -> str:
+    """规范化筛选器市场代码，仅允许中国大陆与香港。"""
+    token = (market or "CN").strip().upper()
+    if token in {"", "CN"}:
+        return "CN"
+    if token in {"HK", "HKEX"}:
+        return "HKEX"
+    raise ValueError("不支持的市场代码，仅支持 CN 或 HKEX")
+
+
+def _market_tables(market: str) -> tuple[Any, Any, Any, Any, str]:
+    """返回对应市场的维度表、最新报价表、个股日线表、基准指数日线表和基准代码。"""
+    if market == "HKEX":
+        return HKStockDimension, HKStockQuote, HKStockDailyBar, HKIndexDailyBar, "HKEX:HSI"
+    return AStockDimension, AStockQuote, AStockDailyBar, MainlandIndexDailyBar, "SSE:000001"
 
 
 def _number(value: Any) -> float | None:
@@ -209,9 +233,9 @@ def _number(value: Any) -> float | None:
     return float(value) if value is not None else None
 
 
-def _quote_trade_date_expression():
+def _quote_trade_date_expression(quote_model: Any = AStockQuote):
     """从来源行情时间提取交易日，确保历史指标与最新报价使用同一时点。"""
-    return func.substr(AStockQuote.as_of, 1, 10).cast(SQLDate)
+    return func.substr(quote_model.as_of, 1, 10).cast(SQLDate)
 
 
 def _quote_trade_date(value: Any) -> date | None:
@@ -315,18 +339,19 @@ def _financial_rank_scores(
     session: Any,
     rank: str,
     search: str | None,
+    dim_model: Any = AStockDimension,
 ) -> tuple[list[int], dict[int, float]]:
     """在完整候选证券集合上计算财务和雇员榜单，避免只给当前页排序。"""
     candidates = select(
-        AStockDimension.code,
+        dim_model.code,
         InstrumentDimension.instrument_id,
     ).join(
         InstrumentDimension,
-        and_(InstrumentDimension.symbol == AStockDimension.symbol, InstrumentDimension.instrument_type == "stock"),
-    ).where(AStockDimension.is_active.is_(True))
+        and_(InstrumentDimension.symbol == dim_model.symbol, InstrumentDimension.instrument_type == "stock"),
+    ).where(dim_model.is_active.is_(True))
     if search and search.strip():
         needle = f"%{search.strip()}%"
-        candidates = candidates.where(or_(AStockDimension.code.ilike(needle), AStockDimension.name.ilike(needle)))
+        candidates = candidates.where(or_(dim_model.code.ilike(needle), dim_model.name.ilike(needle)))
     candidate_rows = session.execute(candidates).all()
     instrument_ids = [instrument_id for _code, instrument_id in candidate_rows]
     if not instrument_ids:
@@ -373,14 +398,14 @@ def _financial_rank_scores(
     return ordered_ids, scores
 
 
-def _rank_cache_key(rank: str, search: str | None) -> tuple[str, str]:
-    """按榜单和搜索词区分短期排序快照。"""
-    return rank, (search or "").strip().casefold()
+def _rank_cache_key(market: str, rank: str, search: str | None) -> tuple[str, str, str]:
+    """按市场、榜单和搜索词区分短期排序快照。"""
+    return market, rank, (search or "").strip().casefold()
 
 
-def _get_rank_score_cache(rank: str, search: str | None) -> tuple[list[int], dict[int, float]] | None:
+def _get_rank_score_cache(market: str, rank: str, search: str | None) -> tuple[list[int], dict[int, float]] | None:
     """返回五分钟内的排序结果，避免翻页或重复点选时重算全市场指标。"""
-    key = _rank_cache_key(rank, search)
+    key = _rank_cache_key(market, rank, search)
     entry = _RANK_SCORE_CACHE.get(key)
     if entry is None:
         return None
@@ -392,6 +417,7 @@ def _get_rank_score_cache(rank: str, search: str | None) -> tuple[list[int], dic
 
 
 def _set_rank_score_cache(
+    market: str,
     rank: str,
     search: str | None,
     instrument_ids: list[int],
@@ -402,126 +428,137 @@ def _set_rank_score_cache(
     expired = [key for key, entry in _RANK_SCORE_CACHE.items() if entry[0] <= now]
     for key in expired:
         _RANK_SCORE_CACHE.pop(key, None)
-    _RANK_SCORE_CACHE[_rank_cache_key(rank, search)] = (
+    _RANK_SCORE_CACHE[_rank_cache_key(market, rank, search)] = (
         now + _RANK_SCORE_CACHE_TTL_SECONDS,
         instrument_ids,
         scores,
     )
 
 
-def _relative_volume_expression():
+def _relative_volume_expression(dim_model: Any = AStockDimension, quote_model: Any = AStockQuote, bar_model: Any = AStockDailyBar):
     """按每只股票的复合索引读取近 45 个自然日成交量均值。"""
-    quote_day = _quote_trade_date_expression()
+    quote_day = _quote_trade_date_expression(quote_model)
     return (
-        select(func.avg(AStockDailyBar.volume))
+        select(func.avg(bar_model.volume))
         .where(
-            AStockDailyBar.symbol == AStockDimension.symbol,
-            AStockDailyBar.adjust_mode == "none",
-            AStockDailyBar.trade_date < quote_day,
-            AStockDailyBar.trade_date >= quote_day - timedelta(days=45),
+            bar_model.symbol == dim_model.symbol,
+            bar_model.adjust_mode == "none",
+            bar_model.trade_date < quote_day,
+            bar_model.trade_date >= quote_day - timedelta(days=45),
         )
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .scalar_subquery()
     )
 
 
-def _volatility_expression():
+def _volatility_expression(dim_model: Any = AStockDimension, quote_model: Any = AStockQuote, bar_model: Any = AStockDailyBar):
     """按每只股票索引读取最近 21 个日收益率，计算年化波动率。"""
-    quote_day = _quote_trade_date_expression()
-    previous_close = func.lag(AStockDailyBar.close).over(order_by=AStockDailyBar.trade_date)
+    quote_day = _quote_trade_date_expression(quote_model)
+    previous_close = func.lag(bar_model.close).over(order_by=bar_model.trade_date)
     recent = (
         select(
-            AStockDailyBar.close.label("close"),
+            bar_model.close.label("close"),
             previous_close.label("previous_close"),
         )
         .where(
-            AStockDailyBar.symbol == AStockDimension.symbol,
-            AStockDailyBar.adjust_mode == "none",
-            AStockDailyBar.trade_date <= quote_day,
-            AStockDailyBar.trade_date >= quote_day - timedelta(days=90),
+            bar_model.symbol == dim_model.symbol,
+            bar_model.adjust_mode == "none",
+            bar_model.trade_date <= quote_day,
+            bar_model.trade_date >= quote_day - timedelta(days=90),
         )
-        .order_by(AStockDailyBar.trade_date.desc())
+        .order_by(bar_model.trade_date.desc())
         .limit(21)
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .subquery("stock_recent_22_bars")
     )
     return (
         select(func.stddev_pop(recent.c.close / func.nullif(recent.c.previous_close, 0) - 1) * sqrt(252))
         .where(recent.c.previous_close.is_not(None))
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .scalar_subquery()
     )
 
 
-def _performance_reference_lateral():
+def _performance_reference_lateral(dim_model: Any = AStockDimension, quote_model: Any = AStockQuote, bar_model: Any = AStockDailyBar):
     """按每只股票的索引读取一年前基准日附近最近的收盘价。"""
-    quote_day = _quote_trade_date_expression()
+    quote_day = _quote_trade_date_expression(quote_model)
     cutoff = quote_day - timedelta(days=365)
     return lateral(
-        select(AStockDailyBar.close.label("close"))
+        select(bar_model.close.label("close"))
         .where(
-            AStockDailyBar.symbol == AStockDimension.symbol,
-            AStockDailyBar.adjust_mode == "none",
-            AStockDailyBar.trade_date <= cutoff,
-            AStockDailyBar.trade_date >= cutoff - timedelta(days=45),
+            bar_model.symbol == dim_model.symbol,
+            bar_model.adjust_mode == "none",
+            bar_model.trade_date <= cutoff,
+            bar_model.trade_date >= cutoff - timedelta(days=45),
         )
-        .order_by(AStockDailyBar.trade_date.desc())
+        .order_by(bar_model.trade_date.desc())
         .limit(1)
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
     ).alias("stock_one_year_reference_close")
 
 
-def _historical_extremes_lateral(days_back: int | None):
+def _historical_extremes_lateral(
+    days_back: int | None,
+    dim_model: Any = AStockDimension,
+    quote_model: Any = AStockQuote,
+    bar_model: Any = AStockDailyBar,
+):
     """按每只股票的索引聚合最高价和最低价，避免对千万行日线全表分组。"""
-    quote_day = _quote_trade_date_expression()
+    quote_day = _quote_trade_date_expression(quote_model)
     statement = select(
-        func.max(AStockDailyBar.high).label("period_high"),
-        func.min(AStockDailyBar.low).label("period_low"),
+        func.max(bar_model.high).label("period_high"),
+        func.min(bar_model.low).label("period_low"),
     ).where(
-        AStockDailyBar.symbol == AStockDimension.symbol,
-        AStockDailyBar.adjust_mode == "none",
-        AStockDailyBar.trade_date <= quote_day,
+        bar_model.symbol == dim_model.symbol,
+        bar_model.adjust_mode == "none",
+        bar_model.trade_date <= quote_day,
     )
     if days_back is not None:
-        statement = statement.where(AStockDailyBar.trade_date >= quote_day - timedelta(days=days_back))
-    return lateral(statement.correlate(AStockDimension, AStockQuote)).alias("stock_historical_extremes")
+        statement = statement.where(bar_model.trade_date >= quote_day - timedelta(days=days_back))
+    return lateral(statement.correlate(dim_model, quote_model)).alias("stock_historical_extremes")
 
 
-def _beta_expression():
-    """按每只股票索引读取约 60 个交易日，与上证综指计算短期贝塔。"""
-    quote_day = _quote_trade_date_expression()
+def _beta_expression(
+    dim_model: Any = AStockDimension,
+    quote_model: Any = AStockQuote,
+    bar_model: Any = AStockDailyBar,
+    index_bar_model: Any = MainlandIndexDailyBar,
+    benchmark_symbol: str = "SSE:000001",
+):
+    """按每只股票索引读取约 60 个交易日，与对应市场基准指数计算短期贝塔。"""
+    quote_day = _quote_trade_date_expression(quote_model)
     cutoff = quote_day - timedelta(days=120)
-    stock_previous = func.lag(AStockDailyBar.close).over(order_by=AStockDailyBar.trade_date)
+    stock_previous = func.lag(bar_model.close).over(order_by=bar_model.trade_date)
     stock_bars = (
         select(
-            AStockDailyBar.trade_date.label("trade_date"),
-            AStockDailyBar.close.label("close"),
+            bar_model.trade_date.label("trade_date"),
+            bar_model.close.label("close"),
             stock_previous.label("previous_close"),
         )
         .where(
-            AStockDailyBar.symbol == AStockDimension.symbol,
-            AStockDailyBar.adjust_mode == "none",
-            AStockDailyBar.trade_date <= quote_day,
-            AStockDailyBar.trade_date >= cutoff,
+            bar_model.symbol == dim_model.symbol,
+            bar_model.adjust_mode == "none",
+            bar_model.trade_date <= quote_day,
+            bar_model.trade_date >= cutoff,
         )
-        .order_by(AStockDailyBar.trade_date.desc())
+        .order_by(bar_model.trade_date.desc())
         .limit(60)
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .subquery("stock_beta_bars")
     )
-    market_previous = func.lag(MainlandIndexDailyBar.close).over(order_by=MainlandIndexDailyBar.trade_date)
+    market_previous = func.lag(index_bar_model.close).over(order_by=index_bar_model.trade_date)
     market_bars = (
         select(
-            MainlandIndexDailyBar.trade_date.label("trade_date"),
-            MainlandIndexDailyBar.close.label("close"),
+            index_bar_model.trade_date.label("trade_date"),
+            index_bar_model.close.label("close"),
             market_previous.label("previous_close"),
         )
         .where(
-            MainlandIndexDailyBar.symbol == "SSE:000001",
-            MainlandIndexDailyBar.trade_date <= quote_day,
-            MainlandIndexDailyBar.trade_date >= cutoff,
+            index_bar_model.symbol == benchmark_symbol,
+            index_bar_model.trade_date <= quote_day,
+            index_bar_model.trade_date >= cutoff,
         )
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .subquery("benchmark_beta_bars")
     )
     stock_return = stock_bars.c.close / func.nullif(stock_bars.c.previous_close, 0) - 1
@@ -531,7 +568,7 @@ def _beta_expression():
         .select_from(stock_bars.join(market_bars, market_bars.c.trade_date == stock_bars.c.trade_date))
         .where(stock_bars.c.previous_close.is_not(None), market_bars.c.previous_close.is_not(None))
         .having(func.count() >= 40)
-        .correlate(AStockDimension, AStockQuote)
+        .correlate(dim_model, quote_model)
         .scalar_subquery()
     )
 
@@ -580,19 +617,20 @@ def _daily_history(
     symbols: list[str],
     category: str,
     quote_dates: dict[str, date],
+    bar_model: Any = AStockDailyBar,
 ) -> dict[str, list[tuple[date, float]]]:
     """按当前页和当前标签读取历史收盘价，避免一次加载全市场历史 K 线。"""
     if not symbols or category not in {"overview", "performance", "valuation"}:
         return {}
     earliest = date.today() - timedelta(days=365 * 10 + 20) if category != "overview" else date.today() - timedelta(days=45)
     rows = session.execute(
-        select(AStockDailyBar.symbol, AStockDailyBar.trade_date, AStockDailyBar.close)
+        select(bar_model.symbol, bar_model.trade_date, bar_model.close)
         .where(
-            AStockDailyBar.symbol.in_(symbols),
-            AStockDailyBar.adjust_mode == "none",
-            AStockDailyBar.trade_date >= earliest,
+            bar_model.symbol.in_(symbols),
+            bar_model.adjust_mode == "none",
+            bar_model.trade_date >= earliest,
         )
-        .order_by(AStockDailyBar.symbol, AStockDailyBar.trade_date)
+        .order_by(bar_model.symbol, bar_model.trade_date)
     ).all()
     history: dict[str, list[tuple[date, float]]] = defaultdict(list)
     for symbol, trade_date, close in rows:
@@ -632,7 +670,7 @@ def _performance_values(history: list[tuple[date, float]], price: float | None) 
     return result
 
 
-def _technical_values(session: Any, instrument_ids: list[int]) -> tuple[dict[int, dict[str, float]], dict[int, dict[str, Any]]]:
+def _technical_values(session: Any, instrument_ids: list[int], quote_model: Any = AStockQuote) -> tuple[dict[int, dict[str, float]], dict[int, dict[str, Any]]]:
     """批量读取当前页已保存的日线指标与综合评级。"""
     if not instrument_ids:
         return {}, {}
@@ -640,13 +678,13 @@ def _technical_values(session: Any, instrument_ids: list[int]) -> tuple[dict[int
         select(TechnicalIndicator.instrument_id, TechnicalIndicator.indicator_code, TechnicalIndicator.value, TechnicalIndicator.as_of)
         .where(
             TechnicalIndicator.instrument_id.in_(instrument_ids),
-            TechnicalIndicator.as_of <= func.substr(AStockQuote.as_of, 1, 10).cast(SQLDate),
+            TechnicalIndicator.as_of <= func.substr(quote_model.as_of, 1, 10).cast(SQLDate),
             TechnicalIndicator.interval == "1D",
             TechnicalIndicator.adjust_mode == "none",
             TechnicalIndicator.as_of >= date.today() - timedelta(days=45),
         )
         .join(InstrumentDimension, InstrumentDimension.instrument_id == TechnicalIndicator.instrument_id)
-        .join(AStockQuote, AStockQuote.symbol == InstrumentDimension.symbol)
+        .join(quote_model, quote_model.symbol == InstrumentDimension.symbol)
         .order_by(TechnicalIndicator.as_of.desc())
     ).all()
     values: dict[int, dict[str, float]] = defaultdict(dict)
@@ -659,13 +697,13 @@ def _technical_values(session: Any, instrument_ids: list[int]) -> tuple[dict[int
         select(TechnicalRating)
         .where(
             TechnicalRating.instrument_id.in_(instrument_ids),
-            TechnicalRating.as_of <= func.substr(AStockQuote.as_of, 1, 10).cast(SQLDate),
+            TechnicalRating.as_of <= func.substr(quote_model.as_of, 1, 10).cast(SQLDate),
             TechnicalRating.interval == "1D",
             TechnicalRating.adjust_mode == "none",
             TechnicalRating.as_of >= date.today() - timedelta(days=45),
         )
         .join(InstrumentDimension, InstrumentDimension.instrument_id == TechnicalRating.instrument_id)
-        .join(AStockQuote, AStockQuote.symbol == InstrumentDimension.symbol)
+        .join(quote_model, quote_model.symbol == InstrumentDimension.symbol)
         .order_by(TechnicalRating.as_of.desc())
     ).scalars().all()
     latest_ratings: dict[int, Any] = {}
@@ -731,6 +769,7 @@ def _dividend_values(session: Any, instrument_ids: list[int], prices: dict[int, 
 
 def get_stock_screener_page(
     *,
+    market: str = "CN",
     rank: str = "all-stocks",
     category: str = "overview",
     search: str | None = None,
@@ -739,7 +778,9 @@ def get_stock_screener_page(
     page: int = 1,
     page_size: int = 100,
 ) -> dict[str, Any]:
-    """按筛选标签分页返回 A 股真实数据和可追溯来源时点。"""
+    """按筛选标签分页返回中国大陆或香港股票真实数据和可追溯来源时点。"""
+    normalized_market = _normalize_screener_market(market)
+    dim_model, quote_model, bar_model, index_bar_model, benchmark_symbol = _market_tables(normalized_market)
     if rank not in RANKS:
         raise ValueError("不支持的中国股票榜单")
     if category not in CATEGORY_FIELDS:
@@ -758,23 +799,23 @@ def get_stock_screener_page(
     )
     statement = (
         select(
-            AStockDimension.symbol,
-            AStockDimension.code,
-            AStockDimension.market,
-            AStockDimension.name,
-            AStockDimension.currency,
-            AStockDimension.sector,
-            AStockDimension.industry,
-            AStockDimension.source.label("dimension_source"),
-            AStockDimension.fetched_at.label("dimension_fetched_at"),
-            AStockQuote.price,
-            AStockQuote.change_percent,
-            AStockQuote.volume,
-            AStockQuote.turnover,
-            AStockQuote.as_of,
-            AStockQuote.provider,
-            AStockQuote.source_api,
-            AStockQuote.fetched_at.label("quote_fetched_at"),
+            dim_model.symbol,
+            dim_model.code,
+            dim_model.market,
+            dim_model.name,
+            dim_model.currency,
+            dim_model.sector,
+            dim_model.industry,
+            dim_model.source.label("dimension_source"),
+            dim_model.fetched_at.label("dimension_fetched_at"),
+            quote_model.price,
+            quote_model.change_percent,
+            quote_model.volume,
+            quote_model.turnover,
+            quote_model.as_of,
+            quote_model.provider,
+            quote_model.source_api,
+            quote_model.fetched_at.label("quote_fetched_at"),
             InstrumentDimension.instrument_id,
             DailyValuation.market_cap,
             DailyValuation.pe_ttm,
@@ -784,10 +825,10 @@ def get_stock_screener_page(
             DailyValuation.total_shares,
             DailyValuation.currency.label("valuation_currency"),
         )
-        .outerjoin(AStockQuote, AStockQuote.symbol == AStockDimension.symbol)
+        .outerjoin(quote_model, quote_model.symbol == dim_model.symbol)
         .outerjoin(
             InstrumentDimension,
-            and_(InstrumentDimension.symbol == AStockDimension.symbol, InstrumentDimension.instrument_type == "stock"),
+            and_(InstrumentDimension.symbol == dim_model.symbol, InstrumentDimension.instrument_type == "stock"),
         )
         .outerjoin(latest_valuation, latest_valuation.c.instrument_id == InstrumentDimension.instrument_id)
         .outerjoin(
@@ -797,17 +838,17 @@ def get_stock_screener_page(
                 DailyValuation.trade_date == latest_valuation.c.trade_date,
             ),
         )
-        .where(AStockDimension.is_active.is_(True))
+        .where(dim_model.is_active.is_(True))
     )
     if search and search.strip():
         needle = f"%{search.strip()}%"
-        statement = statement.where(or_(AStockDimension.code.ilike(needle), AStockDimension.name.ilike(needle)))
+        statement = statement.where(or_(dim_model.code.ilike(needle), dim_model.name.ilike(needle)))
 
     # 榜单规则使用当前已采集行情和估值字段；缺少对应字段的榜单仍可浏览，但不伪造排名。
     if rank == "gainers":
-        statement = statement.where(AStockQuote.change_percent > 0)
+        statement = statement.where(quote_model.change_percent > 0)
     elif rank == "losers":
-        statement = statement.where(AStockQuote.change_percent < 0)
+        statement = statement.where(quote_model.change_percent < 0)
     elif rank in {"large-cap", "small-cap"}:
         statement = statement.where(DailyValuation.market_cap.is_not(None))
     elif rank == "high-dividend":
@@ -816,9 +857,9 @@ def get_stock_screener_page(
     rank_score_expression: Any | None = None
     rank_order = "desc"
     if rank in {"most-expensive", "penny-stocks"}:
-        rank_score_expression = AStockQuote.price
+        rank_score_expression = quote_model.price
         rank_order = "desc" if rank == "most-expensive" else "asc"
-        statement = statement.where(AStockQuote.price.is_not(None))
+        statement = statement.where(quote_model.price.is_not(None))
     elif rank in {"overbought", "oversold"}:
         rank_score_expression = (
             select(TechnicalIndicator.value)
@@ -827,7 +868,7 @@ def get_stock_screener_page(
                 TechnicalIndicator.interval == "1D",
                 TechnicalIndicator.adjust_mode == "none",
                 TechnicalIndicator.indicator_code == "RSI14",
-                TechnicalIndicator.as_of <= _quote_trade_date_expression(),
+                TechnicalIndicator.as_of <= _quote_trade_date_expression(quote_model),
                 TechnicalIndicator.as_of >= date.today() - timedelta(days=45),
             )
             .order_by(TechnicalIndicator.as_of.desc())
@@ -840,25 +881,25 @@ def get_stock_screener_page(
         )
         rank_order = "desc" if rank == "overbought" else "asc"
     elif rank == "unusual-volume":
-        rank_score_expression = AStockQuote.volume / func.nullif(_relative_volume_expression(), 0)
+        rank_score_expression = quote_model.volume / func.nullif(_relative_volume_expression(dim_model, quote_model, bar_model), 0)
         statement = statement.where(rank_score_expression.is_not(None))
     elif rank == "most-volatile":
-        rank_score_expression = _volatility_expression()
+        rank_score_expression = _volatility_expression(dim_model, quote_model, bar_model)
     elif rank == "high-beta":
-        rank_score_expression = _beta_expression()
+        rank_score_expression = _beta_expression(dim_model, quote_model, bar_model, index_bar_model, benchmark_symbol)
     elif rank == "best-performing":
-        reference_close = _performance_reference_lateral()
+        reference_close = _performance_reference_lateral(dim_model, quote_model, bar_model)
         statement = statement.join(reference_close, true())
-        rank_score_expression = (AStockQuote.price / func.nullif(reference_close.c.close, 0) - 1) * 100
+        rank_score_expression = (quote_model.price / func.nullif(reference_close.c.close, 0) - 1) * 100
         statement = statement.where(rank_score_expression.is_not(None))
     elif rank in {"ath", "atl", "52wk-high", "52wk-low"}:
         days_back = 365 if rank.startswith("52wk-") else None
         is_high_rank = rank in {"ath", "52wk-high"}
-        extremes = _historical_extremes_lateral(days_back)
+        extremes = _historical_extremes_lateral(days_back, dim_model, quote_model, bar_model)
         statement = statement.join(extremes, true())
         extreme_value = extremes.c.period_high if is_high_rank else extremes.c.period_low
-        rank_score_expression = AStockQuote.price / func.nullif(extreme_value, 0)
-        statement = statement.where(AStockQuote.price.is_not(None), extreme_value.is_not(None))
+        rank_score_expression = quote_model.price / func.nullif(extreme_value, 0)
+        statement = statement.where(quote_model.price.is_not(None), extreme_value.is_not(None))
         if rank == "ath":
             statement = statement.where(rank_score_expression >= 1)
         elif rank == "atl":
@@ -870,17 +911,17 @@ def get_stock_screener_page(
         rank_order = "desc" if rank in {"ath", "52wk-high"} else "asc"
 
     sort_fields: dict[str, Any] = {
-        "TickerUniversal": AStockDimension.code,
-        "Price": AStockQuote.price,
-        "Change|TimeResolution1D": AStockQuote.change_percent,
-        "Volume|TimeResolution1D": AStockQuote.volume,
+        "TickerUniversal": dim_model.code,
+        "Price": quote_model.price,
+        "Change|TimeResolution1D": quote_model.change_percent,
+        "Volume|TimeResolution1D": quote_model.volume,
         "MarketCap": DailyValuation.market_cap,
         "PriceToEarnings": DailyValuation.pe_ttm,
         "PriceToBook": DailyValuation.pb,
         "PriceToSales": DailyValuation.ps_ttm,
         "DividendsYield|ttm": DailyValuation.dividend_yield_percent,
-        "Sector": AStockDimension.sector,
-        "industry": AStockDimension.industry,
+        "Sector": dim_model.sector,
+        "industry": dim_model.industry,
     }
     financial_code = FINANCIAL_SORT_FIELDS.get(sort)
     if financial_code:
@@ -910,26 +951,26 @@ def get_stock_screener_page(
         order = rank_order
         sort_expression = rank_score_expression
     else:
-        sort_expression = sort_fields.get(sort, AStockDimension.code)
+        sort_expression = sort_fields.get(sort, dim_model.code)
     ordering = sort_expression.desc().nullslast() if order == "desc" else sort_expression.asc().nullslast()
-    statement = statement.order_by(ordering, AStockDimension.code.asc())
+    statement = statement.order_by(ordering, dim_model.code.asc())
 
     with get_session_factory()() as session:
         rank_scores: dict[int, float] = {}
         if rank in FINANCIAL_RANKS:
-            cached_scores = _get_rank_score_cache(rank, search)
+            cached_scores = _get_rank_score_cache(normalized_market, rank, search)
             if cached_scores is None:
-                ranked_ids, rank_scores = _financial_rank_scores(session, rank, search)
-                _set_rank_score_cache(rank, search, ranked_ids, rank_scores)
+                ranked_ids, rank_scores = _financial_rank_scores(session, rank, search, dim_model)
+                _set_rank_score_cache(normalized_market, rank, search, ranked_ids, rank_scores)
             else:
                 ranked_ids, rank_scores = cached_scores
             if rank in {"largest-employers", "highest-profit-per-employee", "highest-revenue-per-employee"} and not rank_scores:
-                notice = "A 股公司员工人数尚未接入本地公司资料，暂时无法计算该榜单。"
+                notice = "公司员工人数尚未接入本地公司资料，暂时无法计算该榜单。"
                 return _unavailable_rank_response(rank, category, page, page_size, notice)
             total = len(ranked_ids)
             page_ids = ranked_ids[(page - 1) * page_size: page * page_size]
         elif rank_score_expression is not None:
-            cached_scores = _get_rank_score_cache(rank, search)
+            cached_scores = _get_rank_score_cache(normalized_market, rank, search)
             if cached_scores is None:
                 rank_score_column = rank_score_expression.label("rank_score")
                 rank_score_order = (
@@ -941,7 +982,7 @@ def get_stock_screener_page(
                     InstrumentDimension.instrument_id,
                     rank_score_column,
                     maintain_column_froms=True,
-                ).order_by(None).order_by(rank_score_order, AStockDimension.code.asc())
+                ).order_by(None).order_by(rank_score_order, dim_model.code.asc())
                 ranked_rows = session.execute(ranked_statement).all()
                 ranked_ids = [instrument_id for instrument_id, score in ranked_rows if instrument_id is not None and score is not None]
                 rank_scores = {
@@ -949,7 +990,7 @@ def get_stock_screener_page(
                     for instrument_id, score in ranked_rows
                     if instrument_id is not None and score is not None
                 }
-                _set_rank_score_cache(rank, search, ranked_ids, rank_scores)
+                _set_rank_score_cache(normalized_market, rank, search, ranked_ids, rank_scores)
             else:
                 ranked_ids, rank_scores = cached_scores
             total = len(ranked_ids)
@@ -997,8 +1038,8 @@ def get_stock_screener_page(
         elif rank in {"highest-revenue", "highest-revenue-per-employee"}:
             requested_metrics.add("revenue")
         financial, latest_report_dates = _financial_history(session, instrument_ids, requested_metrics)
-        history = _daily_history(session, symbols, category, quote_dates)
-        technical, ratings = _technical_values(session, instrument_ids) if category == "technicals" else ({}, {})
+        history = _daily_history(session, symbols, category, quote_dates, bar_model)
+        technical, ratings = _technical_values(session, instrument_ids, quote_model) if category == "technicals" else ({}, {})
         prices = {row["instrument_id"]: _number(row["price"]) for row in rows if row["instrument_id"] is not None}
         dividends = _dividend_values(session, instrument_ids, prices) if category == "dividends" or category == "overview" else {}
         try:
@@ -1008,13 +1049,13 @@ def get_stock_screener_page(
         except Exception:
             logo_urls = {}
         volume_rows = session.execute(
-            select(AStockDailyBar.symbol, AStockDailyBar.trade_date, AStockDailyBar.volume)
+            select(bar_model.symbol, bar_model.trade_date, bar_model.volume)
             .where(
-                AStockDailyBar.symbol.in_(symbols),
-                AStockDailyBar.adjust_mode == "none",
-                AStockDailyBar.trade_date >= date.today() - timedelta(days=45),
+                bar_model.symbol.in_(symbols),
+                bar_model.adjust_mode == "none",
+                bar_model.trade_date >= date.today() - timedelta(days=45),
             )
-            .order_by(AStockDailyBar.symbol, AStockDailyBar.trade_date.desc())
+            .order_by(bar_model.symbol, bar_model.trade_date.desc())
         ).all() if category == "overview" else []
         volume_history: dict[str, list[tuple[date, float]]] = defaultdict(list)
         for symbol, trade_date, volume in volume_rows:

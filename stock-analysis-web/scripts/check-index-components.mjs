@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 // 使用真实行情与浏览器交互验证原生指数页，避免仅构建通过却出现布局或切换回退。
 export async function checkIndexComponents(page, base = 'http://127.0.0.1:5174') {
   const ready = () => page.waitForFunction(() => {
-    const path = new URL(location.hash.slice(1), location.origin).pathname;
-    const name = path.includes('/quotes-') ? 'index-quotes' : 'index-overview';
+    const name = 'index-quotes';
     return !document.querySelector('.route-loading') && document.querySelector(`[data-vue-page="${name}"]`)?.getAttribute('aria-busy') === 'false';
   });
   await page.goto(base + '/#/markets/indices/quotes-cn/'); await ready();
@@ -33,12 +32,9 @@ export async function checkIndexComponents(page, base = 'http://127.0.0.1:5174')
   await page.click('.iq-regions a >> nth=1'); await ready();
   const hk = await page.evaluate(() => [...document.querySelectorAll('[data-rowkey]')].map(n => ({symbol:n.dataset.rowkey, text:n.firstElementChild.textContent})));
   assert.ok(hk.length > 0 && hk.every(n => n.symbol.startsWith('HKEX:') && !/标普|纳斯达克|道琼斯|日经/.test(n.text)));
-  await page.click('.iph-mode-title button'); await page.click('#index-mode-menu a >> nth=0'); await ready();
-  await page.waitForSelector('#china-index-map path');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.io-index-row').length), 6);
-  const mapBefore = await page.evaluate(() => document.querySelector('#china-index-map svg').getAttribute('viewBox'));
-  await page.click('[aria-label="放大地图"]');
-  assert.notEqual(await page.evaluate(() => document.querySelector('#china-index-map svg').getAttribute('viewBox')), mapBefore);
+  // 行情标题只展示文本，旧概览地址应直接进入行情。
+  assert.equal(await page.evaluate(() => document.querySelector('.iph-mode-title')?.textContent.trim()), '行情');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.iph-mode-title button, #index-mode-menu')), false);
   // 通过公共菜单切换主题，再检查新组件、新闻与旧详情页，确保状态跨页一致。
   for (const mode of ['light', 'dark']) {
     await page.click('.js-header-user-menu-button >> nth=0'); await page.click('.replica-account-theme');
@@ -49,13 +45,13 @@ export async function checkIndexComponents(page, base = 'http://127.0.0.1:5174')
         if (document.querySelector('.route-loading')) return false;
         if (path === '/news/') return document.querySelector('#news-overview-page')?.getAttribute('aria-busy') === 'false';
         if (path.startsWith('/symbols/')) return document.querySelector('[data-vue-page="stock"]')?.getAttribute('aria-busy') === 'false' || document.querySelector('.native-page-host')?.getAttribute('aria-busy') === 'false' && document.querySelector('[data-native-page]:not(.preparing)')?.dataset.sourcePath === path;
-        const name = path.includes('/quotes-') ? 'index-quotes' : 'index-overview';
+        const name = 'index-quotes';
         return document.querySelector(`[data-vue-page="${name}"]`)?.getAttribute('aria-busy') === 'false';
       }, path);
       const colors = await page.evaluate(() => {
         const surface = document.querySelector('[data-native-page]:not(.preparing)');
         const root = surface?.shadowRoot || document;
-        const node = root.querySelector('.native-stock-page,.sd-chart-panel,.index-overview-page,.index-quotes-page,#news-overview-page');
+        const node = root.querySelector('.native-stock-page,.sd-chart-panel,.index-quotes-page,#news-overview-page');
         return { body:getComputedStyle(document.body).backgroundColor, panel: node ? getComputedStyle(node).backgroundColor : '',
           sameHeader: window.__indexAudit.header === document.querySelector('[data-site-header]'), sameDocument:window.__indexAudit.origin === performance.timeOrigin };
       });

@@ -3,7 +3,7 @@ import { computed, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { AvatarRoot, AvatarImage, AvatarFallback, Primitive, PopoverRoot, PopoverTrigger, PopoverContent, PopoverPortal } from 'reka-ui'
 import { classificationLink } from '../../stocks/header/header-model'
-import { Star, ChevronDown } from '@lucide/vue'
+import { Star, ChevronDown, ChartCandlestick } from '@lucide/vue'
 import StockDetailTabs from '../../stocks/header/StockDetailTabs.vue'
 import StockHeaderProducts from '../../stocks/header/StockHeaderProducts.vue'
 import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
@@ -53,6 +53,18 @@ const categories = computed(()=> (['sector','industry'] as const).flatMap(field=
 const sign = (n:number) => (n>0?'+':'') + stockNumber(n)
 const activeLabel = computed(()=>props.tabs.find(([key])=>key===props.active)?.[1])
 const nav = ref<HTMLElement>()
+const tabsEnd = ref<HTMLElement>()
+const pinned = ref(false)
+// 与分区胶囊共用停靠位置。监听页签末端，避免报价浮层遮挡仍可操作的页签。
+watch(tabsEnd, (marker, _, cleanup) => {
+  if (!marker) return
+  const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height')) || 64) + 8
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry) pinned.value = !entry.isIntersecting && entry.boundingClientRect.bottom <= top
+  }, { rootMargin: `-${top}px 0px 0px` })
+  observer.observe(marker)
+  cleanup(() => observer.disconnect())
+}, { flush: 'post' })
 // 页签仅在自身容器内移动，不改变正文的垂直滚动位置。
 watch(() => route.fullPath, async () => {
   await nextTick()
@@ -127,4 +139,68 @@ watch(() => route.fullPath, async () => {
       <span :class="key===active?'text-ink':'text-subtle'">{{ label }}</span>
     </RouterLink>
   </nav>
+  <div ref="tabsEnd" aria-hidden="true"></div>
+  <!-- 浮动报价直接读取页头行情，切换图表周期时保持报价口径一致。 -->
+  <aside class="quote-capsule" :class="{ pinned: pinned && price!=null }" :inert="!pinned || price==null" aria-label="浮动行情">
+    <div class="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap font-semibold text-subtle">
+      <AvatarRoot class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-hovered text-xs">
+        <AvatarImage v-if="logo" :src="logo" alt="" class="size-full object-contain"/>
+        <AvatarFallback>{{ title[0] }}</AvatarFallback>
+      </AvatarRoot>
+      <span>{{ code }}</span>
+      <span v-if="status" role="img" :aria-label="states[status]" class="size-2 shrink-0 rounded-full" :class="status==='open'?'bg-fall':'bg-subtle'"/>
+      <span>{{ stockNumber(price) }}<sup v-if="index || (delay && delay>0)" class="ml-0.5 text-[10px] text-lag" aria-label="延时">D</sup>
+        <span class="ml-0.5 text-xs font-normal">{{ index?'POINT':unit }}</span>
+      </span>
+      <span v-if="pct!=null" class="flex gap-2" :class="pct>0?'text-fall':pct<0?'text-rise':'text-subtle'">
+        <span v-if="change!=null">{{ sign(change) }}</span>{{ sign(pct) }}%
+      </span>
+    </div>
+    <RouterLink :to="{path:'/chart/',query:{symbol}}" class="quote-link">
+      <ChartCandlestick :size="16"/>在超级图表上查看
+    </RouterLink>
+  </aside>
 </template>
+<style scoped>
+/* 与页面正文对齐，沿用分区胶囊的半透明背景和上下滑动动画。 */
+.quote-capsule {
+  position: fixed;
+  z-index: 100;
+  top: calc(var(--site-header-height,64px) + 8px);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(1920px, 100% - 80px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid #ebebeb;
+  border-radius: 36px;
+  background: rgb(255 255 255 / 60%);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-72px);
+  pointer-events: none;
+  transition: transform .5s ease-in-out, opacity .5s ease-in-out, visibility .5s;
+}
+.quote-capsule.pinned { opacity: 1; visibility: visible; transform: none; pointer-events: auto }
+.quote-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  height: 28px;
+  padding-inline: 11px;
+  border-radius: 14px;
+  font-size: 14px;
+  background: #222;
+  color: white;
+}
+.quote-link:hover { opacity: .85 }
+:root[data-theme=dark] .quote-capsule { background: rgb(0 0 0 / 60%); border-color: #303030 }
+:root[data-theme=dark] .quote-link { background: #f2f2f2; color: black }
+@media (prefers-reduced-motion: reduce) { .quote-capsule { transition: none } }
+</style>

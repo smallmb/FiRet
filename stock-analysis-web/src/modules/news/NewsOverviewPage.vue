@@ -45,7 +45,7 @@ const groups = computed<Record<GroupKey, Group>>(() => {
     providers.unshift([requested, providerLabels.get(requested) || requested])
   }
   return {
-    market: { id: 'news_markets', title: '市场', tabs: [['all', '全部'], ['stocks', '股票'], ['indices', '指数'], ['bonds', '政府债券'], ['economy', '经济']] },
+    market: { id: 'news_markets', title: '市场', tabs: [['all', '全部'], ['stocks', '股票'], ['indices', '指数'], ['economy', '经济']] },
     activity: { id: 'news_corp_activity', title: '企业活动', tabs: [['all', '全部'], ['press_release', '公司公告'], ['financial_statement', '财务报表'], ['recommendation', '分析师'], ['esg', 'ESG与监管']] },
     source: { id: 'top_providers', title: '顶级供应商', tabs: providers },
   }
@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
   <main id="news-overview-page" data-vue-page="news-overview" class="region-view page-document min-h-screen px-4 pb-24 font-sans sm:px-6 lg:px-10 min-[120rem]:px-24">
     <header class="flex flex-col items-center gap-4 pt-[calc(var(--site-header-height,64px)+48px)] pb-12 text-center lg:pt-[calc(var(--site-header-height,64px)+84px)] lg:pb-16">
       <h1 class="text-[36px]/[44px] font-semibold lg:text-[56px]/[64px]">{{ title }}</h1>
-      <p v-if="!listView" class="text-lg font-normal lg:text-[28px]/[36px]">追踪全球市场动态、公司公告和财经快讯。</p>
+      <p v-if="!listView" class="text-lg font-normal lg:text-[28px]/[36px]">追踪国内市场动态、公司公告和财经快讯。</p>
       <RouterLink v-else to="/news/" class="text-sm"><span class="text-focus">返回新闻首页</span></RouterLink>
     </header>
     <nav v-if="floating && !listView" class="fixed top-[calc(var(--site-header-height,64px)+8px)] left-1/2 z-30 flex -translate-x-1/2 gap-1 rounded-full bg-surface/90 p-2 ring-1 ring-current/20 backdrop-blur-md" aria-label="新闻分区">

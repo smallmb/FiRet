@@ -1,37 +1,27 @@
 <script setup lang="ts">
-import { computed,nextTick,onBeforeUnmount,onMounted,ref,watch } from 'vue'
+import { computed,onBeforeUnmount,onMounted,ref,watch } from 'vue'
 import { useRoute,useRouter } from 'vue-router'
 import { Bot, Moon, Settings, Sun } from '@lucide/vue'
 import { Primitive } from 'reka-ui'
-import HeaderMenus from './HeaderMenus.vue'
 import HeaderSearch from './HeaderSearch.vue'
-import {headerGroups,type HeaderMenu} from './header-data'
+import {type HeaderMenu} from './header-data'
 import { copilotOpen, toggleCopilot } from '../modules/copilot/copilot-state'
 import { colorTheme, toggleColorTheme } from '../platform/theme'
 const route=useRoute(),router=useRouter(),shell=ref<HTMLElement>(),panel=ref<HTMLElement>()
 const activeMenu=computed<HeaderMenu>(()=>route.path.startsWith('/news')?'news':route.path.startsWith('/symbols/')||route.path.startsWith('/markets/stocks-')?'stocks':'markets')
-const openMenu=ref<HeaderMenu>(),group=ref(''),mobile=ref(false),search=ref(false)
-const position=ref({left:'20px',top:'64px'})
-let closing:ReturnType<typeof setTimeout>|undefined,anchor:HTMLElement|undefined,suppressFocus=false
+const mobile=ref(false),search=ref(false)
 const paths:Record<HeaderMenu,string>={markets:'/markets/china/',stocks:'/markets/stocks-china/',news:'/news/'}
-// 菜单的开启、悬停延迟和焦点都由 Vue 状态管理，不再依赖旧 DOM 控制器。
-function cancelClose(){if(closing)clearTimeout(closing)}
-function dismiss(){cancelClose();openMenu.value=undefined;mobile.value=false}
-function closeLater(){cancelClose();closing=setTimeout(()=>{openMenu.value=undefined},220)}
-function positionMenus(){const rect=anchor?.getBoundingClientRect();const width=panel.value?.offsetWidth||760;position.value={left:mobile.value?'8px':`${Math.max(8,Math.min(rect?.left||20,innerWidth-width-8))}px`,top:`${Math.max(64,rect?.bottom||64)}px`}}
-function show(menu:HeaderMenu,event?:Event){cancelClose();const target=event?.currentTarget as HTMLElement|undefined;anchor=target?.closest('li')?.querySelector('a')||target||anchor;if(openMenu.value!==menu){openMenu.value=menu;group.value=headerGroups[menu][0]?.id||''}void nextTick(positionMenus)}
-function toggleMenu(menu:HeaderMenu,event:Event){if(openMenu.value===menu){dismiss();return}show(menu,event)}
+// 三个栏目均直接跳转，窄屏保留一级导航。
+function dismiss(){mobile.value=false}
 function selectTopMenu(event:MouseEvent){const target=event.target as Element|null,link=target?.closest<HTMLAnchorElement>('a[data-main-menu-root-track-id]');if(!link||target?.closest('[role="button"]')||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();dismiss();void router.push(paths[link.dataset.mainMenuRootTrackId as HeaderMenu]||'/')}
-function focusTop(menu:HeaderMenu,event:FocusEvent){if(!suppressFocus && event.target instanceof HTMLAnchorElement)show(menu,event)}
-function topKey(event:KeyboardEvent,menu:HeaderMenu){if(['ArrowDown','Enter',' '].includes(event.key)&&((event.target as HTMLElement).getAttribute('role')==='button'||event.key==='ArrowDown')){event.preventDefault();show(menu,event);void nextTick(()=>panel.value?.querySelector<HTMLElement>('a,button')?.focus())}}
 function menuKey(event:KeyboardEvent){if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;const nodes=[...panel.value?.querySelectorAll<HTMLElement>('a,button')||[]].filter(node=>node.getClientRects().length);if(!nodes.length)return;event.preventDefault();const index=nodes.indexOf(document.activeElement as HTMLElement),next=event.key==='Home'?0:event.key==='End'?nodes.length-1:(index+(event.key==='ArrowDown'?1:-1)+nodes.length)%nodes.length;nodes[next]?.focus()}
-function toggleMobile(){mobile.value=!mobile.value;if(mobile.value){show(activeMenu.value);void nextTick(positionMenus)}else dismiss()}
+function selectMobile(menu:HeaderMenu){dismiss();void router.push(paths[menu])}
 function openSearch(){dismiss();search.value=true}
 function outside(event:PointerEvent){const target=event.target as Node;if(!shell.value?.contains(target)&&!panel.value?.contains(target))dismiss()}
-function globalKey(event:KeyboardEvent){if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openSearch()}else if(event.key==='Escape'){const restore=!!openMenu.value;dismiss();if(restore){suppressFocus=true;anchor?.focus({preventScroll:true});queueMicrotask(()=>{suppressFocus=false})}}}
+function globalKey(event:KeyboardEvent){if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openSearch()}else if(event.key==='Escape'){if(mobile.value)shell.value?.querySelector<HTMLButtonElement>(".tv-header__hamburger-menu")?.focus();dismiss()}}
 watch(()=>route.fullPath,()=>{dismiss();search.value=false})
-onMounted(()=>{document.addEventListener('pointerdown',outside);window.addEventListener('keydown',globalKey);window.addEventListener('resize',positionMenus);window.addEventListener('firet:dismiss-transient-overlays',dismiss)})
-onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',globalKey);window.removeEventListener('resize',positionMenus);window.removeEventListener('firet:dismiss-transient-overlays',dismiss)})
+onMounted(()=>{document.addEventListener('pointerdown',outside);window.addEventListener('keydown',globalKey);window.addEventListener('firet:dismiss-transient-overlays',dismiss)})
+onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',globalKey);window.removeEventListener('firet:dismiss-transient-overlays',dismiss)})
 </script>
 
 <template>
@@ -39,7 +29,7 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 <div class="tv-header tv-header__top js-site-header-container tv-header--sticky" ref="shell" data-site-header @click.capture="selectTopMenu"> <div class="tv-header__backdrop"></div>
 <div class="tv-header__inner">
 <div class="tv-header__area tv-header__area--logo-menu">
-<button :aria-expanded="mobile" aria-haspopup="true" aria-label="打开菜单" @click="toggleMobile" class="tv-header__hamburger-menu js-header-main-menu-mobile-button">
+<button :aria-expanded="mobile" aria-haspopup="true" aria-label="打开菜单" @click="mobile=!mobile" class="tv-header__hamburger-menu js-header-main-menu-mobile-button">
 <svg height="12" viewBox="0 0 18 12" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M0 12h18v-2h-18v2zm0-5h18v-2h-18v2zm0-7v2h18v-2h-18z" fill="currentColor"></path></svg>
 </button>
 <span class="tv-header__logo">
@@ -65,21 +55,12 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 <button aria-label="搜索" class="tv-header-search-container__button tv-header-search-container__button--simple js-header-search-button" @click="openSearch"><svg fill="currentColor" height="28" viewBox="0 0 28 28" width="28" xmlns="http://www.w3.org/2000/svg"><path d="M17.41 18.47a8.18 8.18 0 1 1 1.06-1.06L24 22.94 22.94 24zm1.45-6.29a6.68 6.68 0 1 1-13.36 0 6.68 6.68 0 0 1 13.36 0" fill-rule="evenodd"></path></svg></button>
 </div> </div>
 <nav class="tv-header__area tv-header__area--menu js-header-main-menu">
-<ul class="tv-header__main-menu"> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="0" @mouseenter="show('markets',$event)" @mouseleave="closeLater" @focusin="focusTop('markets',$event)" @keydown="topKey($event,'markets')" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'markets' }">
-<a data-main-menu-root-track-id="markets" :href="'/markets/'">市场<span :aria-expanded="openMenu==='markets'" aria-haspopup="true" aria-label="市场目录" @click.stop.prevent="toggleMenu('markets',$event)" class="tv-header__main-menu-item__chevron" role="button" tabindex="0">
-<svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M3.92 7.83 9 12.29l5.08-4.46-1-1.13L9 10.29l-4.09-3.6-.99 1.14Z" fill="currentColor"></path></svg>
-</span>
-</a>
-</li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="1" @mouseenter="show('stocks',$event)" @mouseleave="closeLater" @focusin="focusTop('stocks',$event)" @keydown="topKey($event,'stocks')" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'stocks' }">
-<a data-main-menu-root-track-id="stocks" :href="'/markets/stocks-china/'">股票<span :aria-expanded="openMenu==='stocks'" aria-haspopup="true" aria-label="产品目录" @click.stop.prevent="toggleMenu('stocks',$event)" class="tv-header__main-menu-item__chevron" role="button" tabindex="0">
-<svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M3.92 7.83 9 12.29l5.08-4.46-1-1.13L9 10.29l-4.09-3.6-.99 1.14Z" fill="currentColor"></path></svg>
-</span>
-</a>
-</li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="2" @mouseenter="show('news',$event)" @mouseleave="closeLater" @focusin="focusTop('news',$event)" @keydown="topKey($event,'news')" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'news' }">
-<a data-main-menu-root-track-id="news" :href="'/news/'">新闻<span :aria-expanded="openMenu==='news'" aria-haspopup="true" aria-label="社区目录" @click.stop.prevent="toggleMenu('news',$event)" class="tv-header__main-menu-item__chevron" role="button" tabindex="0">
-<svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M3.92 7.83 9 12.29l5.08-4.46-1-1.13L9 10.29l-4.09-3.6-.99 1.14Z" fill="currentColor"></path></svg>
-</span>
-</a>
+<ul class="tv-header__main-menu"> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="0" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'markets' }">
+<a data-main-menu-root-track-id="markets" :href="paths.markets">市场</a>
+</li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="1" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'stocks' }">
+<a data-main-menu-root-track-id="stocks" :href="paths.stocks">股票</a>
+</li> <li class="tv-header__main-menu-item" data-main-menu-dropdown-root-index="2" @mouseenter="dismiss" @focusin="dismiss" :class="{ 'tv-header__main-menu-item--highlighted': activeMenu === 'news' }">
+<a data-main-menu-root-track-id="news" :href="paths.news">新闻</a>
 </li> </ul>
 </nav></div>
 </div> <div class="tv-header__area tv-header__area--user">
@@ -106,9 +87,8 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 </div></div>
 
 <Teleport to="body">
-<div v-if="openMenu" ref="panel" class="native-header-panel" :class="{'mobile-header-panel':mobile}" :style="position" data-replica-menu :data-nav-label="openMenu" @mouseenter="cancelClose" @mouseleave="closeLater" @keydown="menuKey">
-<nav v-if="mobile" class="mobile-top-tabs" aria-label="主导航"><button v-for="(label,key) in {markets:'市场',stocks:'股票',news:'新闻'}" :key="key" :aria-pressed="openMenu===key" @click="show(key)">{{label}}</button><button aria-label="关闭菜单" @click="dismiss">×</button></nav>
-<HeaderMenus :menu="openMenu" :group="group" @select="group=$event" @navigate="dismiss"/>
+<div v-if="mobile" ref="panel" class="native-header-panel mobile-header-panel" data-replica-menu @keydown="menuKey">
+<nav class="mobile-top-tabs" aria-label="主导航"><button v-for="(label,key) in {markets:'市场',stocks:'股票',news:'新闻'}" :key="key" :aria-pressed="activeMenu===key" @click="selectMobile(key)">{{label}}</button><button aria-label="关闭菜单" @click="dismiss">×</button></nav>
 </div>
 </Teleport>
 <HeaderSearch v-if="search" @close="search=false"/>
@@ -123,7 +103,7 @@ onBeforeUnmount(()=>{cancelClose();document.removeEventListener('pointerdown',ou
 .ai-entry { color: #5278ff; }
 @media (prefers-reduced-motion: reduce) { .theme-entry, .settings-entry, .ai-entry { transition: none; } }
 /* 公共导航保留既有位置与字阶，所有浮层独立于业务滚动区域。 */
-.tv-header__main-menu-item>a{text-decoration:none!important}.native-header-panel{position:fixed;z-index:1100;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - 72px);overflow:auto;border:1px solid #787b8630;border-radius:12px;background:var(--color-bg-primary,#000);color:var(--color-text-primary);box-shadow:0 10px 40px #0003;font-family:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Arial,sans-serif}.mobile-top-tabs{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #787b8630}.mobile-top-tabs button{padding:8px 14px;background:transparent;color:inherit;border:0;border-radius:20px;font:inherit;cursor:pointer}.mobile-top-tabs button[aria-pressed=true]{background:#787b8630}.mobile-top-tabs button:last-child{margin-left:auto;font-size:24px}.mobile-header-panel{width:calc(100vw - 16px)}button:focus-visible{outline:2px solid #2962ff;outline-offset:2px}@media(min-width:1024px) and (max-width:1279px){.tv-header__area--menu{display:flex!important}.tv-header__hamburger-menu{display:none!important}.tv-header__middle-wrapper{margin-inline:auto!important}.tv-header__middle-content{gap:32px}.tv-header-search-container__button--full{width:180px}.tv-header__main-menu{gap:16px}}
+.tv-header__main-menu-item>a{text-decoration:none!important}.native-header-panel{position:fixed;z-index:1100;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - 72px);overflow:auto;border:1px solid #787b8630;border-radius:12px;background:var(--color-bg-primary,#000);color:var(--color-text-primary);box-shadow:0 10px 40px #0003;font-family:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Arial,sans-serif}.mobile-top-tabs{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #787b8630}.mobile-top-tabs button{padding:8px 14px;background:transparent;color:inherit;border:0;border-radius:20px;font:inherit;cursor:pointer}.mobile-top-tabs button[aria-pressed=true]{background:#787b8630}.mobile-top-tabs button:last-child{margin-left:auto;font-size:24px}.mobile-header-panel{left:8px;top:64px;width:calc(100vw - 16px)}button:focus-visible{outline:2px solid #2962ff;outline-offset:2px}@media(min-width:1024px) and (max-width:1279px){.tv-header__area--menu{display:flex!important}.tv-header__hamburger-menu{display:none!important}.tv-header__middle-wrapper{margin-inline:auto!important}.tv-header__middle-content{gap:32px}.tv-header-search-container__button--full{width:180px}.tv-header__main-menu{gap:16px}}
 /* 页头分栏后根据实际剩余宽度收缩控件，保留主题和助手入口。 */
 @container site-header (max-width: 1100px) {
   .tv-header__inner { width: 100% !important; box-sizing: border-box; padding-inline: 12px !important; }

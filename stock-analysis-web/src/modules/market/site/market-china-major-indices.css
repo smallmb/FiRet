@@ -71,7 +71,6 @@
 .market-index-arrow.next { right: -16px; }
 .market-index-arrow:hover { background: #292929; color: #fff; }
 .market-index-plot-wrap { position: relative; min-width: 0; margin-top: 24px; }
-.market-index-progress { position: absolute; z-index: 5; top: 0; left: 0; right: 0; border-radius: 999px; }
 .market-index-plot { width: 100%; min-height: 0; background: #000; color: #d1d4dc; }
 .page-document[data-theme="light"] .market-index-plot { background: #fff; color: #131722; }
 .market-index-chart-skeleton {

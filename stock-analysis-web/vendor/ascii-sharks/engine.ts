@@ -11,12 +11,15 @@ export class OceanEngine {
     private acc = 0;
     private visible = true;
     private reducedMotion: MediaQueryList;
+    private appReducedMotion = false;
     private resizeObserver: ResizeObserver;
     private intersectionObserver: IntersectionObserver;
     private disposed = false;
     constructor(private canvas: HTMLCanvasElement, sharks?: SharkSpec[]) {
         this.world = new World(sharks);
-        this.renderer = new AsciiRenderer(canvas);
+        const initialTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        this.appReducedMotion = document.documentElement.dataset.reducedMotion === "true";
+        this.renderer = new AsciiRenderer(canvas, initialTheme);
         this.renderer.setFontFamily(getComputedStyle(canvas).fontFamily);
         this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -38,6 +41,20 @@ export class OceanEngine {
         });
         this.schedule();
     }
+    setTheme(theme: "dark" | "light") {
+        this.renderer.setTheme(theme);
+        if (!this.disposed)
+            this.renderer.render(this.world, STEP);
+    }
+    setReducedMotion(enabled: boolean) {
+        if (this.appReducedMotion === enabled)
+            return;
+        this.appReducedMotion = enabled;
+        this.schedule();
+    }
+    private isReducedMotion() {
+        return this.appReducedMotion || this.reducedMotion.matches;
+    }
     destroy() {
         this.disposed = true;
         cancelAnimationFrame(this.raf);
@@ -53,21 +70,31 @@ export class OceanEngine {
         const rect = this.canvas.getBoundingClientRect();
         if (rect.width < 1 || rect.height < 1)
             return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // 限制最大渲染倍率，避免高分屏 2x/3x 下每帧 ASCII 像素填充量暴涨导致掉帧。
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         this.renderer.resize(rect.width, rect.height, dpr);
         this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
         this.renderer.render(this.world, STEP);
     }
     private schedule() {
         cancelAnimationFrame(this.raf);
+        this.raf = 0;
         if (this.disposed || !this.visible)
             return;
+        if (this.isReducedMotion()) {
+            this.world.pointer.active = false;
+            this.renderer.render(this.world, 0);
+            return;
+        }
         this.last = performance.now();
         this.raf = requestAnimationFrame(this.frame);
     }
     private frame = (now: number) => {
-        const frameDelta = Math.min(0.1, (now - this.last) / 1000);
-        const dt = frameDelta * (this.reducedMotion.matches ? 0.7 : 1);
+        if (this.disposed || !this.visible || this.isReducedMotion()) {
+            this.raf = 0;
+            return;
+        }
+        const dt = Math.min(0.1, (now - this.last) / 1000);
         this.last = now;
         this.acc += dt;
         let steps = 0;
@@ -92,6 +119,8 @@ export class OceanEngine {
         return { x, y, inside };
     }
     private onPointerMove = (e: PointerEvent) => {
+        if (this.isReducedMotion())
+            return;
         const { x, y, inside } = this.toLocal(e);
         const p = this.world.pointer;
         p.x = x;
@@ -100,7 +129,7 @@ export class OceanEngine {
     };
     private onPointerDown = (e: PointerEvent) => {
         const { x, y, inside } = this.toLocal(e);
-        if (inside && !this.reducedMotion.matches)
+        if (inside && !this.isReducedMotion())
             this.world.splash(x, y);
     };
     private onPointerLeave = () => {

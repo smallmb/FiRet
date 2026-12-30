@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 import { queries, type Region } from './api'
 
 // 各区块独立请求，切走市场时只取消在途请求、保留已加载缓存，回切即可秒出并静默刷新。
-function resource<T>(load: (market: Region, signal: AbortSignal) => Promise<T>) {
+export function resource<T>(load: (market: Region, signal: AbortSignal) => Promise<T>) {
   const data = shallowRef<T>()
   const error = ref('')
   const busy = ref(true)

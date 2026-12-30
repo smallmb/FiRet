@@ -102,12 +102,72 @@ html[data-tabular-nums="false"] :is(table, td, th, [data-numeric], .tabular-nums
 }
 
 :is(.native-chart,.native-news-flow,#news-overview-page,.instrument-market,.stock-screener-page,.economy-page,.market-directory,.region-view)
-:is(button:not(.save),[role="tab"],[role="option"],.no-card,.drawingbar a,.rightbar a,.article-source,.article-tags a):not(:disabled):is(:hover,:focus-visible) {
+:is(button:not(.save):where(:not(.hover-row,.detail-list-row,.hover-table tbody button)),[role="tab"],[role="option"],.no-card,.drawingbar a,.rightbar a,.article-source,.article-tags a):not(:disabled):is(:hover,:focus-visible) {
   background-color: var(--control-hover);
 }
 :is(.native-chart,.native-news-flow,#news-overview-page,.instrument-market,.stock-screener-page,.economy-page,.market-directory,.region-view)
 :is(button:not(.save),[role="tab"],[role="option"]):not(:disabled):is([aria-pressed=true],[aria-selected=true],.selected) {
   background-color: var(--control-selected);
+}
+
+/* 无单独造型的交互控件使用同一圆角，已指定的胶囊、图标按钮等保持原样。 */
+:where(.native-chart,.native-news-flow,#news-overview-page,.instrument-market,.stock-screener-page,.economy-page,.market-directory,.region-view)
+:where(button,[role="tab"],[role="option"]) {
+  border-radius: 8px;
+}
+
+/* 用独立背景层留出分隔线，避免悬停时改变行高、文本位置或鼠标命中区。 */
+.hover-row, .detail-list-row {
+  position: relative;
+  isolation: isolate;
+}
+.hover-row:not([aria-pressed=true]):is(:hover,:focus-within)::before,
+.detail-list-row:is(:hover,:focus-within)::before {
+  content: '';
+  position: absolute;
+  inset: var(--row-block-inset, 4px) var(--row-inset, -12px);
+  border-radius: 8px;
+  background: var(--control-hover);
+  pointer-events: none;
+  z-index: -1;
+}
+/* 滚动容器内向内留白，不让圆角被裁掉。 */
+.hover-row.inset-row { --row-inset: 4px; }
+
+/* 每格背景在同一高度拼成完整的一行，首列已有的吸附定位优先。 */
+:where(.hover-table,.detail-data-table) tbody :where(td,th) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.hover-table,.detail-data-table) tbody tr:is(:hover,:focus-within) > :is(td,th):not([colspan])::before {
+  content: '';
+  position: absolute;
+  inset-block: 3px;
+  left: var(--cell-start, 0);
+  right: var(--cell-end, -1px);
+  background: var(--control-hover);
+  pointer-events: none;
+  z-index: -1;
+}
+:is(.hover-table,.detail-data-table) tbody tr > :first-child::before {
+  --cell-start: var(--table-row-inset, 0);
+  border-radius: 8px 0 0 8px;
+}
+:is(.hover-table,.detail-data-table) tbody tr > :last-child::before {
+  /* 仅相邻单元格重叠一像素，行尾不增加横向滚动宽度。 */
+  --cell-end: var(--table-row-inset, 0);
+  border-radius: 0 8px 8px 0;
+}
+/* 旧行情样式会在整格填色。仅保留首列的不透明底层，滚动时不会透字。 */
+table.hover-table.table-hnkhljHP tbody tr.listRow:is(:hover,:focus-within) td {
+  background-color: transparent;
+}
+table.hover-table.table-hnkhljHP tbody tr.listRow:is(:hover,:focus-within) td:first-child {
+  background-color: var(--color-bg-primary);
+}
+.hover-table tbody tr:is(:hover,:focus-within) .tickerName-t7nCkzMw {
+  background: #2962ff;
+  color: white;
 }
 
 /* 全站骨架屏扫光、增量刷新进度条与内容淡入过渡，兼容深浅主题与减动效设置。 */
@@ -182,4 +242,25 @@ html[data-tabular-nums="false"] :is(table, td, th, [data-numeric], .tabular-nums
   .firet-fade-leave-active {
     transition: none;
   }
+}
+
+/* 设置中心「减少动画」统一性能优化开关：禁用全站扫光、闪烁与高频过渡动画。 */
+html[data-reduced-motion="true"] .firet-skel {
+  animation: none !important;
+  background: var(--skel-base);
+}
+
+html[data-reduced-motion="true"] .firet-loading-bar::after {
+  animation: none !important;
+  width: 100%;
+  opacity: 0.5;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

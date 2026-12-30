@@ -250,9 +250,9 @@ function inTriangle(px: number, py: number, ax: number, ay: number, bx: number, 
     const pos = d1 > 0 || d2 > 0 || d3 > 0;
     return !(neg && pos);
 }
-export function paintGrid(g: CanvasRenderingContext2D, W: number, H: number, cw: number, ch: number, dpr: number) {
+export function paintGrid(g: CanvasRenderingContext2D, W: number, H: number, cw: number, ch: number, dpr: number, light = false) {
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.strokeStyle = "rgba(255,255,255,0.055)";
+    g.strokeStyle = light ? "rgba(15,23,42,0.055)" : "rgba(255,255,255,0.055)";
     g.lineWidth = 1;
     g.beginPath();
     for (let c = 0; c <= Math.ceil(W / cw); c++) {
@@ -294,6 +294,9 @@ export class AsciiRenderer {
     private sharkDepth = new Float32Array(0);
     private sharkKind = new Uint8Array(0);
     private sharkShadow = new Uint8Array(0);
+    private activeSharkCells = new Int32Array(0);
+    private activeSharkCount = 0;
+    private rgbCache = new Map<number, string>();
     private spine = new Float32Array(SHARK_NODES * 2);
     private arc = new Float32Array(SHARK_NODES);
     private arcTotal = 1;
@@ -306,23 +309,53 @@ export class AsciiRenderer {
     private hitS = 0;
     private hitV = 0;
     private hitDist = 0;
+    private hitHalfW = 0;
+    private glyphBuckets = new Map<string, Array<{ ch: string; x: number; y: number }>>();
     private fishStamp = new Uint32Array(0);
     private frameId = 0;
     private fishBuckets: number[][] = FISH_ALPHAS.map(() => []);
     private fishStyles = FISH_ALPHAS.map((a) => `rgba(230,238,255,${a})`);
-    constructor(private canvas: HTMLCanvasElement) {
+    private light = false;
+    constructor(private canvas: HTMLCanvasElement, theme: "dark" | "light" = "dark") {
         const ctx = canvas.getContext("2d", { alpha: false });
         if (!ctx)
             throw new Error("2D canvas unavailable");
         this.ctx = ctx;
         this.bg = document.createElement("canvas");
-        for (let c = 0; c < DOT_RGB.length; c++) {
-            const [r, g, b] = DOT_RGB[c];
+        this.light = theme === "light";
+        this.rebuildPalette();
+    }
+    setTheme(theme: "dark" | "light") {
+        const next = theme === "light";
+        if (next === this.light)
+            return;
+        this.light = next;
+        this.rebuildPalette();
+        if (this.width > 0 && this.height > 0)
+            this.paintBackground();
+    }
+    private rebuildPalette() {
+        this.dotStyles = [];
+        const dotRgb: [number, number, number][] = this.light
+            ? [
+                [41, 98, 255],
+                [8, 153, 129],
+                [220, 50, 47],
+                [71, 85, 105],
+                [41, 98, 255],
+            ]
+            : DOT_RGB;
+        const alphaScale = this.light ? 0.55 : 1;
+        for (let c = 0; c < dotRgb.length; c++) {
+            const [r, g, b] = dotRgb[c];
             for (let l = 0; l < ALPHA_LEVELS; l++) {
-                const a = (DOT_BASE_ALPHA[c] * (l + 1)) / ALPHA_LEVELS;
+                const a = (DOT_BASE_ALPHA[c] * alphaScale * (l + 1)) / ALPHA_LEVELS;
                 this.dotStyles.push(`rgba(${r},${g},${b},${a.toFixed(3)})`);
             }
         }
+        this.fishStyles = FISH_ALPHAS.map((a) =>
+            this.light ? `rgba(30,41,59,${(a * 0.58).toFixed(3)})` : `rgba(230,238,255,${a})`,
+        );
     }
     get cellWidth() {
         return this.cw;
@@ -364,6 +397,7 @@ export class AsciiRenderer {
             this.sharkDepth = new Float32Array(n);
             this.sharkKind = new Uint8Array(n);
             this.sharkShadow = new Uint8Array(n);
+            this.activeSharkCells = new Int32Array(n);
             this.fishStamp = new Uint32Array(n);
         }
         for (let i = 0; i < n; i++) {
@@ -381,9 +415,9 @@ export class AsciiRenderer {
             return;
         const { width: W, height: H, dpr, cw, ch } = this;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.fillStyle = "#000";
+        g.fillStyle = this.light ? "#ffffff" : "#000000";
         g.fillRect(0, 0, W, H);
-        paintGrid(g, W, H, cw, ch, dpr);
+        paintGrid(g, W, H, cw, ch, dpr, this.light);
     }
     render(world: World, dt: number) {
         const { ctx, dpr, cols, ch } = this;
@@ -512,6 +546,7 @@ export class AsciiRenderer {
         const shape = this.shape;
         const w = shape.halfWidth(s) * L;
         this.hitDist = a;
+        this.hitHalfW = w;
         this.hitS = s;
         this.hitV = a * bestSign;
         const head = this.shape.head;
@@ -598,9 +633,11 @@ export class AsciiRenderer {
         return false;
     }
     private rasterizeSharks(sharks: Shark[], t: number) {
-        const { sharkFlag, sharkShade, sharkKey, sharkDepth, sharkKind, sharkShadow, spine, arc, cw, ch, cols, rows } = this;
+        const { sharkFlag, sharkShade, sharkKey, sharkDepth, sharkKind, sharkShadow, activeSharkCells, spine, arc, cw, ch, cols, rows } = this;
         sharkFlag.fill(0);
         sharkShadow.fill(0);
+        let activeCount = 0;
+        const cellDiag = Math.hypot(cw, ch);
         for (const sh of sharks) {
             const L = sh.length;
             const N = SHARK_NODES;
@@ -652,7 +689,7 @@ export class AsciiRenderer {
             const r1 = Math.min(rows - 1, Math.floor((maxY + reach) / ch));
             if (c0 > c1 || r0 > r1)
                 continue;
-            const skipBeyond = reach + Math.hypot(cw, ch);
+            const skipBeyond = Math.max(this.finTipLeft, this.finTipRight, L * 0.22) + cellDiag;
             const shadowDc = Math.round((L * 0.035) / cw) + 1;
             const shadowDr = Math.round((L * 0.02) / ch) + 1;
             for (let r = r0; r <= r1; r++) {
@@ -666,15 +703,23 @@ export class AsciiRenderer {
                     const shade = this.hitShade;
                     const s = this.hitS;
                     const v = this.hitV;
-                    let hits = centerHit ? 1 : 0;
-                    for (let k = 0; k < SUBSAMPLES.length; k += 2) {
-                        if (this.sampleShark(x + SUBSAMPLES[k] * cw, y + SUBSAMPLES[k + 1] * ch, L))
-                            hits++;
+                    let hits: number;
+                    if (centerHit && flag === FLAG_BODY && this.hitDist + cellDiag * 0.55 < this.hitHalfW) {
+                        hits = 5;
+                    }
+                    else {
+                        hits = centerHit ? 1 : 0;
+                        for (let k = 0; k < SUBSAMPLES.length; k += 2) {
+                            if (this.sampleShark(x + SUBSAMPLES[k] * cw, y + SUBSAMPLES[k + 1] * ch, L))
+                                hits++;
+                        }
                     }
                     if (hits === 0)
                         continue;
                     const coverage = hits / 5;
                     const i = r * cols + c;
+                    if (sharkFlag[i] === 0)
+                        activeSharkCells[activeCount++] = i;
                     const key = (hash3(Math.round(s * 52), Math.round(v / (cw * 0.9)), sh.id) * 4294967295) >>> 0;
                     sharkKey[i] = key;
                     sharkDepth[i] = sh.depth;
@@ -695,11 +740,37 @@ export class AsciiRenderer {
                 }
             }
         }
+        this.activeSharkCount = activeCount;
+    }
+    private cachedRgb(r: number, g: number, b: number) {
+        const qr = (r & 0xfc);
+        const qg = (g & 0xfc);
+        const qb = (b & 0xfc);
+        const k = (qr << 16) | (qg << 8) | qb;
+        let style = this.rgbCache.get(k);
+        if (!style) {
+            style = `rgb(${qr},${qg},${qb})`;
+            this.rgbCache.set(k, style);
+        }
+        return style;
+    }
+    private pushGlyph(color: string, ch: string, x: number, y: number) {
+        let bucket = this.glyphBuckets.get(color);
+        if (!bucket) {
+            bucket = [];
+            this.glyphBuckets.set(color, bucket);
+        }
+        bucket.push({ ch, x, y });
     }
     private drawSharks(t: number) {
-        const { ctx, cols, rows, cw, ch, sharkFlag, sharkShade, sharkKey, sharkDepth, sharkKind } = this;
-        const n = cols * rows;
-        for (let i = 0; i < n; i++) {
+        const { ctx, cols, cw, ch, sharkFlag, sharkShade, sharkKey, sharkDepth, sharkKind, activeSharkCells, activeSharkCount } = this;
+        if (activeSharkCount === 0)
+            return;
+        for (const bucket of this.glyphBuckets.values())
+            bucket.length = 0;
+        let lastRectStyle = "";
+        for (let idx = 0; idx < activeSharkCount; idx++) {
+            const i = activeSharkCells[idx];
             const flag = sharkFlag[i];
             if (!flag)
                 continue;
@@ -707,6 +778,8 @@ export class AsciiRenderer {
             const row = (i / cols) | 0;
             const x = col * cw;
             const y = row * ch;
+            const cx = x + cw / 2;
+            const cy = y + ch / 2 + 1;
             const key = sharkKey[i];
             const shade = sharkShade[i];
             const dim = 0.7 + 0.3 * sharkDepth[i];
@@ -715,53 +788,90 @@ export class AsciiRenderer {
             const roll = hash3(key, tick, 7);
             if (flag === FLAG_EDGE) {
                 const set = shade >= 0.5 ? EDGE_HEAVY : EDGE_LIGHT;
-                const g = (70 + shade * 80) * dim;
-                ctx.fillStyle =
-                    roll < 0.07
-                        ? ACCENTS[key % ACCENTS.length]
-                        : `rgb(${Math.round(g * tr)},${Math.round(g * tg)},${Math.min(255, Math.round(g * tb + 6))})`;
-                ctx.fillText(set[(key >>> 8) % set.length], x + cw / 2, y + ch / 2 + 1);
+                let edgeColor: string;
+                if (this.light) {
+                    const g = Math.max(40, Math.min(200, Math.round((205 - shade * 110) * (1.15 - 0.15 * sharkDepth[i]))));
+                    edgeColor =
+                        roll < 0.07
+                            ? ACCENTS[key % ACCENTS.length]
+                            : this.cachedRgb(g, g + 4, Math.min(230, g + 14));
+                }
+                else {
+                    const g = (70 + shade * 80) * dim;
+                    edgeColor =
+                        roll < 0.07
+                            ? ACCENTS[key % ACCENTS.length]
+                            : this.cachedRgb(Math.round(g * tr), Math.round(g * tg), Math.min(255, Math.round(g * tb + 6)));
+                }
+                this.pushGlyph(edgeColor, set[(key >>> 8) % set.length], cx, cy);
                 continue;
             }
             let level: number;
             let glyph: string;
             if (flag === FLAG_RIDGE) {
-                level = 226;
+                level = this.light ? 38 : 226;
                 glyph = RIDGE_GLYPHS[(key >>> 8) % RIDGE_GLYPHS.length];
             }
             else if (flag === FLAG_EYE) {
-                level = 12;
+                level = this.light ? 235 : 12;
                 glyph = "o";
             }
             else if (flag === FLAG_MARK) {
-                level = 24 + shade * 22;
+                level = this.light ? 198 - shade * 30 : 24 + shade * 22;
                 glyph = MARK_GLYPHS[(key >>> 8) % MARK_GLYPHS.length];
             }
             else if (flag === FLAG_FIN) {
-                level = 40 + shade * 120;
+                level = this.light ? 215 - shade * 95 : 40 + shade * 120;
                 glyph = FIN_GLYPHS[(key >>> 8) % FIN_GLYPHS.length];
             }
             else {
-                level = 46 + shade * 160;
+                level = this.light ? 220 - shade * 140 : 46 + shade * 160;
                 const jitter = ((key >>> 4) % 3) - 1;
                 glyph = SKIN_RAMP[clamp(Math.floor((1 - shade) * 8.99) + jitter, 0, SKIN_RAMP.length - 1)];
             }
-            level *= dim;
-            ctx.fillStyle = `rgb(${Math.min(255, Math.round(level * tr))},${Math.min(255, Math.round(level * tg))},${Math.min(255, Math.round(level * tb + 4))})`;
+            let rectStyle: string;
+            if (this.light) {
+                const l = clamp(level * (1.12 - 0.12 * sharkDepth[i]), 24, 240);
+                rectStyle = this.cachedRgb(
+                    Math.min(248, Math.round(l * (0.94 + 0.06 * tr))),
+                    Math.min(250, Math.round(l * (0.95 + 0.05 * tg))),
+                    Math.min(255, Math.round(l * (0.98 + 0.04 * tb) + 4)),
+                );
+            }
+            else {
+                level *= dim;
+                rectStyle = this.cachedRgb(
+                    Math.min(255, Math.round(level * tr)),
+                    Math.min(255, Math.round(level * tg)),
+                    Math.min(255, Math.round(level * tb + 4)),
+                );
+            }
+            if (rectStyle !== lastRectStyle) {
+                ctx.fillStyle = rectStyle;
+                lastRectStyle = rectStyle;
+            }
             ctx.fillRect(x + 1, y + 1, cw - 1, ch - 1);
             let color: string;
             if (flag === FLAG_EYE)
-                color = "#9aa0ad";
+                color = this.light ? "#1e293b" : "#9aa0ad";
             else if (flag === FLAG_MARK)
-                color = `rgb(${Math.round(70 * tr)},${Math.round(70 * tg)},${Math.round(70 * tb)})`;
+                color = this.light ? "#475569" : this.cachedRgb(Math.round(70 * tr), Math.round(70 * tg), Math.round(70 * tb));
             else if (roll < 0.09)
                 color = ACCENTS[key % ACCENTS.length];
             else if (roll < 0.13)
-                color = "#ffffff";
+                color = this.light ? "#0f172a" : "#ffffff";
             else
-                color = shade > 0.55 ? "#0e0f13" : "#1b1d24";
+                color = this.light ? (shade > 0.55 ? "#f8fafc" : "#1e293b") : (shade > 0.55 ? "#0e0f13" : "#1b1d24");
+            this.pushGlyph(color, glyph, cx, cy);
+        }
+        for (const [color, bucket] of this.glyphBuckets) {
+            if (bucket.length === 0)
+                continue;
             ctx.fillStyle = color;
-            ctx.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
+            for (let k = 0; k < bucket.length; k++) {
+                const item = bucket[k];
+                ctx.fillText(item.ch, item.x, item.y);
+            }
         }
     }
     private markFish(world: World) {

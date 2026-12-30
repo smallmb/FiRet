@@ -619,6 +619,7 @@ def stock_quotes(symbols: str = Query(min_length=1, max_length=5000)) -> dict[st
 
 @router.get("/market/stocks/screener")
 def stock_screener(
+    market: str = Query(default="CN", max_length=16),
     rank: str = Query(default="all-stocks", max_length=48),
     category: str = Query(default="overview", max_length=32),
     search: str | None = Query(default=None, max_length=100),
@@ -627,11 +628,12 @@ def stock_screener(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=100, ge=1, le=200),
 ) -> dict[str, Any]:
-    """分页读取中国股票筛选表；行情、估值和基本面仍由各自业务存储提供。"""
+    """分页读取中国大陆或中国香港股票筛选表；行情、估值和基本面仍由各自业务存储提供。"""
     from app.modules.market_analysis.all_stocks import get_stock_screener_page
 
     try:
         return get_stock_screener_page(
+            market=market,
             rank=rank,
             category=category,
             search=search,

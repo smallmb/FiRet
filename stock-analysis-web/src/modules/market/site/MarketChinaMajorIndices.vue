@@ -26,7 +26,7 @@ const sharedBarsCache = new Map<string, PreparedBars>()
 <script setup lang="ts">
 
 import { Primitive, ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
-import { ChartArea, ChartCandlestick, CodeXml, Maximize, Minimize, ChevronRight } from '@lucide/vue'
+import { ChartArea, ChartCandlestick, Maximize, Minimize, ChevronRight } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import {
   AreaSeries,
@@ -682,7 +682,6 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="market-index-plot-wrap">
-      <div v-if="chartBusy" class="firet-loading-bar market-index-progress" aria-hidden="true" />
       <div ref="chartHost" class="market-index-plot h-[260px] md:h-[318px]" :aria-label="`${selected?.quote?.name || selected?.definition.name || '指数'} ${period}走势`" role="img" />
       <Transition name="firet-fade">
         <div v-if="chartBusy && noBars" class="market-index-chart-skeleton" role="status" aria-label="正在加载走势图">
@@ -708,11 +707,6 @@ onBeforeUnmount(() => {
         </ToggleGroupItem>
       </ToggleGroupRoot>
       <div class="ml-auto flex items-center gap-3" role="group" aria-label="图表操作">
-        <a href="https://cn.tradingview.com/widget-docs/widgets/charts/symbol-overview/"
-          target="_blank" rel="noopener noreferrer" aria-label="获取图表插件"
-          class="grid size-10 place-items-center rounded-lg border border-solid border-subtle/30 hover:bg-hovered">
-          <CodeXml :size="22" :stroke-width="1.25" />
-        </a>
         <ToggleGroupRoot type="single" :model-value="chartStyle" aria-label="图表类型" @update:model-value="selectStyle"
           class="flex h-10 items-center gap-0.5 rounded-lg bg-hovered p-0.5">
           <ToggleGroupItem :data-cursor-hint="style === 'area' ? '面积图' : 'K线图'" :aria-description="style === 'area' ? '面积图' : 'K线图'" v-for="style in (['area','candles'] as const)" :key="style" :value="style"

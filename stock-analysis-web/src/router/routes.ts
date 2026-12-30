@@ -14,14 +14,13 @@ export const routes: RouteRecordRaw[] = [
       name: 'market-china-region',
       component: () => import('../modules/market/MarketRegionRoute.vue'),
     },
-    { path: '/markets/indices/', name: 'index-overview', component: () => import('../modules/market/IndexOverviewPage.vue') },
     // 指数行情整组由 Vue 直接管理数据列、排序、地区导航和请求生命周期。
     {
       path: '/markets/indices/quotes-:region(cn|hk)/',
       name: 'index-quotes',
       component: () => import('../modules/market/IndexQuotesPage.vue'),
     },
-    { path: '/markets/indices/quotes-major/', alias: '/markets/indices/quotes-all/', redirect: to => ({ path: to.query.market === 'HKEX' ? '/markets/indices/quotes-hk/' : '/markets/indices/quotes-cn/', query: to.query }) },
+    { path: '/markets/indices/quotes-major/', alias: ['/markets/indices/quotes-all/', '/markets/indices/', '/markets/indices/index.html'], redirect: to => ({ path: to.query.market === 'HKEX' ? '/markets/indices/quotes-hk/' : '/markets/indices/quotes-cn/', query: to.query }) },
     ...newsRoutes,
     // 股票排行与筛选共享后端分页接口。
     {

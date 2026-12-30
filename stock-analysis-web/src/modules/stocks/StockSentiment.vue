@@ -176,7 +176,7 @@ onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort(); 
           <!-- 沿用 shadcn-vue 邮件列表的上下两行与时间布局，主题和选中态使用本项目变量。 -->
           <div class="events">
             <Primitive v-for="e in result.events" :key="e.id" as="button" :aria-pressed="active.id===e.id"
-              class="event" @click="selected=e.id">
+              class="event hover-row inset-row" @click="selected=e.id">
               <span class="metadata">
                 <span :class="tone(e.label)">● {{ e.label }}</span>{{ e.kind }}
                 <span v-if="e.reports>1">{{ e.reports }} 篇</span>
@@ -317,8 +317,8 @@ onUnmounted(() => { clearInterval(timer); pending?.abort(); inference?.abort(); 
 .sentiment .tabs :deep(button) { height:100%;color:var(--region-muted);font-size:15px }
 .sentiment .tabs :deep(button[data-state=active]) { background:transparent!important;box-shadow:inset 0 -2px var(--region-ink);color:var(--region-ink);font-weight:600 }
 .events { max-height:520px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--control-selected) transparent }
-.sentiment .event { display:block;width:100%;text-align:left;padding:16px;border-bottom:1px solid var(--line);border-radius:0 }
-.sentiment button.event:hover,.sentiment .refresh:hover { background:var(--region-hover) }
+.sentiment .event { display:block;width:100%;text-align:left;padding:16px;border-bottom:1px solid var(--line);border-radius:8px }
+.sentiment .refresh:hover { background:var(--region-hover) }
 .sentiment button.event[aria-pressed=true] { background:var(--region-hover);box-shadow:inset 3px 0 var(--region-focus) }
 .metadata { font-size:12px;line-height:18px;gap:8px }
 .metadata time { margin-left:auto;font-variant-numeric:tabular-nums }

@@ -21,6 +21,7 @@ export interface ScreenerStock {
 }
 
 export interface ScreenerQuery {
+  market?: 'CN' | 'HKEX'
   rank: string
   category: string
   page: number

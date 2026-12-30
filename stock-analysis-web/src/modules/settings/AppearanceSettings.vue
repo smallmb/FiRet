@@ -18,6 +18,7 @@ import {
   preferences,
   priceColorScheme,
   quoteFlash,
+  reducedMotion,
   resetPreferences,
   resolvedTheme,
   tabularNums,
@@ -82,6 +83,7 @@ const isDefault = computed(() => {
     && current.headerStyle === DEFAULT_PREFERENCES.headerStyle
     && current.tabularNums === DEFAULT_PREFERENCES.tabularNums
     && current.quoteFlash === DEFAULT_PREFERENCES.quoteFlash
+    && current.reducedMotion === DEFAULT_PREFERENCES.reducedMotion
     && current.uiDensity === DEFAULT_PREFERENCES.uiDensity
     && current.defaultMarket === DEFAULT_PREFERENCES.defaultMarket
   )
@@ -283,6 +285,34 @@ function stepDemo(delta: number) {
               {{ option.label }}
             </RadioGroupItem>
           </RadioGroupRoot>
+        </div>
+      </div>
+    </section>
+
+    <section class="pref-card" aria-labelledby="pref-perf-heading">
+      <div class="card-head">
+        <div>
+          <h3 id="pref-perf-heading">性能优化</h3>
+          <p>在低功耗设备、远程桌面或长时间多标签盯盘时降低 CPU / GPU 占用。</p>
+        </div>
+      </div>
+
+      <div class="pref-rows">
+        <div class="pref-row">
+          <div class="row-copy">
+            <Label for="pref-reduced-motion" class="row-title">减少动画</Label>
+            <small>
+              统一关闭或暂停首页动态鲨鱼背景、行情数字闪烁、骨架屏扫光及页面过渡动效（默认关闭）。
+            </small>
+          </div>
+          <SwitchRoot
+            id="pref-reduced-motion"
+            v-model="reducedMotion"
+            class="pref-switch"
+            aria-label="减少动画"
+          >
+            <SwitchThumb class="pref-switch-thumb" />
+          </SwitchRoot>
         </div>
       </div>
     </section>

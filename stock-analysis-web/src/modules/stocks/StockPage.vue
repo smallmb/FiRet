@@ -15,7 +15,7 @@ import DetailHeader from '../instruments/detail/DetailHeader.vue'
 import PeerComparison from '../instruments/detail/PeerComparison.vue'
 import DetailChart from '../instruments/detail/DetailChart.vue'
 import { sessionPoints, useHistory } from '../instruments/detail/useHistory'
-import RegionFooter from '../market/region/RegionFooter.vue'
+import SiteFooter from '../../layout/SiteFooter.vue'
 import SkeletonBlock from '../../components/ui/SkeletonBlock.vue'
 import { useCopilotInstrument } from '../copilot/copilot-state'
 
@@ -131,5 +131,5 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer);document.removeEven
       </template>
     </div>
   </main>
-  <RegionFooter/>
+  <SiteFooter/>
 </template>

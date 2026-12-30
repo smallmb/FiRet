@@ -1,15 +1,24 @@
-<!-- 原有页脚供已迁移页面复用，链接由公共外壳接管。 -->
+<script setup lang="ts">
+import '../styles/typography.css'
+import { Globe } from '@lucide/vue'
+
+// 所有页面共用同一套品牌、语言和声明排版。
+const notices = [
+  "本项目仅用于学习与演示，不构成投资建议。页面行情、财务及资讯数据可能来自第三方或公开来源，也可能为静态快照或模拟数据；具体来源与更新时间以页面实际标注为准。",
+  "第三方数据、开源组件及引用素材的权利归各自权利人所有，获取、使用、展示与传播须遵守相关许可；未经许可不得复制或再分发。",
+  "本项目原创代码、文档及独立开发成果的著作权归项目开发者所有；第三方名称、商标及公开资料的权利归各自权利人所有。"
+]
+</script>
 <template>
-<footer class="tv-footer js-footer" data-nosnippet="">
-<div class="js-promo-footer-init-ssr" data-props-id="msDUlf" data-render-mode="legacy">
-<div class="root-s9vf589d"><hr aria-hidden="true" class="separator-s9vf589d"/>
-<div class="container-s9vf589d">
-<div class="content-s9vf589d">
-<div>
-<div class="logoSocials-s9vf589d">
-<div class="logoBadge-s9vf589d"><a aria-label="FiReT 首页" class="logoWrapper-s9vf589d" :href="'/'"><span class="logo-s9vf589d"></span></a><span class="badge-dXJTUcBn badge-x4UVZabM medium-x4UVZabM hasChildren-x4UVZabM"><span class="content-x4UVZabM"><span class="label-dXJTUcBn">人类制造<span aria-hidden="true" class="icon-dXJTUcBn"></span></span></span></span></div></div>
-<div class="copyrightContainer-s9vf589d"><button class="lightButton-kjRfTlfx withStartSlot-kjRfTlfx withEndSlot-kjRfTlfx secondary-IeQwPjcZ gray-IeQwPjcZ xsmall-kjRfTlfx typography-regular14px-kjRfTlfx" style="--ui-lib-light-button-content-max-lines:1"><span class="slot-kjRfTlfx"><span aria-hidden="true" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.77 1.1a8.06 8.06 0 0 1 2.46 0c.42.9.85 2.13 1.17 3.53a8 8 0 0 1-4.8 0c.32-1.4.75-2.64 1.17-3.54Zm-1.21.28c-1.07.34-2.03.9-2.85 1.62a8 8 0 0 0 1.95 1.27c.25-1.08.57-2.07.9-2.89Zm-1.11 3.9A9 9 0 0 1 3 3.7a7.97 7.97 0 0 0 0 10.58 9 9 0 0 1 2.45-1.56c-.23-1.2-.37-2.47-.37-3.73 0-1.26.14-2.54.37-3.73Zm.21 8.45c-.71.33-1.37.76-1.95 1.27a7.99 7.99 0 0 0 2.85 1.62 20.9 20.9 0 0 1-.9-2.9Zm2.1 3.18c-.4-.9-.84-2.14-1.16-3.54a8 8 0 0 1 4.8 0c-.32 1.4-.75 2.64-1.17 3.54a8.06 8.06 0 0 1-2.46 0Zm3.68-.29A7.99 7.99 0 0 0 14.3 15a8.01 8.01 0 0 0-1.95-1.27 20.91 20.91 0 0 1-.9 2.89Zm1.11-3.9A9 9 0 0 1 15 14.3a7.97 7.97 0 0 0 0-10.58 9 9 0 0 1-2.45 1.56c.23 1.2.37 2.47.37 3.73 0 1.26-.14 2.54-.37 3.73Zm-.95-7.1a9 9 0 0 1-5.2 0C6.2 6.7 6.08 7.86 6.08 9c0 1.14.12 2.3.32 3.38a9 9 0 0 1 5.2 0c.2-1.08.32-2.24.32-3.38 0-1.14-.12-2.3-.32-3.38Zm.74-1.35A8 8 0 0 0 14.29 3a7.99 7.99 0 0 0-2.85-1.62c.33.82.65 1.81.9 2.9ZM9 0a9 9 0 1 0 0 18A9 9 0 0 0 9 0Z" fill="currentColor" fill-rule="evenodd"></path></svg></span></span><span class="content-kjRfTlfx nowrap-kjRfTlfx apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text" data-overflow-tooltip-text="简体中文"><span class="ellipsisContainer-kjRfTlfx">简体中文</span></span><span aria-hidden="true" class="caret-kjRfTlfx" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="m4.67 7.38.66-.76L9 9.84l3.67-3.22.66.76L9 11.16 4.67 7.38Z" fill="currentColor"></path></svg></span></button><p class="copyright-s9vf589d"><span>本项目仅用于学习与演示，不构成投资建议。页面行情、财务及资讯数据可能来自第三方或公开来源，也可能为静态快照或模拟数据；具体来源与更新时间以页面实际标注为准。</span><span>第三方数据、开源组件及引用素材的权利归各自权利人所有，获取、使用、展示与传播须遵守相关许可；未经许可不得复制或再分发。</span><span>本项目原创代码、文档及独立开发成果的著作权归项目开发者所有。页面结构与视觉参考交易视界公开页面；相关名称、商标及原始内容权利归各自权利人。本项目与交易视界无关联或背书。</span></p></div></div></div>
-<div class="backgroundImage-s9vf589d"></div>
-<div class="pepeLauncher-s9vf589d"></div></div></div></div>
-</footer>
+  <footer data-nosnippet class="region-view border-0 border-t border-solid border-subtle/20 bg-surface font-sans text-subtle">
+    <div class="mx-auto max-w-[2000px] px-4 py-10 md:px-8 xl:px-10">
+      <div class="mb-6 flex items-center justify-between">
+        <RouterLink to="/" aria-label="FiReT 首页" class="text-2xl font-bold"><span class="text-ink">FiReT</span></RouterLink>
+        <span class="inline-flex items-center gap-2 text-sm"><Globe :size="16"/>简体中文</span>
+      </div>
+      <div class="grid gap-2 text-xs leading-5">
+        <p v-for="notice in notices" :key="notice">{{ notice }}</p>
+      </div>
+    </div>
+  </footer>
 </template>

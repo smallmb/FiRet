@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { newsRoutes } from './news-routes'
-import { newsDate } from './reader-model'
+import { isDomesticNewsSymbol, newsDate } from './reader-model'
 import { isNewsPayload, isVisibleMarketNews, newsMarketCategory } from './news-rules'
 
 // 直接解析业务入口，避免新闻流再次落回旧模板。
 describe('新闻路由和展示口径', () => {
   const router = createRouter({ history: createMemoryHistory(), routes: newsRoutes })
+  it('新闻行情入口只保留沪深北和港股', () => {
+    expect(['SSE:601398', 'SZSE:002594', 'BSE:920001', 'HKEX:00700'].every(isDomesticNewsSymbol)).toBe(true)
+    expect(['NYSE:IBM', 'NASDAQ:AAPL', 'FX:USDCNY', 'TVC:CN10Y'].some(isDomesticNewsSymbol)).toBe(false)
+  })
   it('保留历史收藏与分类地址', () => {
     expect(router.resolve('/news-flow/index.html?article=rss-89').name).toBe('news-flow')
     expect(router.resolve('/markets/currencies/news/').name).toBeUndefined()

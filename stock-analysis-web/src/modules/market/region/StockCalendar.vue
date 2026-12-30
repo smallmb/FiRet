@@ -24,7 +24,7 @@ const eps = (value: number | null) => value == null ? '—' : value.toLocaleStri
         <RouterLink v-for="row in group" :key="row.symbol + ('report_period' in row ? row.report_period : '')"
           :to="stockPath(row.symbol) + (reports ? 'financials-overview/' : '')"
 
-          class="flex min-h-20 items-center gap-3 border-0 border-b border-solid border-subtle/20 py-3 hover:bg-hovered">
+          class="hover-row group flex min-h-20 items-center gap-3 border-0 border-b border-solid border-subtle/20 py-3">
           <time :datetime="dateOf(row)" class="w-14 shrink-0 rounded-md bg-hovered py-1 text-center text-xs">
             {{ dateOf(row).slice(0,4) }}<br>{{ dateOf(row).slice(5) }}
           </time>

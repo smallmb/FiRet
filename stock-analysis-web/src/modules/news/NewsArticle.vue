@@ -6,7 +6,7 @@ import { Primitive } from 'reka-ui'
 import StockAvatar from '../market/region/StockAvatar.vue'
 import { getPageQuote, getPageBars } from '../stocks/stock-page-api'
 import type { ReaderNewsItem } from './reader-types'
-import { newsDate,readerArticle,safeNewsUrl,headlineSymbols,newsParagraphs } from './reader-model'
+import { isDomesticNewsSymbol,newsDate,readerArticle,safeNewsUrl,headlineSymbols,newsParagraphs } from './reader-model'
 import ArticleSegments from './ArticleSegments.vue'
 import NewsRelatedChart from './NewsRelatedChart.vue'
 import NewsIcon from './NewsIcon.vue'
@@ -34,6 +34,8 @@ const published = computed(()=>{
   if (props.item.publication_precision==='date') return day
   return day+' GMT+8 '+stamp.toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 })
+// 保持原有顺序，侧栏采用首个可查看行情的国内证券。
+const chartSymbol = computed(() => props.item.symbols.find(s => isDomesticNewsSymbol(s.code)))
 const subjects = computed(()=>headlineSymbols(props.item))
 const changes = ref<Record<string,number>>({})
 watch(()=>props.item, (_,__,cleanup)=>{
@@ -85,7 +87,7 @@ onMounted(()=>heading.value?.focus({preventScroll:true}))
     </div>
     <div class="article-layout">
       <main class="article-main">
-        <div v-if="item.symbols.length" class="article-symbols">
+        <div v-if="subjects.length" class="article-symbols">
           <Primitive :data-cursor-hint="s.name" :aria-description="s.name" v-for="s in subjects" :key="s.code" :aria-label="s.name" as="button" @click="$emit('symbol',s.code)"
             class="inline-flex items-center gap-1.5 hover:brightness-125">
             <StockAvatar :symbol="s.code" :name="s.name" :src="s.logo_url" class="grid size-[18px] place-items-center bg-surface text-xs"/>
@@ -104,8 +106,8 @@ onMounted(()=>heading.value?.focus({preventScroll:true}))
         <p v-if="article?.copyright" class="article-copyright">{{ article.copyright }}</p><p v-if="article?.is_summary" class="article-copyright">摘要</p>
         <a v-if="safeNewsUrl(item.url)&&article?.show_source_link!==false" class="article-source w-fit items-center gap-2 hover:bg-hovered" :href="safeNewsUrl(item.url)" target="_blank" rel="noopener noreferrer">阅读更多来自{{ item.publisher }} <ArrowUpRight class="inline-block align-middle" :size="16" aria-hidden="true" /></a>
       </main>
-      <aside v-if="!fullscreen" class="article-sidebar" aria-label="文章相关信息"><NewsRelatedChart v-if="item.symbols[0]" :symbol="item.symbols[0]"/><section class="article-latest"><h3><RouterLink to="/news-flow/">最新消息 <ChevronRight class="inline-block align-middle" :size="16" aria-hidden="true" /></RouterLink></h3><div class="article-story-list"><button v-for="story in (latest||[]).filter(s=>s.id!==item.id).slice(0,15)" :key="story.id" @click="$emit('select',story.id)"><small>{{ story.publisher }}</small><span>{{ story.title }}</span></button><p v-if="!latest?.length" class="article-muted">暂无其他新闻</p></div></section></aside>
-      <footer v-if="!fullscreen" class="article-related"><h3><RouterLink :to="providerFlow">来自{{ item.publisher }}的更多新闻 <ChevronRight class="inline-block align-middle" :size="16" aria-hidden="true" /></RouterLink></h3><div class="article-story-list"><button v-for="story in related||[]" :key="story.id" @click="$emit('select',story.id)"><small>{{ newsDate(story.published_at,false,story.publication_precision==='date') }}</small><span>{{ story.title }}</span></button><p v-if="!related?.length" class="article-muted">暂无该来源的其他新闻</p></div></footer>
+      <aside v-if="!fullscreen" class="article-sidebar" aria-label="文章相关信息"><NewsRelatedChart v-if="chartSymbol" :symbol="chartSymbol"/><section class="article-latest"><h3><RouterLink to="/news-flow/">最新消息 <ChevronRight class="inline-block align-middle" :size="16" aria-hidden="true" /></RouterLink></h3><div class="article-story-list"><button class="hover-row" v-for="story in (latest||[]).filter(s=>s.id!==item.id).slice(0,15)" :key="story.id" @click="$emit('select',story.id)"><small>{{ story.publisher }}</small><span>{{ story.title }}</span></button><p v-if="!latest?.length" class="article-muted">暂无其他新闻</p></div></section></aside>
+      <footer v-if="!fullscreen" class="article-related"><h3><RouterLink :to="providerFlow">来自{{ item.publisher }}的更多新闻 <ChevronRight class="inline-block align-middle" :size="16" aria-hidden="true" /></RouterLink></h3><div class="article-story-list"><button class="hover-row" v-for="story in related||[]" :key="story.id" @click="$emit('select',story.id)"><small>{{ newsDate(story.published_at,false,story.publication_precision==='date') }}</small><span>{{ story.title }}</span></button><p v-if="!related?.length" class="article-muted">暂无该来源的其他新闻</p></div></footer>
     </div>
   </article>
 </template>

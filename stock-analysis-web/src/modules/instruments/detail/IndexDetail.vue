@@ -11,7 +11,7 @@ import IndexTechnicals from './IndexTechnicals.vue'
 import IndexNews from './IndexNews.vue'
 import IndexMembers from './IndexMembers.vue'
 import DetailSeasonals from './DetailSeasonals.vue'
-import RegionFooter from '../../market/region/RegionFooter.vue'
+import SiteFooter from '../../../layout/SiteFooter.vue'
 import BreadthPanel from '../../market/region/BreadthPanel.vue'
 import type { Breadth } from '../../market/region/api'
 import SectionLink from '../../../components/ui/SectionLink.vue'
@@ -131,5 +131,5 @@ onBeforeUnmount(()=>{controller.abort();clearInterval(timer)})
       </div>
     </div>
   </main>
-  <RegionFooter/>
+  <SiteFooter/>
 </template>

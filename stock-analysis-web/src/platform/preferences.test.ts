@@ -165,6 +165,7 @@ describe('全局界面偏好设置 (preferences)', () => {
       headerStyle: 'solid',
       tabularNums: true,
       quoteFlash: true,
+      reducedMotion: false,
       uiDensity: 'comfortable',
       defaultMarket: 'CN',
     })
@@ -184,6 +185,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     expect(env.attrs.get('data-header-style')).toBe('solid')
     expect(env.attrs.get('data-tabular-nums')).toBe('true')
     expect(env.attrs.get('data-quote-flash')).toBe('true')
+    expect(env.attrs.get('data-reduced-motion')).toBe('false')
     expect(env.attrs.get('data-density')).toBe('comfortable')
     expect(env.events).toContain('firet:preferences-change')
   })
@@ -251,6 +253,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     mod.headerStyle.value = 'glass'
     mod.tabularNums.value = false
     mod.quoteFlash.value = false
+    mod.reducedMotion.value = true
     mod.uiDensity.value = 'compact'
     mod.defaultMarket.value = 'HKEX'
     mod.priceColorScheme.value = 'intl'
@@ -259,6 +262,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     expect(env.attrs.get('data-header-style')).toBe('glass')
     expect(env.attrs.get('data-tabular-nums')).toBe('false')
     expect(env.attrs.get('data-quote-flash')).toBe('false')
+    expect(env.attrs.get('data-reduced-motion')).toBe('true')
     expect(env.attrs.get('data-density')).toBe('compact')
     expect(mod.defaultMarket.value).toBe('HKEX')
 
@@ -272,6 +276,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     expect(env.attrs.get('data-header-style')).toBe('solid')
     expect(env.attrs.get('data-tabular-nums')).toBe('true')
     expect(env.attrs.get('data-quote-flash')).toBe('true')
+    expect(env.attrs.get('data-reduced-motion')).toBe('false')
     expect(env.attrs.get('data-density')).toBe('comfortable')
   })
 
@@ -293,6 +298,7 @@ describe('全局界面偏好设置 (preferences)', () => {
       headerStyle: 'solid',
       tabularNums: true,
       quoteFlash: true,
+      reducedMotion: false,
       uiDensity: 'comfortable',
       defaultMarket: 'CN',
     })

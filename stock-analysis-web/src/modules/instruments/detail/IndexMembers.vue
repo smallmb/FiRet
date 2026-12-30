@@ -80,7 +80,7 @@ watch(()=>filtered.value.length,n=>{page.value=Math.min(page.value,Math.max(1,Ma
         </tr></thead>
         <tbody>
           <tr v-for="item in visible" :key="item.symbol" class="group [&>*]:border-0 [&>*]:border-b [&>*]:border-solid [&>*]:border-subtle/15 [&_td]:px-2 [&_td]:py-2">
-            <td class="sticky left-0 bg-surface text-left group-hover:bg-hovered group-focus-within:bg-hovered">
+            <td class="sticky left-0 bg-surface text-left">
               <MemberLink :item="item"/>
             </td>
             <td v-if="!legacy">{{ stockAmount(item.market_cap) }} <small v-if="item.market_cap!=null">{{ item.valuation_currency }}</small></td>

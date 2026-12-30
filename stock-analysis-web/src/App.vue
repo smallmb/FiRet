@@ -24,7 +24,8 @@ const header = ref<HTMLElement | null>(null)
 const navigating = ref(false)
 const error = ref('')
 const copilotMounted = ref(false)
-const solidHeader = computed(() => headerStyle.value === 'solid' && route.path !== '/')
+const isHome = computed(() => route.path === '/')
+const solidHeader = computed(() => headerStyle.value === 'solid' && !isHome.value)
 const copilotContext = computed<CopilotContext>(() => {
   if (activeChartContext.value) return activeChartContext.value
   const detail = route.params.symbol ? detailIdentity(String(route.params.symbol), route.query) : null
@@ -129,7 +130,6 @@ onBeforeUnmount(() => {
 
 <template>
   <link v-for="href in stylesheets" :key="href" rel="stylesheet" :href="href" />
-  <link v-if="route.path === '/'" rel="stylesheet" href="/assets/5c2891a14941f40e-28205.79739589c2a5f5bd4bf4.css" />
   <div class="app-shell" :class="{ 'copilot-resizing': copilotResizing }"
     :style="{ '--copilot-split-width': copilotSplitWidth + 'px' }">
     <!-- 全站复用原有公共导航，首页也使用同一套字体与控件。 -->
@@ -250,8 +250,7 @@ onBeforeUnmount(() => {
 .theme-dark.news-theme .site-header-container a { color: #ddd; }
 .news-theme .site-header-container .tv-header__main-menu-item--highlighted > a { color: #2962ff; }
 .route-content { min-height: 100dvh; }
-.route-loading { position: fixed; top: var(--site-header-height, 64px); left: 0; right: 0; height: 2px; z-index: 1001; background: #2962ff; animation: route-pulse 1s ease-in-out infinite; }
-@keyframes route-pulse { 50% { opacity: .35; } }
-@media(prefers-reduced-motion:reduce) { .route-loading { animation: none; } }
+/* 保留读屏加载提示，切换页面时不显示进度条。 */
+.route-loading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .shell-error { position: fixed; top: calc(var(--site-header-height, 64px) + 12px); inset-inline: 16px; z-index: 1002; margin: 0; padding: 12px 24px; background: var(--color-bg-primary, #fff); color: #f23645; }
 </style>

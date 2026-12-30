@@ -9,7 +9,7 @@ for (const entry of ['/', '/#/markets/china/', '/#/news-flow/']) {
     const news = replica.locator('.tv-header__main-menu-item > a[data-main-menu-root-track-id="news"]')
     const market = replica.locator('.tv-header__main-menu-item > a[data-main-menu-root-track-id="markets"]')
     const panel = replica.locator('[data-replica-menu="新闻"]')
-    const marketPanel = replica.locator('[data-replica-menu="市场"]')
+    const marketPanel = replica.locator('[data-nav-label="markets"]')
 
     await expect(page.locator('html')).toHaveAttribute('data-replica-interactions-ready', 'true')
     await news.hover()
@@ -41,15 +41,9 @@ for (const entry of ['/', '/#/markets/china/', '/#/news-flow/']) {
 
     await market.hover()
     await expect(panel).not.toBeVisible()
-    await expect(marketPanel.locator('.categories-Omz_X2q6 a.menuItem-Omz_X2q6').filter({ hasText: '新闻' })).toHaveCount(0)
-    await marketPanel.locator('.categories-Omz_X2q6 a.menuItem-Omz_X2q6').filter({ hasText: '全球市场' }).hover()
-    await expect(marketPanel.locator('.subcategories-Omz_X2q6 a[href="/markets/indices/"]')).toHaveText(/指数/)
-    await expect(marketPanel.locator('.subcategories-Omz_X2q6 a[href="/markets/world-economy/"]')).toHaveText(/世界经济/)
-    for (const category of ['全球市场', '国家/地区']) {
-      await marketPanel.locator('.categories-Omz_X2q6 a.menuItem-Omz_X2q6').filter({ hasText: category }).hover()
-      await expect(marketPanel).toHaveAttribute('data-replica-state', `variant:${category}`)
-      await expect(marketPanel.locator('.categories-Omz_X2q6 a.menuItem-Omz_X2q6').filter({ hasText: '新闻' })).toHaveCount(0)
-    }
+    await expect(marketPanel).toHaveCount(0)
+    await expect(market).toHaveAttribute('href', '/markets/china/')
+    await expect(market.locator('[aria-haspopup]')).toHaveCount(0)
 
     // 键盘聚焦也应展开新闻，Escape 关闭后同步展开状态。
     await news.focus()
@@ -89,7 +83,7 @@ test('首页展示鲨鱼主视觉并通过入口进入市场内容', async ({ pa
   await page.goto('/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
 
-  await expect.poll(async () => replica.getAttribute('data-page-title')).toContain('交易视界')
+  await expect.poll(async () => replica.getAttribute('data-page-title')).toContain('FiReT')
   await expect.poll(async () => page.locator('[data-native-page]:not(.preparing)').evaluate(
     (element: HTMLElement) => element.dataset.sourcePath,
   )).toBe('/')
@@ -109,7 +103,7 @@ test('中国市场页面可直达、刷新并沿用原页面内容', async ({ pa
 
   await expect.poll(async () => page.locator('[data-native-page]:not(.preparing)').evaluate(
     (element: HTMLElement) => element.dataset.pageTitle,
-  )).toBe('今日金融市场：中国 — 交易视界')
+  )).toBe('中国大陆市场 — FiReT')
   await expect.poll(async () => page.locator('[data-native-page]:not(.preparing)').evaluate(
     (element: HTMLElement) => element.dataset.sourcePath,
   )).toBe('/markets/china/')
