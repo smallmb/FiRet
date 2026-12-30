@@ -14,12 +14,18 @@ const props = defineProps<{
   total: number
   busy: boolean
   message: string
+  market?: 'CN' | 'HKEX'
 }>()
 const emit = defineEmits<{ sort: [field: string] }>()
+const currencyCode = computed(() => props.market === 'HKEX' ? 'HKD' : 'CNY')
 const leftAligned = (kind: string) => ['text', 'period', 'rating'].includes(kind)
 const columnAligns = computed<('left' | 'right')[]>(() =>
   props.columns.map(column => (leftAligned(column[3]) ? 'left' : 'right')),
 )
+function headerLabel(column: ScreenerColumn): string {
+  const [, title, , kind] = column
+  return ['price', 'currency', 'money'].includes(kind) ? `${title} (${currencyCode.value})` : title
+}
 
 // 按本次列集合格式化一次，避免在模板中反复转换数值。
 const rows = computed(() => props.items.map(item => ({ item, cells: props.columns.slice(1).map(column => ({
@@ -44,10 +50,10 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
             @keydown.enter.prevent="emit('sort', column[0])" @keydown.space.prevent="emit('sort', column[0])">
             <div class="cellWrapper-AGA4CHdX" :class="leftAligned(column[3]) ? 'left-AGA4CHdX' : 'right-AGA4CHdX'">
               <div class="headCellTitle-LSzeNK_2" :class="leftAligned(column[3]) ? 'left-LSzeNK_2' : 'right-LSzeNK_2'">
-                <div class="upperLine-LSzeNK_2 upperLineThreeLine-LSzeNK_2">{{ column[1] }}
+                <div class="upperLine-LSzeNK_2 upperLineThreeLine-LSzeNK_2">{{ headerLabel(column) }}
                   <span v-if="column[0] === 'TickerUniversal'" class="screener-count">
                     <SkeletonBlock v-if="busy && !items.length" inline width="34px" height="12px" radius="4px" />
-                    <template v-else>{{ total }}</template>
+                    <template v-else>{{ total.toLocaleString('en-US') }}</template>
                   </span>
                   <span v-if="sort === column[0]" aria-hidden="true">{{ order === 'asc' ? ' ↑' : ' ↓' }}</span>
                 </div>
@@ -87,8 +93,8 @@ const rows = computed(() => props.items.map(item => ({ item, cells: props.column
               <div v-if="cell.column[3] === 'rating' && cell.text !== '—'" class="container-qpkmsax8"
                 :class="cell.text.includes('买') ? 'strong_buy-qpkmsax8' : cell.text.includes('卖') ? 'strong_sell-qpkmsax8' : 'neutral-qpkmsax8'">{{ cell.text }}</div>
               <span v-else-if="cell.color" :class="Number(cell.value) > 0 ? 'positive-zZRMXAIr' : Number(cell.value) < 0 ? 'negative-zZRMXAIr' : ''"><FlashNumber :value="typeof cell.value === 'number' ? cell.value : null" :text="cell.text" :identity="`${item.symbol}:${cell.column[0]}`" mode="tint" /></span>
-              <template v-else-if="cell.column[0] === 'close'"><FlashNumber :value="typeof cell.value === 'number' ? cell.value : null" :text="cell.text" :identity="item.symbol" /><span v-if="cell.unit" class="currency-_W710Gzb"> {{ cell.unit }}</span></template>
-              <template v-else>{{ cell.text }}<span v-if="cell.unit" class="currency-_W710Gzb"> {{ cell.unit }}</span></template>
+              <template v-else-if="cell.column[0] === 'Price'"><FlashNumber :value="typeof cell.value === 'number' ? cell.value : null" :text="cell.text" :identity="item.symbol" /></template>
+              <template v-else>{{ cell.text }}</template>
             </td>
           </tr>
         </template>

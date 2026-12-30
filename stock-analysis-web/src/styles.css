@@ -272,3 +272,74 @@ html[data-reduced-motion="true"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Reka UI DropdownMenuPortal 挂载在 body 下，使用全局唯一类名提供深浅主题不透明底板。 */
+.firet-overview-menu {
+  z-index: 6010;
+  min-width: 196px;
+  padding: 6px;
+  background: var(--color-bg-primary, var(--region-bg, #fff));
+  color: var(--color-text-primary, var(--region-ink, #131722));
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, var(--region-ink, #131722)) 14%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+}
+
+html[data-theme="dark"] .firet-overview-menu {
+  background: #161922;
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+
+.firet-overview-menu img {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.firet-overview-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  text-decoration: none;
+  outline: none;
+}
+
+.firet-overview-menu a:is([aria-current], [data-highlighted], :hover) {
+  background: var(--control-hover, var(--region-hover, #f0f0f0));
+}
+
+.firet-select-item,
+.fin-select-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.firet-select-item[data-highlighted],
+.fin-select-item[data-highlighted] {
+  background: var(--control-hover, var(--region-hover, #f0f0f0));
+}
+
+.firet-select-item[data-disabled] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.firet-select-check,
+.fin-select-check {
+  margin-left: auto;
+  color: #2962ff;
+}

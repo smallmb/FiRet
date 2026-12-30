@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ChevronRight, ChevronLeft, X, Maximize } from '@lucide/vue'
+import { Check, ChevronRight, ChevronLeft, X, Maximize } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getNewsArticle } from './api'
 import { useNewsFeed } from './useNewsFeed'
-import { Primitive } from 'reka-ui'
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger, Primitive } from 'reka-ui'
 import '../../styles/typography.css'
 import type { ReaderNewsItem } from './reader-types'
 import { collapseDuplicateNews } from './duplicate-stories'
@@ -21,7 +21,7 @@ const route = useRoute(), router = useRouter()
 const kinds = Object.keys(FILTER_NAMES) as FilterKind[]
 const emptyFilters = (): NewsFilters => ({ watchlist: [], symbol: [], market: [], activity: [], country: [], source: [] })
 const { payload, busy, error, load, now } = useNewsFeed()
-const showFilters = ref(true), feedMenu = ref(false)
+const showFilters = ref(true)
 const items = computed(() => (payload.value?.items || []).filter(isVisibleMarketNews) as ReaderNewsItem[])
 const filters = computed<NewsFilters>(() => Object.fromEntries(kinds.map(key => [key, String(route.query[key] || '').split(',').filter(Boolean).slice(0, 100).map(value => key === 'source' ? optionsData.source.find(o => o.label === value)?.value || value : key === 'market' && value === '中国股票' ? 'stock' : key === 'country' && value === '中国' ? 'cn' : value)])) as NewsFilters)
 const favorites = ref<string[]>([])
@@ -161,7 +161,7 @@ onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer); window.removeE
 <template>
   <main id="news-screener-page" class="native-news-flow" data-vue-page="news-flow" :aria-busy="busy">
     <div ref="app" class="nf-app" :class="{ 'nf-has-reader': selected }" :style="paneRatio ? { '--nf-reader-ratio': `${paneRatio * 100}%` } : undefined">
-      <section class="nf-feed" :class="{ 'nf-feed-with-reader': selected }" aria-label="新闻流"><header class="nf-header"><h1>新闻流</h1><div class="nf-title-row"><div class="nf-feed-picker" @focusout="event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) feedMenu = false }"><button class="nf-feed-title" aria-haspopup="menu" :aria-expanded="feedMenu" @click="feedMenu = !feedMenu"><span>{{ filters.watchlist.length ? '自选股新闻' : '完整新闻流' }}</span><NewsIcon name="down" :size="18"/></button><div v-if="feedMenu" class="nf-feed-menu" role="menu"><button role="menuitem" @click="updateFilters({ ...filters, watchlist: [] }); feedMenu = false">完整新闻流</button><button role="menuitem" @click="updateFilters({ ...filters, watchlist: ['favorites'] }); feedMenu = false">自选股新闻</button></div></div><button class="nf-icon-button" data-action="toggle-filters" :aria-label="showFilters ? '隐藏过滤器' : '显示过滤器'" :aria-expanded="showFilters" @click="showFilters = !showFilters"><NewsIcon :name="showFilters?'up':'down'"/></button></div></header>
+      <section class="nf-feed" :class="{ 'nf-feed-with-reader': selected }" aria-label="新闻流"><header class="nf-header"><h1>新闻流</h1><div class="nf-title-row"><div class="nf-feed-picker"><DropdownMenuRoot><DropdownMenuTrigger class="nf-feed-title"><span>{{ filters.watchlist.length ? '自选股新闻' : '完整新闻流' }}</span><NewsIcon name="down" :size="18"/></DropdownMenuTrigger><DropdownMenuPortal><DropdownMenuContent align="start" :side-offset="8" class="firet-overview-menu"><DropdownMenuItem class="firet-select-item" @select="updateFilters({ ...filters, watchlist: [] })"><span>完整新闻流</span><Check v-if="!filters.watchlist.length" :size="14" class="firet-select-check" /></DropdownMenuItem><DropdownMenuItem class="firet-select-item" @select="updateFilters({ ...filters, watchlist: ['favorites'] })"><span>自选股新闻</span><Check v-if="filters.watchlist.length" :size="14" class="firet-select-check" /></DropdownMenuItem></DropdownMenuContent></DropdownMenuPortal></DropdownMenuRoot></div><button class="nf-icon-button" data-action="toggle-filters" :aria-label="showFilters ? '隐藏过滤器' : '显示过滤器'" :aria-expanded="showFilters" @click="showFilters = !showFilters"><NewsIcon :name="showFilters?'up':'down'"/></button></div></header>
         <div v-show="showFilters" id="nf-filters" class="nf-filters [scrollbar-width:none]" aria-label="新闻过滤器"><button v-for="key in chips" :key="key" class="nf-filter-chip" :class="{ selected: filters[key].length }" :data-filter="key" aria-haspopup="dialog" :aria-expanded="filterOpen && activeFilter === key" @click="openFilter(key, $event)"><span>{{ chipText(key) }}</span><NewsIcon name="down" :size="16"/></button><button class="nf-add-filter" data-action="add-filter" aria-label="添加过滤器" @click="openFilter(null, $event)"><NewsIcon name="plus"/>添加过滤器</button><button v-if="kinds.some(key => filters[key].length)" class="nf-reset" @click="updateFilters(emptyFilters())">重置</button></div>
         <div v-if="articleStatus && !selected" role="status" class="px-6 py-2">
           <div v-if="articleStatus.includes('加载')" class="space-y-2 py-2" aria-label="正在加载文章">

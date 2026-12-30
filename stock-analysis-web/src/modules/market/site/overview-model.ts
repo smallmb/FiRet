@@ -15,8 +15,13 @@ export const periods = [
   ['return_ytd','今年开年至现在'], ['return_1y','1年'], ['return_5y','5年'], ['return_10y','10年'],
 ] as const
 export function monthlyLeaders(rows: Sector[]) {
-  return rows.filter(row => Number.isFinite(row.return_1m))
-    .sort((a,b) => b.return_1m! - a.return_1m!).slice(0,7)
+  const valid = rows.filter(row => Number.isFinite(row.return_1m))
+  // 对齐主流市场概览口径：优先取总市值排名前 7 的核心板块，再按近 1 个月涨跌幅由高到低展示。
+  const hasMarketCap = valid.some(row => typeof row.market_cap === 'number' && row.market_cap > 0)
+  const pool = hasMarketCap
+    ? [...valid].sort((a, b) => (b.market_cap ?? 0) - (a.market_cap ?? 0)).slice(0, 7)
+    : valid
+  return [...pool].sort((a, b) => b.return_1m! - a.return_1m!).slice(0, 7)
 }
 
 // 香港榜单使用支持地区参数的分析目录，避免误入仅有 A 股的筛选器。

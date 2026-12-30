@@ -19,13 +19,14 @@ describe('股票列表迁移的数据展示口径', () => {
     expect(fieldValue(stock, 'RelativeStrengthIndex|14|TimeResolution1D')).toBeNull()
   })
 
-  it('区分无值和零，保持原有百分数及人民币单位', () => {
+  it('区分无值和零，保持中文紧凑规模与无符号比率口径', () => {
     expect(formatValue(null, 'percent', stock).text).toBe('—')
     expect(formatValue(0, 'percent', stock).text).toBe('0.00%')
     expect(formatValue(-1.77, 'percent', stock).text).toBe('-1.77%')
     expect(formatValue(4.98, 'percent', stock).text).toBe('+4.98%')
-    expect(formatValue(stock.price, 'price', stock)).toEqual({ text: '12.23', unit: '人民币' })
-    expect(formatValue(stock.market_cap, 'money', stock)).toEqual({ text: '225.88B', unit: '人民币' })
-    expect(formatValue(stock.volume, 'quantity', stock).text).toBe('212.24M')
+    expect(formatValue(4.98, 'rate', stock)).toEqual({ text: '4.98%' })
+    expect(formatValue(stock.price, 'price', stock)).toEqual({ text: '12.23' })
+    expect(formatValue(stock.market_cap, 'money', stock)).toEqual({ text: '2,258.85亿' })
+    expect(formatValue(stock.volume, 'quantity', stock).text).toBe('2.12亿')
   })
 })

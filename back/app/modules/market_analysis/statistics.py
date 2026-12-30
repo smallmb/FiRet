@@ -41,11 +41,12 @@ def snapshot(market, *, closing_only=False):
    classification=c.execute(text(f"""SELECT d.symbol,trim(d.sector) sector,trim(d.industry) name,
      v.market_cap,v.dividend_yield_percent,v.trade_date valuation_date
      FROM {dimension_table} d
-     LEFT JOIN dim_instrument i ON i.symbol=d.symbol
+     LEFT JOIN dim_instrument i ON i.symbol=d.symbol AND i.instrument_type='stock'
      LEFT JOIN LATERAL (SELECT market_cap,dividend_yield_percent,trade_date FROM fact_valuation_daily
-       WHERE instrument_id=i.instrument_id AND trade_date=:day AND currency=:currency LIMIT 1) v ON true
-     WHERE d.is_active AND nullif(trim(d.sector),'') IS NOT NULL AND nullif(trim(d.industry),'') IS NOT NULL"""),
-     dict(day=day if meta['snapshot_mode']=='close' else _calendar(market).previous_session(day.isoformat()).date(),currency=currency)).mappings().all()
+       WHERE instrument_id=i.instrument_id AND trade_date<=:day AND currency=:currency
+       ORDER BY trade_date DESC LIMIT 1) v ON true
+     WHERE d.is_active AND NOT d.is_delisted AND nullif(trim(d.sector),'') IS NOT NULL AND nullif(trim(d.industry),'') IS NOT NULL"""),
+     dict(day=day,currency=currency)).mappings().all()
    sector_catalog=[]
    if prefix=="a":
     sector_catalog=c.execute(text("""SELECT name,source_code,display_order
@@ -107,6 +108,10 @@ def snapshot(market, *, closing_only=False):
   industries=[]
   def aggregate(iid,rows,name,member_count):
    def avg(key):
+    weighted=[(q["market_cap"],q[key]) for q in rows if q.get(key) is not None and (q.get("market_cap") or 0)>0]
+    if weighted:
+     total_cap=sum(cap for cap,_ in weighted)
+     if total_cap>0:return sum(cap*val for cap,val in weighted)/total_cap
     values=[q[key] for q in rows if q.get(key) is not None]
     return sum(values)/len(values) if values else None
    caps=[q["market_cap"] for q in rows if q.get("market_cap") is not None]
@@ -124,7 +129,7 @@ def snapshot(market, *, closing_only=False):
     "dividend_yield":None,"month_coverage":0,"performance_coverage":{period:0 for period in (*period_targets,"all")},
     **{f"return_{period}":None for period in (*period_targets,"all")},"industry_count":0,"source_code":node["source_code"]})
   classification_name="TradingView中国股票当前分类" if prefix=="a" else "股票维度表当前分类"
-  result=dict(session_date=day.isoformat(),market=market,currency=currency,**meta,quote_count=len(quotes),classified_count=len(classification),matched_count=len(members),classification=classification_name,method="板块表现为成分股等权未复权收益；日内振幅=(最高-最低)/最低；量比=截至快照的当日累计量/前10个完整交易日日均量（非同一时刻量比）",industries=industries,sectors=sectors,members=members,quotes=enriched)
+  result=dict(session_date=day.isoformat(),market=market,currency=currency,**meta,quote_count=len(quotes),classified_count=len(classification),matched_count=len(members),classification=classification_name,method="板块表现为成分股总市值加权未复权收益（缺市值时回退等权）；日内振幅=(最高-最低)/最低；量比=截至快照的当日累计量/前10个完整交易日日均量（非同一时刻量比）",industries=industries,sectors=sectors,members=members,quotes=enriched)
   _cache[(market,closing_only)]=(monotonic(),result)
   return result
 

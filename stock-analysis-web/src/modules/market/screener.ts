@@ -7,9 +7,9 @@ export const CATEGORIES: Record<string, ScreenerColumn[]> = {
     ['TickerUniversal', '商品代码', '', 'text'], ['Price', '价格', '', 'price'],
     ['Change|TimeResolution1D', '涨跌 %', '1天', 'percent'], ['Volume|TimeResolution1D', '成交量', '1天', 'quantity'],
     ['RelativeVolume|TimeResolution1D', '相对成交量', '1天', 'ratio'], ['MarketCap', '总市值', '', 'money'],
-    ['PriceToEarnings', 'P/E', '', 'ratio'], ['EpsDiluted|ttm', '摊薄每股收益', '净利率，TTM', 'currency'],
-    ['EpsDilutedGrowth|YoYTTM', '每股收益缓慢增长', 'TTM同比', 'percent'],
-    ['DividendsYield|ttm', '股息收益率 %', '净利率，TTM', 'percent'],
+    ['PriceToEarnings', 'P/E', '', 'ratio'], ['EpsDiluted|ttm', '摊薄每股收益', 'TTM', 'currency'],
+    ['EpsDilutedGrowth|YoYTTM', '摊薄每股收益增长', 'TTM同比', 'percent'],
+    ['DividendsYield|ttm', '股息收益率 %', 'TTM', 'rate'],
     ['Sector', '板块', '', 'text'], ['AnalystRating', '分析师评级', '', 'rating'],
   ],
   performance: [
@@ -20,7 +20,7 @@ export const CATEGORIES: Record<string, ScreenerColumn[]> = {
     ['Performance|IntervalYTD', '表现 %', 'YTD', 'percent'], ['Performance|Interval1Y', '表现 %', '1年', 'percent'],
     ['Performance|Interval5Y', '表现 %', '5年', 'percent'], ['Performance|Interval10Y', '表现 %', '10年', 'percent'],
     ['Performance|IntervalAll', '表现 %', '全部时间', 'percent'],
-    ['Volatility|Interval1W', '波动率', '1周', 'percent'], ['Volatility|Interval1M', '波动率', '1月', 'percent'],
+    ['Volatility|Interval1W', '波动率', '1周', 'rate'], ['Volatility|Interval1M', '波动率', '1月', 'rate'],
   ],
   technicals: [
     ['TickerUniversal', '商品代码', '', 'text'], ['TechnicalRating|TimeResolution1D', '技术评级', '1天', 'rating'],
@@ -37,34 +37,34 @@ export const CATEGORIES: Record<string, ScreenerColumn[]> = {
   valuation: [
     ['TickerUniversal', '商品代码', '', 'text'], ['MarketCap', '总市值', '', 'money'],
     ['MarketCapPerf|Interval1Y', '市值表现 %', '1年', 'percent'], ['PriceToEarnings', 'P/E', '', 'ratio'],
-    ['PriceToEarningsToGrowth|ttm', 'PEG', '净利率，TTM', 'ratio'], ['PriceToSales', '市销率', '', 'ratio'],
+    ['PriceToEarningsToGrowth|ttm', 'PEG', 'TTM', 'ratio'], ['PriceToSales', '市销率', '', 'ratio'],
     ['PriceToBook', 'P/B', '', 'ratio'], ['PriceToCashFlow', 'P/CF', '', 'ratio'],
     ['PriceToFreeCashFlow', 'P/FCF', '', 'ratio'], ['PriceToCashRatio', '价格/现金', '', 'ratio'],
-    ['Ev', '企业价值', '', 'money'], ['EvToRevenue|ttm', 'EV/收入', '净利率，TTM', 'ratio'],
-    ['EvToEbit|ttm', 'EV/EBIT', '净利率，TTM', 'ratio'], ['EvToEbitda|ttm', 'EV/EBITDA', '净利率，TTM', 'ratio'],
+    ['Ev', '企业价值', '', 'money'], ['EvToRevenue|ttm', 'EV/收入', 'TTM', 'ratio'],
+    ['EvToEbit|ttm', 'EV/EBIT', 'TTM', 'ratio'], ['EvToEbitda|ttm', 'EV/EBITDA', 'TTM', 'ratio'],
   ],
   dividends: [
     ['TickerUniversal', '商品代码', '', 'text'], ['DividendsPerShare|fy', '每股股息', 'FY', 'currency'],
-    ['DividendsPerShare|fq', '每股股息', 'FQ', 'currency'], ['DividendsYield|ttm', '股息收益率 %', '净利率，TTM', 'percent'],
-    ['DividendsYieldForward', '股息收益率%（指示）', '', 'percent'], ['DividendPayoutRatio|ttm', '派息率 %', '净利率，TTM', 'percent'],
+    ['DividendsPerShare|fq', '每股股息', 'FQ', 'currency'], ['DividendsYield|ttm', '股息收益率 %', 'TTM', 'rate'],
+    ['DividendsYieldForward', '股息收益率 %（指示）', '', 'rate'], ['DividendPayoutRatio|ttm', '派息率 %', 'TTM', 'rate'],
     ['DividendsPerShareGrowth|YoYAnnual', 'DPS增长 %', '年度同比', 'percent'],
     ['ContinuousDivPayout', '持续股息支付', '', 'number'], ['ContinuousDivGrowth', '持续股息增长', '', 'number'],
   ],
   profitability: [
-    ['TickerUniversal', '商品代码', '', 'text'], ['GrossMargin|ttm', '毛利率', '净利率，TTM', 'percent'],
-    ['OperatingMargin|ttm', 'Op保证金 %', '净利率，TTM', 'percent'], ['PreTaxMargin|ttm', '税前利润率', '净利率，TTM', 'percent'],
-    ['NetMargin|ttm', '净利率 %', '净利率，TTM', 'percent'], ['FreeCashFlowMargin|ttm', '自由现金流保证金', '净利率，TTM', 'percent'],
-    ['ReturnOnAssets|ttm', '资产收益率', '净利率，TTM', 'percent'], ['ReturnOnEquity|ttm', '净资产收益率', '净利率，TTM', 'percent'],
-    ['ReturnOnInvestedCapital|ttm', 'ROIC', '净利率，TTM', 'percent'], ['ResearchNDevelopmentRatio|ttm', '研发比率', '净利率，TTM', 'percent'],
-    ['SellingGeneralNAdminExpensesRatio|ttm', 'SG&A比率', '净利率，TTM', 'percent'],
+    ['TickerUniversal', '商品代码', '', 'text'], ['GrossMargin|ttm', '毛利率 %', 'TTM', 'rate'],
+    ['OperatingMargin|ttm', '营业利润率 %', 'TTM', 'rate'], ['PreTaxMargin|ttm', '税前利润率 %', 'TTM', 'rate'],
+    ['NetMargin|ttm', '净利率 %', 'TTM', 'rate'], ['FreeCashFlowMargin|ttm', '自由现金流利润率 %', 'TTM', 'rate'],
+    ['ReturnOnAssets|ttm', '资产收益率 %', 'TTM', 'rate'], ['ReturnOnEquity|ttm', '净资产收益率 %', 'TTM', 'rate'],
+    ['ReturnOnInvestedCapital|ttm', 'ROIC %', 'TTM', 'rate'], ['ResearchNDevelopmentRatio|ttm', '研发比率 %', 'TTM', 'rate'],
+    ['SellingGeneralNAdminExpensesRatio|ttm', 'SG&A比率 %', 'TTM', 'rate'],
   ],
   incomeStatement: [
     ['TickerUniversal', '商品代码', '', 'text'], ['RecentFiscalPeriod|current', '财务期间', '目前', 'period'],
-    ['FiscalPeriodEndDate|current', '财务期末', '目前', 'period'], ['TotalRevenue|ttm', '收入', '净利率，TTM', 'money'],
-    ['RevenueGrowth|YoYTTM', '收入增长', 'TTM同比', 'percent'], ['GrossProfit|ttm', '毛利润', '净利率，TTM', 'money'],
-    ['OperatingIncome|ttm', '营业收入', '净利率，TTM', 'money'], ['NetIncome|ttm', '净收入', '净利率，TTM', 'money'],
-    ['Ebitda|ttm', '税息折旧及摊销前利润(EBITDA)', '净利率，TTM', 'money'],
-    ['EpsDiluted|ttm', '摊薄每股收益', '净利率，TTM', 'currency'], ['EpsDilutedGrowth|YoYTTM', '每股收益缓慢增长', 'TTM同比', 'percent'],
+    ['FiscalPeriodEndDate|current', '财务期末', '目前', 'period'], ['TotalRevenue|ttm', '收入', 'TTM', 'money'],
+    ['RevenueGrowth|YoYTTM', '收入增长', 'TTM同比', 'percent'], ['GrossProfit|ttm', '毛利润', 'TTM', 'money'],
+    ['OperatingIncome|ttm', '营业利润', 'TTM', 'money'], ['NetIncome|ttm', '净利润', 'TTM', 'money'],
+    ['Ebitda|ttm', 'EBITDA', 'TTM', 'money'],
+    ['EpsDiluted|ttm', '摊薄每股收益', 'TTM', 'currency'], ['EpsDilutedGrowth|YoYTTM', '摊薄每股收益增长', 'TTM同比', 'percent'],
   ],
   balanceSheet: [
     ['TickerUniversal', '商品代码', '', 'text'], ['RecentFiscalPeriod|current', '财务期间', '目前', 'period'],
@@ -77,9 +77,9 @@ export const CATEGORIES: Record<string, ScreenerColumn[]> = {
   ],
   cashFlow: [
     ['TickerUniversal', '商品代码', '', 'text'], ['RecentFiscalPeriod|current', '财务期间', '目前', 'period'],
-    ['FiscalPeriodEndDate|current', '财务期末', '目前', 'period'], ['CashFromOperating|ttm', '经营CF', '净利率，TTM', 'money'],
-    ['CashFromInvesting|ttm', '投资CF', '净利率，TTM', 'money'], ['CashFromFinancing|ttm', '融资CF', '净利率，TTM', 'money'],
-    ['FreeCashFlow|ttm', 'FCF', '净利率，TTM', 'money'], ['CapitalExpenditures|ttm', 'CapEx', '净利率，TTM', 'money'],
+    ['FiscalPeriodEndDate|current', '财务期末', '目前', 'period'], ['CashFromOperating|ttm', '经营CF', 'TTM', 'money'],
+    ['CashFromInvesting|ttm', '投资CF', 'TTM', 'money'], ['CashFromFinancing|ttm', '融资CF', 'TTM', 'money'],
+    ['FreeCashFlow|ttm', 'FCF', 'TTM', 'money'], ['CapitalExpenditures|ttm', 'CapEx', 'TTM', 'money'],
   ],
 };
 
@@ -115,26 +115,27 @@ export function fieldValue(item: ScreenerStock, field: string): string | number 
   return item.metrics?.[field] ?? null;
 }
 
-// 使用页面原有紧凑单位格式展示规模数据。
+// 采用中文习惯的紧凑规模单位（万亿 / 亿 / 万），与板块页口径一致。
 function compactNumber(value: number, digits = 2) {
   const absolute = Math.abs(value);
-  const scales: [number, string][] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+  const scales: [number, string][] = [[1e12, '万亿'], [1e8, '亿'], [1e4, '万']];
   const [divisor, suffix] = scales.find(([threshold]) => absolute >= threshold) || [1, ''];
   const number = (value / divisor).toLocaleString('en-US', { maximumFractionDigits: digits });
   return `${number}${suffix}`;
 }
 
-// 按列的度量类型渲染百分数、比率、货币和数量。
-export function formatValue(value: string | number | null | undefined, kind: string, item: ScreenerStock): { text: string; unit?: string; color?: boolean } {
+// 按列的度量类型渲染百分数、比率、货币和数量；币种单位统一放在表头，不在单元格重复显示。
+export function formatValue(value: string | number | null | undefined, kind: string, _item?: ScreenerStock): { text: string; unit?: string; color?: boolean } {
   if (value === null || value === undefined || value === '' || value === '—') return { text: '—' };
   if (kind === 'text' || kind === 'period' || kind === 'rating') return { text: String(value) };
   const number = Number(value);
   if (!Number.isFinite(number)) return { text: String(value) };
   if (kind === 'percent') return { text: `${number > 0 ? '+' : ''}${number.toFixed(2)}%`, color: true };
+  if (kind === 'rate') return { text: `${number.toFixed(2)}%` };
   if (kind === 'price' || kind === 'currency') {
-    return { text: number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), unit: item.currency === 'CNY' ? '人民币' : item.currency };
+    return { text: number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
   }
-  if (kind === 'money') return { text: compactNumber(number), unit: item.currency === 'CNY' ? '人民币' : item.currency };
+  if (kind === 'money') return { text: compactNumber(number) };
   if (kind === 'quantity') return { text: compactNumber(number, 2) };
   return { text: number.toLocaleString('en-US', { maximumFractionDigits: 2 }) };
 }

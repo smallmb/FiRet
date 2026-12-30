@@ -1,6 +1,8 @@
 <script setup lang="ts">
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowUpRight, Camera, Check, ChevronDown, Maximize2 } from '@lucide/vue'
+import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectViewport, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { AreaSeries, CandlestickSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from 'lightweight-charts'
 import { getPageBars } from './stock-page-api'
 import { buildTradingSessionWhitespace, toChartTime } from '../market/chart-time'
@@ -10,6 +12,10 @@ const props = defineProps<{ symbol: string; currency: string }>()
 const ranges = [['1天',1],['5天',5],['1月',22],['3月',66],['6月',132],['今年',0],['1年',252],['5年',1260],['全部',Infinity]] as const
 const selected = ref('1天'), adjust = ref('none'), busy = ref(true), error = ref(''), bars = ref<StockBar[]>([]), host = ref<HTMLElement>(), metadata = ref<StockBarsResult>()
 const style=ref('area')
+const styleOptions = [{ value: 'area', label: '面积图' }, { value: 'candles', label: 'K线' }] as const
+const adjustOptions = [{ value: 'none', label: '不复权' }, { value: 'qfq', label: '前复权' }, { value: 'hfq', label: '后复权' }] as const
+const styleLabel = computed(() => styleOptions.find(opt => opt.value === style.value)?.label ?? '面积图')
+const adjustLabel = computed(() => adjustOptions.find(opt => opt.value === adjust.value)?.label ?? '不复权')
 const ohlc=computed(()=>metadata.value?.ohlc_available!==false && bars.value.length>0 && bars.value.every(row=>row.open!=null && Number.isFinite(row.open)))
 const empty = computed(() => !busy.value && !bars.value.length)
 let chart: IChartApi | undefined, series: ISeriesApi<'Area'> | undefined, candles: ISeriesApi<'Candlestick'> | undefined, resize: ResizeObserver | undefined, theme: MutationObserver | undefined, controller: AbortController | undefined, revision = 0, poll: ReturnType<typeof setInterval> | undefined
@@ -68,8 +74,61 @@ onMounted(() => {
 onBeforeUnmount(() => { revision++; controller?.abort(); if(poll) clearInterval(poll); window.removeEventListener('firet:preferences-change',colors); resize?.disconnect(); theme?.disconnect(); chart?.remove(); document.removeEventListener('visibilitychange',refresh) })
 </script>
 <template>
-  <section class="stock-price-chart" :aria-busy="busy"><header><h2>图表</h2><span>{{ currency }}</span><select v-model="style" aria-label="图表形态"><option value="area">面积图</option><option value="candles" :disabled="!ohlc">K线</option></select><button class="chart-tool" aria-label="保存图表图片" @click="screenshot">▣</button><button class="chart-tool" aria-label="全屏图表" @click="fullscreen">⛶</button><select v-model="adjust" aria-label="价格复权"><option value="none">不复权</option><option value="qfq">前复权</option><option value="hfq">后复权</option></select><RouterLink :to="`/chart/?symbol=${encodeURIComponent(symbol)}`">完整图表 ↗</RouterLink></header><div class="price-canvas-wrap"><div ref="host" class="price-canvas"/><div v-if="busy || empty || error" class="price-chart-state" role="status">{{ busy ? '加载中…' : error || '暂无行情' }} <button v-if="error" @click="load()">重试</button></div></div><div class="price-ranges" role="tablist" aria-label="图表时间范围"><button v-for="[name] in ranges" :key="name" role="tab" :aria-selected="selected === name" @click="selected = name">{{ name }}</button><span :data-cursor-hint="`${metadata?.session_date || ''} · ${adjust} · ${metadata?.timezone || 'Asia/Shanghai'}`" :aria-description="`${metadata?.session_date || ''} · ${adjust} · ${metadata?.timezone || 'Asia/Shanghai'}`" class="chart-info" tabindex="0" aria-label="图表时间与价格口径">ⓘ</span><span v-if="bars.length" class="chart-last">{{ stockNumber(bars.at(-1)?.close) }}</span></div></section>
+  <section class="stock-price-chart" :aria-busy="busy">
+    <header>
+      <h2>图表</h2>
+      <span>{{ currency }}</span>
+      <SelectRoot v-model="style">
+        <SelectTrigger class="chart-select-trigger" aria-label="图表形态">
+          <span>{{ styleLabel }}</span>
+          <ChevronDown :size="14" aria-hidden="true" />
+        </SelectTrigger>
+        <SelectPortal>
+          <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+            <SelectViewport>
+              <SelectItem v-for="opt in styleOptions" :key="opt.value" :value="opt.value" :disabled="opt.value === 'candles' && !ohlc" class="firet-select-item">
+                <SelectItemText>{{ opt.label }}</SelectItemText>
+                <SelectItemIndicator class="firet-select-check"><Check :size="14" /></SelectItemIndicator>
+              </SelectItem>
+            </SelectViewport>
+          </SelectContent>
+        </SelectPortal>
+      </SelectRoot>
+      <button type="button" class="chart-tool" aria-label="保存图表图片" title="保存图表图片" @click="screenshot"><Camera :size="15" aria-hidden="true" /></button>
+      <button type="button" class="chart-tool" aria-label="全屏图表" title="全屏图表" @click="fullscreen"><Maximize2 :size="15" aria-hidden="true" /></button>
+      <SelectRoot v-model="adjust">
+        <SelectTrigger class="chart-select-trigger" aria-label="价格复权">
+          <span>{{ adjustLabel }}</span>
+          <ChevronDown :size="14" aria-hidden="true" />
+        </SelectTrigger>
+        <SelectPortal>
+          <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+            <SelectViewport>
+              <SelectItem v-for="opt in adjustOptions" :key="opt.value" :value="opt.value" class="firet-select-item">
+                <SelectItemText>{{ opt.label }}</SelectItemText>
+                <SelectItemIndicator class="firet-select-check"><Check :size="14" /></SelectItemIndicator>
+              </SelectItem>
+            </SelectViewport>
+          </SelectContent>
+        </SelectPortal>
+      </SelectRoot>
+      <RouterLink class="chart-full-link" :to="`/chart/?symbol=${encodeURIComponent(symbol)}`">完整图表<ArrowUpRight :size="14" aria-hidden="true" /></RouterLink>
+    </header>
+    <div class="price-canvas-wrap">
+      <div ref="host" class="price-canvas"/>
+      <div v-if="busy || empty || error" class="price-chart-state" role="status">{{ busy ? '加载中…' : error || '暂无行情' }} <button v-if="error" @click="load()">重试</button></div>
+    </div>
+    <div class="price-ranges-bar">
+      <TabsRoot v-model="selected">
+        <TabsList class="price-ranges" aria-label="图表时间范围">
+          <TabsTrigger v-for="[name] in ranges" :key="name" :value="name">{{ name }}</TabsTrigger>
+        </TabsList>
+      </TabsRoot>
+      <span :data-cursor-hint="`${metadata?.session_date || ''} · ${adjust} · ${metadata?.timezone || 'Asia/Shanghai'}`" :aria-description="`${metadata?.session_date || ''} · ${adjust} · ${metadata?.timezone || 'Asia/Shanghai'}`" class="chart-info" tabindex="0" aria-label="图表时间与价格口径">ⓘ</span>
+      <span v-if="bars.length" class="chart-last">{{ stockNumber(bars.at(-1)?.close) }}</span>
+    </div>
+  </section>
 </template>
 <style scoped>
-.stock-price-chart{min-width:0}.chart-tool{padding:6px;border:1px solid #787b8640;border-radius:6px;background:none;color:inherit;cursor:pointer}.price-canvas-wrap:fullscreen{background:var(--color-bg-primary);border:0;border-radius:0}.price-canvas-wrap:fullscreen .price-canvas{height:100dvh}header{display:flex;gap:16px;align-items:center;margin-bottom:20px}h2{margin:0 auto 0 0;font-size:28px;line-height:36px;font-weight:600}header span{font-size:12px;color:var(--color-text-secondary)}header a{color:inherit;text-decoration:none;font-size:14px}select{border:1px solid #787b8640;border-radius:6px;background:var(--color-bg-primary);color:inherit;padding:6px;font:inherit}.price-canvas-wrap{position:relative;border:1px solid #787b8630;border-radius:12px;overflow:hidden}.price-canvas{height:390px}.price-chart-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;color:var(--color-text-secondary);font-size:14px}.price-chart-state button{pointer-events:auto}.price-ranges{display:flex;gap:4px;overflow:auto;align-items:center;margin-top:12px}.price-ranges button,.price-chart-state button{border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-size:14px;line-height:20px;font-weight:400;padding:6px 10px;white-space:nowrap;cursor:pointer}.price-ranges button[aria-selected=true]{background:color-mix(in srgb,var(--color-text-primary) 12%,var(--color-bg-primary));font-weight:600}.chart-info{margin-left:auto;color:var(--color-text-secondary);cursor:help}.chart-last{font-size:12px;font-variant-numeric:tabular-nums}button:focus-visible,select:focus-visible{outline:2px solid #2962ff;outline-offset:-2px}@media(max-width:600px){header{gap:8px;flex-wrap:wrap}h2{font-size:24px;line-height:32px}header a{font-size:12px}.price-ranges button{padding:6px 8px}}
+.stock-price-chart{min-width:0}.chart-tool{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid #787b8640;border-radius:8px;background:none;color:inherit;cursor:pointer}.chart-tool:hover,.chart-select-trigger:hover,.chart-select-trigger[data-state=open]{background:var(--control-hover,#f0f0f0)}.chart-select-trigger{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #787b8640;border-radius:8px;background:var(--color-bg-primary);color:inherit;font:inherit;font-size:13px;cursor:pointer}.chart-full-link{display:inline-flex;align-items:center;gap:3px;color:inherit;font-size:13.5px;font-weight:500}.chart-full-link:hover{color:#2962ff}.price-canvas-wrap:fullscreen{background:var(--color-bg-primary);border:0;border-radius:0}.price-canvas-wrap:fullscreen .price-canvas{height:100dvh}header{display:flex;gap:10px;align-items:center;margin-bottom:20px}h2{margin:0 auto 0 0;font-size:28px;line-height:36px;font-weight:600}header>span{font-size:12px;color:var(--color-text-secondary)}.price-canvas-wrap{position:relative;border:1px solid #787b8630;border-radius:12px;overflow:hidden}.price-canvas{height:390px}.price-chart-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;color:var(--color-text-secondary);font-size:14px}.price-chart-state button{pointer-events:auto}.price-ranges-bar{display:flex;align-items:center;gap:8px;margin-top:12px}.price-ranges{display:flex;gap:4px;overflow:auto;align-items:center}.price-ranges button,.price-chart-state button{border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-size:14px;line-height:20px;font-weight:400;padding:6px 10px;white-space:nowrap;cursor:pointer}.price-ranges button[data-state=active]{background:color-mix(in srgb,var(--color-text-primary) 12%,var(--color-bg-primary));font-weight:600}.chart-info{margin-left:auto;color:var(--color-text-secondary);cursor:help}.chart-last{font-size:12px;font-variant-numeric:tabular-nums}button:focus-visible{outline:2px solid #2962ff;outline-offset:-2px}@media(max-width:600px){header{gap:8px;flex-wrap:wrap}h2{font-size:24px;line-height:32px}.price-ranges button{padding:6px 8px}}
 </style>

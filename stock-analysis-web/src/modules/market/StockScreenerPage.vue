@@ -19,7 +19,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from 'reka-ui'
-import { Check } from '@lucide/vue'
+import { Check, ChevronDown, Search } from '@lucide/vue'
 import '../../styles/typography.css'
 import { useRoute, useRouter } from 'vue-router'
 import type { ApiResponse } from '../../platform/api-types'
@@ -67,8 +67,8 @@ const sectionLinks = computed(() => {
 })
 const category = ref('overview')
 const columns = computed(() => CATEGORIES[category.value]!)
-const sort = ref('TickerUniversal')
-const order = ref<'asc' | 'desc'>('asc')
+const sort = ref('MarketCap')
+const order = ref<'asc' | 'desc'>('desc')
 const items = ref<ScreenerStock[]>([])
 const total = ref(0)
 const page = ref(0)
@@ -166,9 +166,23 @@ async function loadPage(append = false, keepPrevious = false): Promise<void> {
 function selectCategory(value: string): void {
   if (!Object.hasOwn(CATEGORIES, value) || value === category.value) return
   category.value = value
-  sort.value = 'TickerUniversal'
-  order.value = 'asc'
+  const nextFields = new Set(CATEGORIES[value]!.map(col => col[0]))
+  if (nextFields.has('MarketCap')) {
+    sort.value = 'MarketCap'
+    order.value = 'desc'
+  } else {
+    sort.value = 'TickerUniversal'
+    order.value = 'asc'
+  }
   void loadPage(false, items.value.length > 0)
+}
+
+function selectRank(value: unknown): void {
+  if (typeof value !== 'string' || !Object.hasOwn(RANK_LABELS, value)) return
+  const nextQuery = { ...route.query }
+  if (value === 'all-stocks') delete nextQuery.screener_rank
+  else nextQuery.screener_rank = value
+  void router.replace({ path: route.path, query: nextQuery })
 }
 
 function sortBy(field: string): void {
@@ -182,8 +196,8 @@ function sortBy(field: string): void {
 watch([rank, market], () => {
   document.title = `${title.value} — ${market.value === 'HKEX' ? '香港股市' : '中国股市'} — FiReT`
   category.value = 'overview'
-  sort.value = 'TickerUniversal'
-  order.value = 'asc'
+  sort.value = rank.value === 'all-stocks' ? 'MarketCap' : 'TickerUniversal'
+  order.value = rank.value === 'all-stocks' ? 'desc' : 'asc'
   void loadPage()
 }, { immediate: true })
 
@@ -201,27 +215,65 @@ onBeforeUnmount(() => {
 <div class="js-container-android-notification"></div>
 <div class="js-container-ios-notification"></div>
 <main aria-label="主要内容" class="tv-content" id="tv-content" tabindex="-1">
-<section v-if="standalone" class="region-view page-document min-h-screen px-5 pt-[calc(var(--site-header-height,64px)+12px)]">
-  <h1 class="text-sm font-normal">股票筛选器</h1>
-  <div class="flex flex-wrap items-center gap-3 py-4">
-    <select aria-label="市场地区" class="rounded-lg border-0 bg-hovered px-3 py-2 text-base font-medium text-ink" :value="market" @change="selectMarket(($event.target as HTMLSelectElement).value)">
-      <option value="CN">中国大陆</option>
-      <option value="HKEX">中国香港</option>
-    </select>
-    <select aria-label="股票范围" class="rounded-lg border-0 bg-surface py-2 text-2xl font-semibold text-ink" :value="rank" @change="$router.replace({query:{...route.query,screener_rank:($event.target as HTMLSelectElement).value}})">
-      <option v-for="(label,key) in RANK_LABELS" :key="key" :value="key">{{label}}</option>
-    </select>
-    <input v-model="filterText" type="search" placeholder="在已加载股票中搜索" class="rounded-lg border-0 bg-hovered px-4 py-2 text-base text-ink" />
-  </div>
+<section v-if="standalone" class="region-view page-document standalone-screener">
+  <header class="screener-toolbar">
+    <div class="screener-toolbar-left">
+      <SelectRoot :model-value="market" @update:model-value="selectMarket">
+        <SelectTrigger class="screener-market-pill" aria-label="市场地区">
+          <img :src="marketOptions[market].flag" alt="" width="18" height="18" />
+          <span>{{ marketOptions[market].region }}</span>
+          <ChevronDown :size="15" :stroke-width="2.5" aria-hidden="true" />
+        </SelectTrigger>
+        <SelectPortal>
+          <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+            <SelectViewport>
+              <SelectItem v-for="(opt, key) in marketOptions" :key="key" :value="key" class="screener-select-item">
+                <img :src="opt.flag" alt="" width="18" height="18" />
+                <SelectItemText>{{ opt.region }}</SelectItemText>
+                <SelectItemIndicator class="screener-select-check"><Check :size="15" /></SelectItemIndicator>
+              </SelectItem>
+            </SelectViewport>
+          </SelectContent>
+        </SelectPortal>
+      </SelectRoot>
+
+      <SelectRoot :model-value="rank" @update:model-value="selectRank">
+        <SelectTrigger class="screener-rank-trigger" aria-label="股票范围">
+          <span>{{ RANK_LABELS[rank] || '所有股票' }}</span>
+          <ChevronDown :size="20" :stroke-width="2.5" aria-hidden="true" />
+        </SelectTrigger>
+        <SelectPortal>
+          <SelectContent position="popper" :side-offset="6" class="firet-overview-menu screener-rank-menu">
+            <SelectViewport>
+              <SelectItem v-for="(label, key) in RANK_LABELS" :key="key" :value="key" class="screener-select-item">
+                <SelectItemText>{{ label }}</SelectItemText>
+                <SelectItemIndicator class="screener-select-check"><Check :size="15" /></SelectItemIndicator>
+              </SelectItem>
+            </SelectViewport>
+          </SelectContent>
+        </SelectPortal>
+      </SelectRoot>
+
+      <span v-if="total > 0" class="screener-total-badge">{{ total.toLocaleString('en-US') }} 只</span>
+    </div>
+
+    <div class="screener-search-box">
+      <Search :size="15" class="screener-search-icon" aria-hidden="true" />
+      <input v-model="filterText" type="search" placeholder="搜索代码或名称" aria-label="在已加载股票中搜索" />
+    </div>
+  </header>
+
   <TabsRoot :model-value="category" @update:model-value="selectCategory(String($event))">
-    <TabsList aria-label="数据分类" class="flex gap-1 overflow-auto pb-3">
-      <TabsTrigger v-for="(label,key) in CATEGORY_LABELS" :key="key" :value="key" class="cursor-pointer rounded-lg border-0 bg-transparent px-4 py-2 text-base whitespace-nowrap text-ink hover:bg-hovered data-[state=active]:bg-hovered">{{label}}</TabsTrigger>
+    <TabsList aria-label="数据分类" class="screener-category-tabs">
+      <TabsTrigger v-for="(label,key) in CATEGORY_LABELS" :key="key" :value="key" class="screener-category-tab">{{label}}</TabsTrigger>
     </TabsList>
   </TabsRoot>
-  <div class="overflow-auto">
-    <ScreenerTable :busy="busy" :columns="columns" :items="filtered" :message="filterText?'已加载股票中没有匹配项':emptyMessage" :order="order" :sort="sort" :total="filterText?filtered.length:total" @sort="sortBy"/>
+
+  <div class="screener-table-shell">
+    <ScreenerTable :busy="busy" :columns="columns" :items="filtered" :market="market" :message="filterText?'已加载股票中没有匹配项':emptyMessage" :order="order" :sort="sort" :total="filterText?filtered.length:total" @sort="sortBy"/>
   </div>
-  <Primitive v-if="error || hasMore || (busy && items.length)" as="button" class="my-5 w-full cursor-pointer rounded-lg border-0 bg-hovered py-3 text-base text-ink" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
+
+  <Primitive v-if="error || hasMore || (busy && items.length)" as="button" class="screener-load-more" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
 </section>
 <div v-else class="js-market-page-screener-tab-container"  data-props-id="Royngm" data-render-mode="modern">
 <div class="marketHeader-ehTTl5sc withBreadcrumbs-ehTTl5sc">
@@ -317,7 +369,7 @@ onBeforeUnmount(() => {
 <div class="">
 <div class="scrollWrap-F_MkGfxD">
 <div class="stretch-Hjrma5sD">
-<ScreenerTable :busy="busy" :columns="columns" :items="items" :message="emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"></ScreenerTable></div></div></div></div></div></div>
+<ScreenerTable :busy="busy" :columns="columns" :items="items" :market="market" :message="emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"></ScreenerTable></div></div></div></div></div></div>
 <div class="stickyBlock-RNbPlPs_">
 <div class="fakeContent-RNbPlPs_"></div><a class="stickyButton-RNbPlPs_ roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX black-bRjlnCjX primary-bRjlnCjX small-LEXhwY2Z link-cPE_ehv8 withEndSlot-LEXhwY2Z" :href="market === 'HKEX' ? '/screener/?market=HKEX' : '/screener/'"><span class="content-LEXhwY2Z">在筛选器中创建更多列表</span><span class="slot-LEXhwY2Z endSlot-LEXhwY2Z"><span aria-hidden="true" class="icon-RNbPlPs_" role="img"><svg height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z" fill="currentColor"></path></svg></span></span></a></div>
 <div class="loadMoreWrapper-J9sCnI8o" v-if="error || hasMore || (busy && items.length)"><button :disabled="busy" @click="loadPage(!error)" class="button-PkqifcG3 button-mLEhCrVw xlarge-mLEhCrVw gray-mLEhCrVw secondary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="加载更多" tabindex="0"><span class="content-mLEhCrVw">{{ busy ? '加载中…' : error ? '重新加载' : '加载更多' }}</span></button></div></div></div></div>
@@ -329,4 +381,202 @@ onBeforeUnmount(() => {
 <style>
 /* 宽表与页签在自己的容器滚动，公共页头由外层布局持续保留。 */
 .stock-screener-page .scrollWrap-F_MkGfxD, .stock-screener-page .scrollWrap-FaV0bK7e { overflow-x: auto; }
+
+/* 独立股票筛选器：参考 TradingView 筛选器紧凑工具栏、分类页签与表格容器层次。 */
+.standalone-screener {
+  min-height: 100vh;
+  padding: calc(var(--site-header-height, 64px) + 18px) 24px 40px;
+  box-sizing: border-box;
+}
+
+.screener-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+
+.screener-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.screener-market-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 14%, transparent);
+  border-radius: 999px;
+  background: var(--color-bg-primary, #fff);
+  color: var(--color-text-primary, #131722);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.screener-market-pill img {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.screener-market-pill:hover,
+.screener-market-pill[data-state="open"] {
+  background: var(--control-hover, #f0f0f0);
+}
+
+.screener-rank-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-primary, #131722);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.screener-rank-trigger:hover,
+.screener-rank-trigger[data-state="open"] {
+  background: var(--control-hover, #f0f0f0);
+}
+
+.screener-total-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--control-hover, #f0f0f0);
+  color: var(--color-text-secondary, #787b86);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.screener-search-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: min(260px, 100%);
+}
+
+.screener-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-text-secondary, #787b86);
+  pointer-events: none;
+}
+
+.screener-search-box input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 36px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 14%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary, #131722);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.screener-search-box input:focus {
+  border-color: #2962ff;
+}
+
+.screener-category-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 10%, transparent);
+  scrollbar-width: none;
+}
+
+.screener-category-tab {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary, #787b86);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.screener-category-tab:hover {
+  background: var(--control-hover, #f0f0f0);
+  color: var(--color-text-primary, #131722);
+}
+
+.screener-category-tab[data-state="active"] {
+  background: var(--control-selected, #e3e3e3);
+  color: var(--color-text-primary, #131722);
+  font-weight: 600;
+}
+
+.screener-table-shell {
+  margin-top: 4px;
+  overflow-x: auto;
+}
+
+.screener-load-more {
+  margin: 20px 0 8px;
+  width: 100%;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 12%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-primary, #131722);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.screener-load-more:hover:not(:disabled) {
+  background: var(--control-hover, #f0f0f0);
+}
+
+.screener-rank-menu {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.screener-select-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.screener-select-item[data-highlighted] {
+  background: var(--control-hover, #f0f0f0);
+}
+
+.screener-select-check {
+  margin-left: auto;
+  color: #2962ff;
+}
 </style>
