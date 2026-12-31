@@ -4,7 +4,7 @@ test('指数卡片、六周期和真实 OHLC 图表能够独立切换', async ({
   await page.setViewportSize({ width: 1440, height: 900 })
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const summary = frame.locator('#indices-market-summary')
   await expect(summary).toHaveAttribute('data-chart-engine', 'lightweight-charts')
@@ -44,7 +44,7 @@ test('指数卡片、六周期和真实 OHLC 图表能够独立切换', async ({
 
 test('完整图表保留当前指数及周期，地区仅包含大陆和香港', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const summary = frame.locator('#indices-market-summary')
   await frame.getByRole('button', { name: '显示深证成指图表' }).click()
@@ -72,7 +72,7 @@ test('完整图表保留当前指数及周期，地区仅包含大陆和香港',
 
 test('指数快照读取失败有明确提示，刷新后可恢复', async ({ page }) => {
   await page.route('**/indices-overview.json', route => route.fulfill({ status: 503, body: '' }))
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.getByRole('alert')).toContainText('指数行情暂不可用')
   await page.unroute('**/indices-overview.json')

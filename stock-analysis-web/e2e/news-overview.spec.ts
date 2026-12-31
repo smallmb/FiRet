@@ -7,7 +7,7 @@ test('新闻概览从悬停菜单进入，分类、刷新和新闻流互通', as
   const menu = frame.locator('[data-replica-menu="新闻"]')
   await menu.locator('.categories-Omz_X2q6 a').first().hover()
   await menu.getByRole('link', { name: '概览', exact: true }).click()
-  await expect(page).toHaveURL(/#\/news\/$/)
+  await expect(page).toHaveURL(/\/news\/$/)
   await expect(frame.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
   await expect(frame.locator('.no-preview-note')).toContainText('非实时')
   const market = frame.getByRole('region', { name: '市场', exact: true })
@@ -20,23 +20,23 @@ test('新闻概览从悬停菜单进入，分类、刷新和新闻流互通', as
   await expect(market.getByRole('tab', { name: '经济', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(provider.getByRole('tab', { name: 'Gelonghui', exact: true })).toHaveAttribute('aria-selected', 'true')
   await provider.getByRole('link', { name: '继续阅读', exact: true }).click()
-  await expect(page).toHaveURL(/#\/news\/top-providers\/gelonghui\/$/)
+  await expect(page).toHaveURL(/\/news\/top-providers\/gelonghui\/$/)
   await expect(frame.getByRole('heading', { name: '顶级供应商', exact: true })).toBeVisible()
   await frame.locator('[data-qa-id="more-in-news-flow-button"]').click()
-  await expect(page).toHaveURL(/#\/news-flow\/\?source=Gelonghui/)
+  await expect(page).toHaveURL(/\/news-flow\/\?source=Gelonghui/)
   await expect(page.locator('[data-native-page]:not(.preparing)').locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await page.goBack()
   await expect(frame.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
 })
 
 test('概览卡片可阅读本地文章，热门故事保留列表', async ({ page }) => {
-  await page.goto('/#/news/')
+  await page.goto('/news/')
   const frame = page
   await expect(frame.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
   const title = await frame.locator('.no-card').first().locator('[data-qa-id="news-headline-title"]').textContent()
   await frame.locator('.no-card').first().click()
   await expect(page.locator('[data-native-page]:not(.preparing)').locator('.nf-reader h2')).toHaveText(title ?? '', { timeout: 15_000 })
-  await page.goto('/#/news/top-stories/all/')
+  await page.goto('/news/top-stories/all/')
   await expect(frame.locator('.no-list-card').first()).toBeVisible({ timeout: 15_000 })
   await expect(frame.getByRole('heading', { name: '热门故事', exact: true })).toBeVisible()
   await expect(frame.locator('[data-qa-id="news-card-skeleton-list-view"]')).toHaveCount(0)
@@ -45,7 +45,7 @@ test('概览卡片可阅读本地文章，热门故事保留列表', async ({ pa
 for (const failure of ['network', 'schema', 'empty']) {
   test(`概览本地样本状态与重试：${failure}`, async ({ page }) => {
     await page.route('**/news-preview.json', route => failure === 'network' ? route.abort() : route.fulfill({ json: failure === 'schema' ? {} : { source: 'local_snapshot', as_of: '2026-10-29T02:15:38Z', items: [] } }))
-    await page.goto('/#/news/')
+    await page.goto('/news/')
     const frame = page
     const market = frame.getByRole('region', { name: '市场', exact: true })
     await expect(market).toContainText(failure === 'empty' ? '暂无该分类新闻' : '新闻加载失败')
@@ -60,7 +60,7 @@ for (const failure of ['network', 'schema', 'empty']) {
 for (const width of [1440, 768, 375]) {
   test(`概览响应式、分区导航与键盘：${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#/news/')
+    await page.goto('/news/')
     const frame = page
     await expect(frame.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
     await page.screenshot({ path: test.info().outputPath('overview.png'), fullPage: true })
@@ -88,7 +88,7 @@ test('概览标题转义且不引入新闻远程接口', async ({ page }) => {
     json.items[0].title = '<img src=x onerror=alert(1)>标题'
     await route.fulfill({ json })
   })
-  await page.goto('/#/news/')
+  await page.goto('/news/')
   const frame = page
   await expect(frame.locator('.no-card').first()).toContainText('<img src=x onerror=alert(1)>标题')
   await expect(frame.locator('[data-qa-id="news-headline-title"] img')).toHaveCount(0)

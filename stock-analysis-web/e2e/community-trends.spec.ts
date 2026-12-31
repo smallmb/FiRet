@@ -18,7 +18,7 @@ test('社区趋势显示可见报价，自动更新并支持横向浏览和股�
       })),
     } },
   }))
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const widget = frame.locator('[data-an-widget-id="trend-symbols"]')
   const cards = widget.locator('[data-symbol]')
@@ -37,5 +37,5 @@ test('社区趋势显示可见报价，自动更新并支持横向浏览和股�
   await widget.locator('.rightScrollButton-COWSdxt7 button').click()
   await expect.poll(() => widget.locator('.items-COWSdxt7').evaluate(node => node.scrollLeft)).toBeGreaterThan(100)
   await first.locator('a').click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/#/symbols/SZSE-002594/')
+  await expect(page).toHaveURL(/\/symbols\/SZSE-002594\/?$/)
 })

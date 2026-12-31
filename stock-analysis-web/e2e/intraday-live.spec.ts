@@ -34,7 +34,7 @@ const previous = () => ({ data_mode: 'live', provider: '本地测试数据库', 
 test('开盘前显示上一时段，开盘后清空，收到新增分钟后自动绘制', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-06T09:20:00+08:00') })
   await page.route(/\/api\/v1\/(?:market\/indices|stocks)\/[^/]+\/bars\?/, route => route.fulfill({ json: previous() }))
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)'), summary = frame.locator('#indices-market-summary')
   await expect(summary).toHaveAttribute('data-points', '2')
   await expect(summary.locator('.replica-chart-data-note')).toContainText('上一交易时段')
@@ -85,7 +85,7 @@ test('悬停气泡采用原站字号与完整日期，价格轴在改变窗口�
   payload.data.bars = Array.from({ length: 121 }, (_, index) => minute(`2026-11-05T${13 + Math.floor(index / 60)}:${String(index % 60).padStart(2, '0')}:00+08:00`, 3680 + Math.sin(index / 10) * 3))
   await page.route(/\/api\/v1\/(?:market\/indices|stocks)\/[^/]+\/bars\?/, route => route.fulfill({ json: payload }))
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)'), summary = frame.locator('#indices-market-summary'), plot = summary.locator('.market-index-plot')
   await expect(summary).toHaveAttribute('data-points', '121')
   await frame.locator('.page-document').evaluate((_node, payload) => {
@@ -139,7 +139,7 @@ test('未选中指数独立更新红绿涨跌，切换图表读取各自序列',
       bars: (values[symbol] || []).map((close, i) => minute(`2026-11-06T09:${31 + i}:00+08:00`, close)),
     } } })
   })
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const summary = page.locator('[data-native-page]:not(.preparing)').locator('#indices-market-summary')
   const sh = summary.locator('[data-symbol="SSE:000001"].market-index-card')
   const sz = summary.locator('[data-symbol="SZSE:399001"].market-index-card')

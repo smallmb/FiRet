@@ -1,0 +1,305 @@
+{
+  "sample_sha256": "cd10fa7d1ea20104cb43842b563a612e06129b6109faf8012f90607a466303f9",
+  "api_model": null,
+  "evaluated_at": "2026-12-31T01:05:31.541515+00:00",
+  "protocol": "title-pilot-v2",
+  "cases": [
+    {
+      "article_id": 583969,
+      "symbol": "SZSE:300750",
+      "label": "正面",
+      "rationale": "共同中标储能项目",
+      "title_sha256": "c1c8f1c7532862c92a40644f4423c3a3611bd93e3dc746523c5433c9ab8f90a2",
+      "name": "宁德时代",
+      "title": "钠创新能源联合宁德时代中标100MW/200MWh电网侧新型储能项目",
+      "source": "东方财富快讯",
+      "published_at": "2026-12-17T10:26:24+08:00",
+      "url": "https://finance.eastmoney.com/a/202612173957771673.html",
+      "rules": "正面"
+    },
+    {
+      "article_id": 517310,
+      "symbol": "SSE:603993",
+      "label": "正面",
+      "rationale": "已执行股份回购",
+      "title_sha256": "8588b0649a240fbb03ced9f0d1f95f490c3f90b9fa470304adc9742d072759cb",
+      "name": "洛阳钼业",
+      "title": "洛阳钼业：12月4日回购714.32万股股份",
+      "source": "富途快讯",
+      "published_at": "2026-12-04T17:09:56+08:00",
+      "url": "https://news.futunn.com/flash/1006499926/cmoc-group-limited-repurchased-7-1432-million-shares-on-december",
+      "rules": "正面"
+    },
+    {
+      "article_id": 24201,
+      "symbol": "HKEX:00700",
+      "label": "正面",
+      "rationale": "已执行股份回购",
+      "title_sha256": "5bd150e1eceb862d51c158975d74ce59ffb010bcf38234e017c0aad7e0287819",
+      "name": "腾讯控股",
+      "title": "腾讯控股00700.HK)10月15日回购24.00万股，耗资1.00亿港元",
+      "source": "东方财富港股个股新闻",
+      "published_at": "2026-10-15T22:05:00+08:00",
+      "url": "http://finance.eastmoney.com/a/202610153897222895.html",
+      "rules": "正面"
+    },
+    {
+      "article_id": 589600,
+      "symbol": "SZSE:300725",
+      "label": "正面",
+      "rationale": "营收和净利润增长",
+      "title_sha256": "14b5de8980ce6ae7aa6bbef5bff98c95a00d665f115ceae6b92bd4dfb0d9a30f",
+      "name": "药石科技",
+      "title": "药石科技：2026年前三季度，公司营业收入同比增长15.16%，归母净利润同比增长33.36%",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-07T15:49:03+08:00",
+      "url": "https://news.10jqka.com.cn/20261207/c682603453.shtml",
+      "rules": "正面"
+    },
+    {
+      "article_id": 473324,
+      "symbol": "SZSE:002351",
+      "label": "正面",
+      "rationale": "实际净利润增长",
+      "title_sha256": "15450b5d7a53c3d05fef5f871da51d391b02d549acccacebeb163c307fb40f98",
+      "name": "漫步者",
+      "title": "漫步者获8家机构调研：漫步者2026前三季度净利润3.40亿元同比增长13.37%（附调研问答）",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-02T20:50:04+08:00",
+      "url": "https://news.10jqka.com.cn/20261202/c682474549.shtml",
+      "rules": "正面"
+    },
+    {
+      "article_id": 94866,
+      "symbol": "SSE:601288",
+      "label": "中性",
+      "rationale": "分红派息实施公告",
+      "title_sha256": "9b761b811174a85ce68ce0298c97dd58053caf895212de96b3a03c6e5254ef64",
+      "name": "农业银行",
+      "title": "农业银行:农业银行2026年半年度A股分红派息实施公告",
+      "source": "东方财富历史公司公告",
+      "published_at": "2026-10-14T00:00:00+08:00",
+      "url": "https://data.eastmoney.com/notices/detail/601288/AN202610131830410812.html",
+      "rules": "中性"
+    },
+    {
+      "article_id": 591311,
+      "symbol": "SZSE:300750",
+      "label": "中性",
+      "rationale": "交易融资数据",
+      "title_sha256": "f0f05700ff87f59fa8c6fef9a4ec96015a77407e84613f0e6e008123c6c45472",
+      "name": "宁德时代",
+      "title": "宁德时代：12月16日获融资买入4.74亿元",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-17T09:06:05+08:00",
+      "url": "https://news.10jqka.com.cn/20261217/c682971389.shtml",
+      "rules": "中性"
+    },
+    {
+      "article_id": 591360,
+      "symbol": "SZSE:300750",
+      "label": "中性",
+      "rationale": "战略合作披露，标题无收益证据",
+      "title_sha256": "da0b16bf3f40f73eef0bea1e5b42cb74eb3b218d441fe0a114017835e3a83c01",
+      "name": "宁德时代",
+      "title": "聚焦启源 Q05：长安汽车与宁德时代签署百万换电战略合作，联合打造换电大单品",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-11T20:58:35+08:00",
+      "url": "https://news.10jqka.com.cn/20261211/c682813032.shtml",
+      "rules": "中性"
+    },
+    {
+      "article_id": 525569,
+      "symbol": "SZSE:000521",
+      "label": "负面",
+      "rationale": "净利润下降",
+      "title_sha256": "7b6ed1b221cd7914a95f28b8c092fdd9010c9870068aa72a4bc934241e70597f",
+      "name": "长虹美菱",
+      "title": "长虹美菱：净利润下降主要受大宗原材料价格上涨、海运费上涨、行业竞争加剧等因素叠加影响",
+      "source": "同花顺快讯",
+      "published_at": "2026-12-07T19:42:45+08:00",
+      "url": "https://news.10jqka.com.cn/20261207/22fc902290099158c38.shtml",
+      "rules": "负面"
+    },
+    {
+      "article_id": 496512,
+      "symbol": "SZSE:000968",
+      "label": "负面",
+      "rationale": "全资子公司遭罚",
+      "title_sha256": "47b3151660d93ad98a9b189f52c4719df60503aa2b376727c1a681d1827d65a6",
+      "name": "蓝焰控股",
+      "title": "蓝焰控股：全资子公司蓝焰煤层气公司因超期用地被罚1394.38万元",
+      "source": "同花顺快讯",
+      "published_at": "2026-12-03T18:27:40+08:00",
+      "url": "https://news.10jqka.com.cn/20261203/dce7347948668023450.shtml",
+      "rules": "负面"
+    },
+    {
+      "article_id": 451782,
+      "symbol": "SSE:688246",
+      "label": "负面",
+      "rationale": "披露公司被立案和亏损",
+      "title_sha256": "3a842a41b30f7efd513709d867c54714f3a1b0e9e220a905945b101fd496b8b1",
+      "name": "嘉和美康",
+      "title": "会计差错之后再被立案，嘉和美康业绩亏损、现金流常年失血",
+      "source": "东方财富个股新闻",
+      "published_at": "2026-12-02T20:52:33+08:00",
+      "url": "http://finance.eastmoney.com/a/202612023945605146.html",
+      "rules": "负面"
+    },
+    {
+      "article_id": 318331,
+      "symbol": "SSE:601288",
+      "label": "负面",
+      "rationale": "分支机构受处罚",
+      "title_sha256": "355bcf4457ed97bbd6c1b84cd712eda40f0f53c70fa9b49abcb1262161329754",
+      "name": "农业银行",
+      "title": "违规设置绩效考评指标，农业银行陕西省分支合计被罚145万元",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-01T08:38:25+08:00",
+      "url": "https://news.10jqka.com.cn/20261201/c682385021.shtml",
+      "rules": "负面"
+    },
+    {
+      "article_id": 549591,
+      "symbol": "SSE:605255",
+      "label": "负面",
+      "rationale": "实际控制人遭立案",
+      "title_sha256": "02f6f80e17da15be3be57ab76969d6cf620bc9bdcaa754d639ebc0c796b62d39",
+      "name": "天普股份",
+      "title": "A股异动丨天普股份一字跌停，新老实控人双双被立案",
+      "source": "格隆汇快讯",
+      "published_at": "2026-12-14T11:54:23+08:00",
+      "url": "https://www.gelonghui.com/live/2808961",
+      "rules": "待核实"
+    },
+    {
+      "article_id": 368241,
+      "symbol": "SZSE:300750",
+      "label": "待核实",
+      "rationale": "蔚来业绩指引与宁德时代股价同文，标题缺少目标公司经营证据",
+      "title_sha256": "a1835ffd36004d72aecae9df07b858d608baa069ee0261b84ca5f885e11124fc",
+      "name": "宁德时代",
+      "title": "比亚迪港股一度跌逾7.5%，蔚来一度跌近11%，分别创10个月和3个月来最大盘中跌幅；宁德时代一度跌超7%。此前蔚来指引称第四季度营收及交付量料双双下滑。",
+      "source": "华尔街见闻快讯",
+      "published_at": "2026-12-02T12:13:22+08:00",
+      "url": "https://wallstreetcn.com/livenews/3209120",
+      "rules": "待核实"
+    },
+    {
+      "article_id": 272182,
+      "symbol": "SZSE:300750",
+      "label": "待核实",
+      "rationale": "否认直接合作",
+      "title_sha256": "a949c4a86208252b2a0a2598ea2cc6cd2f57f707b891d4c77116e38ced75637f",
+      "name": "宁德时代",
+      "title": "铜峰电子：公司和宁德时代目前未有直接合作",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-08-07T16:13:03+08:00",
+      "url": "https://news.10jqka.com.cn/20260807/c678762397.shtml",
+      "rules": "待核实"
+    },
+    {
+      "article_id": 348373,
+      "symbol": "SSE:603993",
+      "label": "待核实",
+      "rationale": "否认签署协议",
+      "title_sha256": "59a80e95a68d395781f071d47b4fb47b909ffd4347e83b9d115c97dacedf9a99",
+      "name": "洛阳钼业",
+      "title": "安邦护卫：截至目前，公司未与紫金矿业或洛阳钼业签署任何海外安保合作协议",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-11-03T16:07:15+08:00",
+      "url": "https://news.10jqka.com.cn/20261103/c681403654.shtml",
+      "rules": "待核实"
+    },
+    {
+      "article_id": 551814,
+      "symbol": "SZSE:002674",
+      "label": "待核实",
+      "rationale": "行政处罚预告尚非最终决定",
+      "title_sha256": "d2cb66f7e989506f458f04a5db060cd4738d9d7d04a3bbefb6bf81ba5ac718c6",
+      "name": "兴业科技",
+      "title": "兴业科技：收到行政处罚事先告知书，公司及董事长、董秘拟合计被罚930万元",
+      "source": "华尔街见闻A股",
+      "published_at": "2026-12-14T20:11:13+08:00",
+      "url": "https://wallstreetcn.com/livenews/3214943",
+      "rules": "待核实"
+    },
+    {
+      "article_id": 462402,
+      "symbol": "SSE:601288",
+      "label": "中性",
+      "rationale": "采购方为农业银行，中标主体为广电运通",
+      "title_sha256": "15fced563971e12e2f60a7dfaa6ac1e493b9c506933dbe80ddb75aad413a1400",
+      "name": "农业银行",
+      "title": "广电运通：中标农业银行超级柜台项目预计金额约3亿元",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-11-18T18:33:58+08:00",
+      "url": "https://news.10jqka.com.cn/20261118/c681965217.shtml",
+      "rules": "中性"
+    },
+    {
+      "article_id": 369293,
+      "symbol": "SSE:603993",
+      "label": "中性",
+      "rationale": "融资买入为交易数据",
+      "title_sha256": "2f69e3a2bf51be1728c18ca8bbdfd870444e320a6c2f75b5b8d4c2c3ba7e1493",
+      "name": "洛阳钼业",
+      "title": "洛阳钼业：12月1日获融资买入1.79亿元",
+      "source": "同花顺个股新闻",
+      "published_at": "2026-12-02T08:06:43+08:00",
+      "url": "https://news.10jqka.com.cn/20261202/c682431368.shtml",
+      "rules": "中性"
+    }
+  ],
+  "metrics": {
+    "rules": {
+      "count": 19,
+      "accuracy": 0.9474,
+      "macro_f1": 0.9444,
+      "coverage": 0.7368,
+      "covered_accuracy": 1.0,
+      "by_label": {
+        "正面": {
+          "support": 5,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "中性": {
+          "support": 5,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "负面": {
+          "support": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8888888888888888
+        },
+        "待核实": {
+          "support": 4,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8888888888888888
+        }
+      },
+      "confusion": {
+        "正面": {
+          "正面": 5
+        },
+        "中性": {
+          "中性": 5
+        },
+        "负面": {
+          "负面": 4,
+          "待核实": 1
+        },
+        "待核实": {
+          "待核实": 4
+        }
+      }
+    }
+  }
+}

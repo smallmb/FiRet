@@ -22,7 +22,7 @@ async function hoverPeriod(page: Page, chart: Locator, index: number) {
 
 test('行情未就绪时不展示原网页样例广度', async ({ page }) => {
   await page.route(route, r => r.fulfill({status:503,body:'未就绪'}))
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const widget = page.locator('[data-native-page]:not(.preparing)').locator('[data-an-widget-id="market-breadth"]')
   await expect(widget.locator('.content-W09HHIXm')).toHaveCSS('visibility','hidden')
 })
@@ -31,7 +31,7 @@ test('G2 双轴图使用真实接口数值，保留定义提示及历史覆盖',
   const payload=await realPayload(request)
   await page.route(route,r=>r.fulfill({json:payload}))
   await page.setViewportSize({width:1600,height:1000})
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame=page.locator('[data-native-page]:not(.preparing)')
   const widget=frame.locator('[data-an-widget-id="market-breadth"]')
   const chart=frame.locator(chartSelector)
@@ -61,7 +61,7 @@ test('刷新数据不会重新打开已关闭提示，重新悬停使用新值',
   const payload=await realPayload(request)
   await page.clock.install()
   await page.route(route,r=>r.fulfill({json:payload}))
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame=page.locator('[data-native-page]:not(.preparing)')
   const chart=frame.locator(chartSelector)
   const tip=frame.locator('.firet-g2-breadth-tooltip')
@@ -80,7 +80,7 @@ test('刷新数据不会重新打开已关闭提示，重新悬停使用新值',
 
 test('快速切换、绘图区空白、滚动、Escape、resize 和软导航关闭提示', async ({page})=>{
   await page.setViewportSize({width:1440,height:900})
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame=page.locator('[data-native-page]:not(.preparing)')
   const chart=frame.locator(chartSelector)
   const tip=frame.locator('.firet-g2-breadth-tooltip')
@@ -113,7 +113,7 @@ test('快速切换、绘图区空白、滚动、Escape、resize 和软导航关�
 })
 
 test('暗色主题更新后继续渲染且无旧提示框',async({page})=>{
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame=page.locator('[data-native-page]:not(.preparing)')
   const chart=frame.locator(chartSelector)
   const tip=frame.locator('.firet-g2-breadth-tooltip')
@@ -134,7 +134,7 @@ test('四个定义提示跟随问号，鼠标离开和刷新后不留浮层', as
   await page.route(route,r=>r.fulfill({json:payload}))
   await page.clock.install()
   await page.setViewportSize({width:1600,height:1000})
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame=page.locator('[data-native-page]:not(.preparing)')
   const widget=frame.locator('[data-an-widget-id="market-breadth"]')
   const hints=widget.locator('.hint-ZGkLAZ86[data-breadth-tooltip]')

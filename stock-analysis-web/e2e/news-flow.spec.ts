@@ -5,7 +5,7 @@ test('顶部新闻下拉进入新闻流并保留浏览器历史', async ({ page 
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await page.locator('[data-main-menu-root-track-id="news"]').hover()
   await page.locator('[data-replica-menu="新闻"] a[href="/news-flow/"]').click()
-  await expect(page).toHaveURL(/#\/news-flow\/$/)
+  await expect(page).toHaveURL(/\/news-flow\/$/)
   await expect(replica.locator('.nf-preview-note')).toContainText('非实时')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await page.goBack()
@@ -15,7 +15,7 @@ test('顶部新闻下拉进入新闻流并保留浏览器历史', async ({ page 
 
 test('提供商筛选和选中文章在刷新后保留', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await replica.getByRole('button', { name: '添加过滤器' }).click()
@@ -45,7 +45,7 @@ test('提供商筛选和选中文章在刷新后保留', async ({ page }) => {
 })
 
 test('没有来源样本时显示空结果，搜索筛选项和重置可用', async ({ page }) => {
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await replica.getByRole('button', { name: '添加过滤器' }).click()
@@ -69,7 +69,7 @@ for (const failure of ['network', 'schema']) {
     await page.route('**/news-preview.json', route => failure === 'network'
       ? route.abort()
       : route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
-    await page.goto('/#/news-flow/')
+    await page.goto('/news-flow/')
     const replica = page.locator('[data-native-page]:not(.preparing)')
     await expect(replica.getByRole('heading', { name: '新闻加载失败' })).toBeVisible()
     await page.unroute('**/news-preview.json')
@@ -79,7 +79,7 @@ for (const failure of ['network', 'schema']) {
 }
 
 test('筛选器贴着按钮展开，即时多选、搜索、全选和重置不丢失状态', async ({ page }) => {
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   const add = replica.getByRole('button', { name: '添加过滤器', exact: true })
@@ -114,7 +114,7 @@ test('筛选器贴着按钮展开，即时多选、搜索、全选和重置不�
 })
 
 test('原站市场、企业活动和国家枚举可搜索，移除条件和刷新保留正确', async ({ page }) => {
-  await page.goto('/#/news-flow/?source=Reuters&market=中国股票&country=中国')
+  await page.goto('/news-flow/?source=Reuters&market=中国股票&country=中国')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await expect(page).toHaveURL(/source=reuters.*market=stock.*country=cn/)
@@ -150,7 +150,7 @@ test('本地商品和收藏筛选不需要远程搜索服务', async ({ page }) 
   page.on('request', request => {
     if (/symbol-search|news-mediator|news-headlines|scanner\.tradingview/.test(request.url())) remoteSearch.push(request.url())
   })
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await replica.locator('[data-filter="symbol"]').click()
@@ -184,7 +184,7 @@ test('本地商品和收藏筛选不需要远程搜索服务', async ({ page }) 
 })
 
 test('键盘筛选、Escape 和外部点击关闭不会误关闭阅读区', async ({ page }) => {
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await replica.locator('.nf-news-row').first().click()
@@ -210,7 +210,7 @@ test('键盘筛选、Escape 和外部点击关闭不会误关闭阅读区', asyn
 })
 
 test('添加面板支持原站跨分类搜索和深色主题', async ({ page }) => {
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   // 仅切换此测试页面的主题类，覆盖组件在现有深色主题中的可见性。
@@ -251,7 +251,7 @@ test('新闻标题按文本展示，不接受脚本原文链接', async ({ page 
     data.items[0].url = 'javascript:alert(1)'
     await route.fulfill({ json: data })
   })
-  await page.goto('/#/news-flow/')
+  await page.goto('/news-flow/')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('.nf-news-row').first()).toContainText('<img src=x onerror=alert(1)>测试标题')
   await expect(replica.locator('.nf-headline img')).toHaveCount(0)
@@ -265,7 +265,7 @@ test('新闻标题按文本展示，不接受脚本原文链接', async ({ page 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 375, height: 812 }]) {
   test(`新闻流列表和阅读布局：${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await page.goto('/#/news-flow/')
+    await page.goto('/news-flow/')
     const replica = page.locator('[data-native-page]:not(.preparing)')
     await expect(replica.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
     await page.screenshot({ path: test.info().outputPath('news-flow-list.png') })

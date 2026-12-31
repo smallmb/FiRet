@@ -46,28 +46,28 @@ test('个股副页连接已保存数据，缺少来源的区块保持空态', as
   await mockStockApis(page)
   const frame = page.locator('[data-native-page]:not(.preparing)')
 
-  await page.goto(`/#/symbols/SZSE-002594/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/?stock_symbol=SZSE-002594`)
   await expect(frame.locator('[data-an-widget-id="etf-ownership"]')).toHaveCount(0)
   await expect(frame.locator('[data-an-widget-id="symbol-faq-widget-id"]')).toHaveCount(0)
 
-  await page.goto(`/#/symbols/SZSE-002594/financials-overview/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/financials-overview/?stock_symbol=SZSE-002594`)
   await expect(frame.locator('.item-DSGAe20x').filter({ hasText: '市值' })).toContainText('800.00 B CNY')
   await expect(frame.locator('.summary-i_XROm8G')).toContainText('本地已保存财务数据')
   await expect.poll(() => frame.locator('.chart-lEfwgULl canvas').count()).toBeGreaterThan(0)
   await expect.poll(() => frame.locator('.local-financial-source-chart canvas').count()).toBeGreaterThan(0)
 
-  await page.goto(`/#/symbols/SZSE-002594/news/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/news/?stock_symbol=SZSE-002594`)
   await expect(frame.locator('.local-stock-news')).toContainText('本地关联新闻测试标题')
 
-  await page.goto(`/#/symbols/SZSE-002594/technicals/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/technicals/?stock_symbol=SZSE-002594`)
   await expect(frame.locator('.local-rating-status')).toContainText('综合评分')
   await expect(frame.locator('.stock-tab-empty-gauge')).toHaveCount(0)
   await expect(frame.locator('table').filter({ hasText: 'EMA10' })).toContainText('81.25')
 
-  await page.goto(`/#/symbols/SZSE-002594/seasonals/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/seasonals/?stock_symbol=SZSE-002594`)
   await expect.poll(() => frame.locator('.chart-xRo2lT9E canvas').count()).toBeGreaterThan(0)
 
-  await page.goto(`/#/symbols/SZSE-002594/documents/?stock_symbol=SZSE-002594`)
+  await page.goto(`/symbols/SZSE-002594/documents/?stock_symbol=SZSE-002594`)
   await expect(frame.locator('[data-qa-id="symbol-page-tab-filings-content"]')).toContainText('暂无申报文件')
   await expect(frame.locator('[data-qa-id="symbol-page-tab-filings-content"]')).not.toContainText('比亚迪')
 })

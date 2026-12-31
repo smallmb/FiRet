@@ -13,7 +13,7 @@ test('完整文章宽版与窄桌面堆叠、推荐切换和刷新', async ({ pa
     // 文章和图表展示仅使用本地数据，不向原站新闻或行情服务发起请求。
     if (/news-mediator|news-headlines|symbol-search|scanner\.tradingview|data\.tradingview/.test(request.url())) online.push(request.url())
   })
-  await page.goto(`/#/news-flow/?article=${zoomlion}`)
+  await page.goto(`/news-flow/?article=${zoomlion}`)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const main = frame.locator('.nf-article-main')
   const sidebar = frame.locator('.nf-article-sidebar')
@@ -49,7 +49,7 @@ test('完整文章宽版与窄桌面堆叠、推荐切换和刷新', async ({ pa
 
 test('商业通讯长文摘要按原站保留列表、强调和版权，推荐随来源变化', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1200 })
-  await page.goto(`/#/news-flow/?article=${businesswire}`)
+  await page.goto(`/news-flow/?article=${businesswire}`)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.locator('.nf-article-body ul li')).toHaveCount(4)
   await expect(frame.locator('.nf-article-body strong')).toHaveCount(2)
@@ -79,7 +79,7 @@ test('商业通讯长文摘要按原站保留列表、强调和版权，推荐�
 
 test('受限文章使用独立权限布局，不显示正文、图表和来源推荐', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1200 })
-  await page.goto(`/#/news-flow/?article=${reuters}`)
+  await page.goto(`/news-flow/?article=${reuters}`)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.getByRole('note', { name: '文章访问权限' })).toContainText('阅读全文')
   await expect(frame.locator('.nf-access-gate a')).toHaveAttribute('rel', 'noopener noreferrer')
@@ -91,12 +91,12 @@ test('受限文章使用独立权限布局，不显示正文、图表和来源�
 })
 
 test('国家筛选和来源目录正确接受境外样例，不标成中国股票', async ({ page }) => {
-  await page.goto('/#/news-flow/?country=cn')
+  await page.goto('/news-flow/?country=cn')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.locator('.nf-news-row').first()).toBeVisible({ timeout: 15_000 })
   await expect(frame.locator(`.nf-news-row[data-news-id="${businesswire}"]`)).toHaveCount(0)
   await expect(frame.locator(`.nf-news-row[data-news-id="${mingyang}"]`)).toHaveCount(1)
-  await page.goto('/#/news/top-providers/business_wire/')
+  await page.goto('/news/top-providers/business_wire/')
   await expect(frame.locator('.no-card')).toHaveCount(2)
   await frame.locator('.no-card').filter({ hasText: 'NIQ发布' }).click()
   await expect(frame.locator('.nf-chart-section h3')).toHaveText('NIQ图表')
@@ -111,7 +111,7 @@ test('富文本链接和列表仍经过校验，不允许恶意正文进入 DOM'
     item.article.paragraphs[0].segments = [{ text: '<svg onload=alert(1)>按文本展示', bold: true }]
     await route.fulfill({ json: data })
   })
-  await page.goto(`/#/news-flow/?article=${businesswire}`)
+  await page.goto(`/news-flow/?article=${businesswire}`)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.locator('.nf-article-body strong').first()).toContainText('<svg onload=alert(1)>按文本展示')
   await expect(frame.locator('.nf-article-body svg')).toHaveCount(0)

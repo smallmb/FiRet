@@ -8,14 +8,14 @@ test.beforeEach(async ({ page }) => {
 for (const width of [1440, 2560]) {
   test(`新闻默认窄列表与居中阅读布局：${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1080 })
-    await page.goto('/#/news/')
+    await page.goto('/news/')
     const frame = page.locator('[data-native-page]:not(.preparing)')
     const market = page.getByRole('region', { name: '市场', exact: true })
     await expect(page.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
     await expect(market.locator('[role="tab"] .tabContent-RKKTRhZ6')).toHaveText(['全部', '股票', '经济'])
     // 布局回归固定选择公开正文，权限页没有正文列，单独由文章权限测试覆盖。
     await market.locator('.no-card').filter({ hasText: '明阳电气' }).first().click()
-    await expect(page).toHaveURL(/#\/news-flow\/\?article=snapshot-/, { timeout: 15_000 })
+    await expect(page).toHaveURL(/\/news-flow\/\?article=snapshot-/, { timeout: 15_000 })
     await expect(frame.locator('.nf-reader h2')).toBeVisible({ timeout: 15_000 })
     const sidebar = frame.locator('.nf-feed')
     const reader = frame.locator('.nf-reader')
@@ -45,7 +45,7 @@ for (const width of [1440, 2560]) {
 }
 
 test('市场分类页移除指定入口并保留经济分类', async ({ page }) => {
-  await page.goto('/#/news/markets/all/')
+  await page.goto('/news/markets/all/')
   const frame = page
   const navigation = frame.getByRole('navigation', { name: '市场新闻分类', exact: true })
   await expect(frame.locator('.no-list-card').first()).toBeVisible({ timeout: 15_000 })

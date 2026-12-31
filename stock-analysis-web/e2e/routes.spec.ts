@@ -30,20 +30,26 @@ test('动态证券使用共用股票模板并保留页签路由', async ({ page 
   }
 
   const firstQuote = waitForStockQuote()
-  await page.goto('/#/symbols/SSE-601398/')
+  await page.goto('/symbols/SSE-601398/')
   const firstBackendName = await readBackendName(firstQuote)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const symbolTitle = frame.locator('.js-symbol-page-header-root :is(h1, h2)')
   await expect(symbolTitle).toHaveText(firstBackendName)
-  await page.goto('/#/symbols/SSE-601398/technicals/')
-  await expect(page).toHaveURL(/#\/symbols\/SSE-601398\/technicals\/$/)
+  await page.goto('/symbols/SSE-601398/technicals/')
+  await expect(page).toHaveURL(/\/symbols\/SSE-601398\/technicals\/?$/)
   await expect(symbolTitle).toHaveText(firstBackendName)
   const reloadQuote = waitForStockQuote()
   await page.reload()
   const reloadBackendName = await readBackendName(reloadQuote)
   await expect(symbolTitle).toHaveText(reloadBackendName)
+  await page.goto('/symbols/SSE-601398/')
+  await expect(page).toHaveURL(/\/symbols\/SSE-601398\/?$/)
+})
+
+test('旧 Hash 链接自动重定向至干净 History 路径', async ({ page }) => {
   await page.goto('/#/symbols/SSE-601398/')
-  await expect(page).toHaveURL(/#\/symbols\/SSE-601398\/$/)
+  await expect(page).toHaveURL(/\/symbols\/SSE-601398\/?$/)
+  expect(new URL(page.url()).hash).toBe('')
 })
 
 test('下线入口不再出现在主导航，删除路由进入 404', async ({ page }) => {
@@ -51,6 +57,6 @@ test('下线入口不再出现在主导航，删除路由进入 404', async ({ p
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(page.locator('.tv-header__main-menu-item > a')).toHaveText(['市场', '股票', '新闻'])
   await expect(frame.locator('a[href="/lightweight-charts/"]')).toHaveCount(0)
-  await page.goto('/#/options/')
+  await page.goto('/options/')
   await expect(frame.locator('h1')).toHaveText('页面内容暂不可用')
 })

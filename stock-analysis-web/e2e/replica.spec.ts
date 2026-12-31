@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures'
 
 // 新闻基础面板不默认选中，进入分类后才显示原有双列变体。
-for (const entry of ['/', '/#/markets/china/', '/#/news-flow/']) {
+for (const entry of ['/', '/markets/china/', '/news-flow/']) {
   test(`顶部新闻独立展开双列菜单：${entry}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(entry)
@@ -92,14 +92,14 @@ test('首页展示鲨鱼主视觉并通过入口进入市场内容', async ({ pa
   await expect(replica.getByRole('heading', { name: '让每一次市场分析更有依据' })).toBeVisible()
   await expect(replica.locator('.replica-home-shark-ocean')).toBeVisible()
   await replica.getByRole('link', { name: '探索市场', exact: true }).click()
-  await expect(page).toHaveURL(/#\/markets\/china\/$/)
+  await expect(page).toHaveURL(/\/markets\/china\/$/)
   await expect(replica.locator('#indices-market-summary')).toBeVisible({ timeout: 15_000 })
   await expect(replica.locator('.replica-chart-data-note')).toContainText(/行情|快照|AKShare/)
   await expect(replica.locator('.market-index-plot')).toHaveAttribute('aria-label', /上证综合指数/)
 })
 
 test('中国市场页面可直达、刷新并沿用原页面内容', async ({ page }) => {
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
 
   await expect.poll(async () => page.locator('[data-native-page]:not(.preparing)').evaluate(
     (element: HTMLElement) => element.dataset.pageTitle,
@@ -133,14 +133,14 @@ for (const stock of [
   { query: 'SZSE-300750', symbol: 'SZSE:300750', name: '宁德时代' },
 ]) {
   test(`股票图表刷新保持品种：${stock.query}`, async ({ page }) => {
-    await page.goto(`/#/chart/?symbol=${encodeURIComponent(stock.query)}`)
+    await page.goto(`/chart/?symbol=${encodeURIComponent(stock.query)}`)
     const replica = page.locator('[data-native-page]:not(.preparing)')
     await expect(replica.locator('#detail-name')).toHaveText(stock.name)
     // 子页面也必须保存完整代码，防止在父级尚未同步时刷新导致假通过。
     await expect.poll(() => page.locator('[data-native-page]:not(.preparing)').evaluate(
-      () => new URLSearchParams(location.hash.split('?')[1]).get('symbol'),
+      () => new URLSearchParams(location.search).get('symbol'),
     )).toBe(stock.symbol)
-    await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/chart/?symbol=${encodeURIComponent(stock.symbol)}`)
+    await expect.poll(() => page.evaluate(() => location.pathname + location.search)).toBe(`/chart/?symbol=${encodeURIComponent(stock.symbol)}`)
 
     await page.reload()
     await expect(replica.locator('#detail-name')).toHaveText(stock.name)
@@ -150,11 +150,11 @@ for (const stock of [
 }
 
 test('图表内切换品种同步父级地址，刷新保持选择', async ({ page }) => {
-  await page.goto('/#/chart/?symbol=SZSE%3A002594')
+  await page.goto('/chart/?symbol=SZSE%3A002594')
   const replica = page.locator('[data-native-page]:not(.preparing)')
   await expect(replica.locator('#detail-name')).toHaveText('比亚迪')
   await replica.locator('.watch-row[data-symbol="MSFT"]').click()
-  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/chart/?symbol=NASDAQ%3AMSFT')
+  await expect.poll(() => page.evaluate(() => location.pathname + location.search)).toBe('/chart/?symbol=NASDAQ%3AMSFT')
   await page.reload()
   await expect(replica.locator('#detail-name')).toHaveText('微软公司')
 })
@@ -170,19 +170,19 @@ for (const failure of ['network', 'http', 'json', 'schema']) {
         body: failure === 'json' ? '{broken' : '{}',
       })
     })
-    await page.goto('/#/markets/china/')
+    await page.goto('/markets/china/')
     await expect(page.getByRole('alert')).toContainText('页面目录加载失败')
     await expect(page.locator('[data-native-page]:not(.preparing)')).toHaveCount(0)
 
     await page.unroute('**/replica-routes.json')
     await page.getByRole('button', { name: '重新加载' }).click()
     await expect(page.locator('[data-native-page]:not(.preparing)').locator('.market-index-plot')).toBeVisible({ timeout: 15_000 })
-    await expect(page).toHaveURL(/#\/markets\/china\/$/)
+    await expect(page).toHaveURL(/\/markets\/china\/$/)
   })
 }
 
 test('站内跳转同步浏览器历史，未知路由显示本地 404', async ({ page }) => {
-  await page.goto('/#/')
+  await page.goto('/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const replica = page.locator('[data-native-page]:not(.preparing)')
 
@@ -191,18 +191,18 @@ test('站内跳转同步浏览器历史，未知路由显示本地 404', async (
   await expect(market).toHaveAttribute('href', '/markets/china/')
   await market.click()
 
-  await expect(page).toHaveURL(/#\/markets\/china\/$/, { timeout: 15_000 })
+  await expect(page).toHaveURL(/\/markets\/china\/$/, { timeout: 15_000 })
   await expect.poll(async () => frame.evaluate(
     (element: HTMLElement) => element.dataset.sourcePath,
   )).toBe('/markets/china/')
 
   await page.goBack()
-  await expect(page).toHaveURL(/#\/$/)
+  await expect(page).toHaveURL(/\/$/)
   await expect.poll(async () => frame.evaluate(
     (element: HTMLElement) => element.dataset.sourcePath,
   )).toBe('/')
 
-  await page.goto('/#/page-that-does-not-exist/')
+  await page.goto('/page-that-does-not-exist/')
   await expect.poll(async () => frame.evaluate(
     (element: HTMLElement) => element.dataset.sourcePath,
   )).toBe('/page-that-does-not-exist/')
@@ -212,7 +212,7 @@ test('站内跳转同步浏览器历史，未知路由显示本地 404', async (
 test('中国市场移动端图表和数据说明保持可读', async ({ page }) => {
   // 检查新加入的图表和说明不会超出窄屏，截图保存在测试输出目录。
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const summary = page.locator('[data-native-page]:not(.preparing)').locator('#indices-market-summary')
   const plot = summary.locator('.market-index-plot')
   await expect(plot).toBeVisible({ timeout: 15_000 })

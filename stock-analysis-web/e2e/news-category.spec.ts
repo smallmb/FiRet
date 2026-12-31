@@ -7,16 +7,16 @@ for (const item of [
   { key: 'source', region: '顶级供应商', title: '顶级供应商', choice: 'Gelonghui', route: '/news/top-providers/gelonghui/', filter: 'source=Gelonghui', value: 'gelonghui' },
 ]) {
   test(`概览标题和继续阅读进入原站分类路径：${item.key}`, async ({ page }) => {
-    await page.goto('/#/news/')
+    await page.goto('/news/')
     const frame = page
     await expect(frame.locator('.no-card').first()).toBeVisible({ timeout: 15_000 })
     const section = frame.getByRole('region', { name: item.region, exact: true })
     await section.getByRole('tab', { name: item.choice, exact: true }).click()
     const title = section.locator('.containerLink-QjjAoTcT')
-    await expect(title).toHaveAttribute('href', '/#' + item.route)
-    await expect(section.getByRole('link', { name: '继续阅读', exact: true })).toHaveAttribute('href', '/#' + item.route)
+    await expect(title).toHaveAttribute('href', item.route)
+    await expect(section.getByRole('link', { name: '继续阅读', exact: true })).toHaveAttribute('href', item.route)
     await title.click()
-    await expect(page).toHaveURL(new RegExp('#' + item.route + '$'))
+    await expect(page).toHaveURL(new RegExp(item.route + '$'))
     await expect(frame.getByRole('heading', { name: item.title, exact: true })).toBeVisible()
     const navigation = frame.getByRole('navigation', { name: item.title + '分类', exact: true })
     await expect(navigation.getByRole('link', { name: item.choice, exact: true })).toHaveAttribute('aria-current', 'page')
@@ -25,18 +25,18 @@ for (const item of [
     await page.reload()
     await expect(navigation.getByRole('link', { name: item.choice, exact: true })).toHaveAttribute('aria-current', 'page')
     await frame.locator('[data-qa-id="more-in-news-flow-button"]').click()
-    await expect(page).toHaveURL(new RegExp('#/news-flow/\\?' + item.filter))
+    await expect(page).toHaveURL(new RegExp('/news-flow/\\?' + item.filter))
     await page.goBack()
     await expect(frame.getByRole('heading', { name: item.title, exact: true })).toBeVisible()
     await frame.getByRole('navigation', { name: '面包屑导航', exact: true }).getByRole('link', { name: '新闻', exact: true }).click()
-    await expect(page).toHaveURL(/#\/news\/$/)
+    await expect(page).toHaveURL(/\/news\/$/)
   })
 }
 
 for (const width of [1440, 375]) {
   test(`市场分类链接切换和列表布局：${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#/news/markets/all/')
+    await page.goto('/news/markets/all/')
     const frame = page
     await expect(frame.locator('.no-list-card').first()).toBeVisible({ timeout: 15_000 })
     const navigation = frame.getByRole('navigation', { name: '市场新闻分类', exact: true })
@@ -52,7 +52,7 @@ for (const width of [1440, 375]) {
     expect(await frame.locator('body').evaluate(node => node.scrollWidth <= node.ownerDocument.defaultView!.innerWidth + 1)).toBe(true)
     await navigation.getByRole('link', { name: '经济', exact: true }).click()
     // 分类链接由 Vue 路由切换，保持原有的就绪超时。
-    await expect(page).toHaveURL(/#\/news\/markets\/economy\/$/, { timeout: 15_000 })
+    await expect(page).toHaveURL(/\/news\/markets\/economy\/$/, { timeout: 15_000 })
     await expect(frame.locator('.no-empty')).toContainText('暂无该分类新闻')
     await page.goBack()
     await expect(frame.locator('.no-list-card').first()).toBeVisible({ timeout: 15_000 })

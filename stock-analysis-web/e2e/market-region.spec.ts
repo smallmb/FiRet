@@ -2,8 +2,8 @@ import { expect, test } from './fixtures'
 
 test('地区组件复用原站桌面尺寸、搜索及深浅主题悬停', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/markets/')
-  await expect(page).toHaveURL(/#\/markets\/china\/$/)
+  await page.goto('/markets/')
+  await expect(page).toHaveURL(/\/markets\/china\/$/)
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const heading = frame.getByRole('heading', { name: '中国大陆', exact: true })
   const trigger = frame.locator('.headerBtn-q4dkGMX6')
@@ -62,7 +62,7 @@ test('大陆与香港切换同步标题和行情市场，支持刷新与浏览�
       data: { indices: [{ symbol: market === 'HKEX' ? 'HKEX:HSI' : 'SSE:000001', code: market === 'HKEX' ? 'HSI' : '000001', name: market === 'HKEX' ? '恒生指数' : '上证综合指数', price: 1000, change_percent: 1 }] },
     } })
   })
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   await expect(frame.getByRole('heading', { name: '中国大陆', exact: true })).toBeVisible()
   await frame.locator('.headerBtn-q4dkGMX6').click()
@@ -72,7 +72,7 @@ test('大陆与香港切换同步标题和行情市场，支持刷新与浏览�
   await search.press('ArrowDown')
   await expect(dialog.locator('.selected-_kQeDFSj')).toContainText('中国香港')
   await search.press('Enter')
-  await expect(page).toHaveURL(/#\/markets\/china\/\?market=HKEX$/, { timeout: 15_000 })
+  await expect(page).toHaveURL(/\/markets\/china\/\?market=HKEX$/, { timeout: 15_000 })
   await expect(frame.getByRole('heading', { name: '中国香港', exact: true })).toBeVisible()
   await expect(frame.locator('.market-index-panel')).toHaveAttribute('data-market', 'HKEX')
   await expect(frame.locator('#indices-market-summary')).toHaveAttribute('data-symbol', 'HKEX:HSI')
@@ -81,7 +81,7 @@ test('大陆与香港切换同步标题和行情市场，支持刷新与浏览�
   await expect(frame.getByRole('heading', { name: '中国香港', exact: true })).toBeVisible()
   await frame.locator('.headerBtn-q4dkGMX6').click()
   await frame.getByRole('dialog', { name: '选择国家/地区' }).getByRole('link', { name: '中国大陆', exact: true }).click()
-  await expect(page).toHaveURL(/#\/markets\/china\/$/)
+  await expect(page).toHaveURL(/\/markets\/china\/$/)
   await expect(frame.getByRole('heading', { name: '中国大陆', exact: true })).toBeVisible()
   await page.goBack()
   await expect(frame.getByRole('heading', { name: '中国香港', exact: true })).toBeVisible()

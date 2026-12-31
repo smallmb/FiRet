@@ -26,7 +26,7 @@ test('桌面指数摘要、原生涨跌榜和财报卡片使用来源组件', as
   await page.setViewportSize({ width: 2140, height: 1081 })
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const index = frame.locator('#indices-market-summary')
   const gainers = frame.locator('[data-an-widget-id="volume-leaders"]')
@@ -71,7 +71,7 @@ test('桌面指数摘要、原生涨跌榜和财报卡片使用来源组件', as
 })
 
 test('香港涨跌排行读取香港标的和港币报价', async ({ page }) => {
-  await page.goto('/#/markets/china/?market=HKEX')
+  await page.goto('/markets/china/?market=HKEX')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const gainers = frame.locator('[data-an-widget-id="market-movers-gainers"] [data-symbol]')
   await expect(gainers).toHaveCount(6)

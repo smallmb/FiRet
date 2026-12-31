@@ -2,7 +2,7 @@ import { expect, test } from './fixtures'
 
 test('指数行情标记在横向滚动、切换与销毁后不残留', async ({page}) => {
   await page.setViewportSize({width:1440,height:900})
-  await page.goto('/#/markets/china/')
+  await page.goto('/markets/china/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const badges = frame.locator('#indices-market-summary [data-quote-indicator="delay"]')
   await expect(badges.first()).toBeVisible()
@@ -30,7 +30,7 @@ test('指数行情标记在横向滚动、切换与销毁后不残留', async ({
 })
 
 test('证券状态提示滚动、失焦和软页签切换后关闭', async ({page}) => {
-  await page.goto('/#/symbols/SZSE-002594/')
+  await page.goto('/symbols/SZSE-002594/')
   const frame = page.locator('[data-native-page]:not(.preparing)')
   const delay = frame.locator('[data-local-header-delay]:visible').first()
   const tooltip = frame.locator('#common-tooltip-wrapper')
@@ -47,13 +47,13 @@ test('证券状态提示滚动、失焦和软页签切换后关闭', async ({pag
   await page.mouse.move(1,1)
   await delay.hover()
   await expect(tooltip).toBeVisible()
-  await page.goto('/#/symbols/SZSE-002594/technicals/')
+  await page.goto('/symbols/SZSE-002594/technicals/')
   await expect(tooltip).not.toBeVisible()
 })
 
 test('行情图滚动后不保留价格气泡', async ({page}) => {
   await page.setViewportSize({width:1440,height:900})
-  await page.goto('/#/markets/')
+  await page.goto('/markets/')
   const summary = page.locator('[data-native-page]:not(.preparing)').locator('#indices-market-summary')
   await expect(summary).toHaveAttribute('data-chart-engine','lightweight-charts')
   const plot = summary.locator('.market-index-plot')
