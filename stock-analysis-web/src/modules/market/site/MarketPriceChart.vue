@@ -103,7 +103,7 @@ onBeforeUnmount(()=>{request?.abort(); observer?.disconnect(); chart?.remove()})
 .price sup{display:block;color:var(--region-lag)}
 .price span{font-size:18px}
 .negative{color:var(--region-fall)}
-.canvas{height:calc(100% - 114px);color:var(--region-muted)}
+.canvas{position:relative;z-index:0;height:calc(100% - 114px);color:var(--region-muted)}
 .hovered,.message{color:var(--region-muted);font-size:14px;font-weight:400;margin-left:auto}
-.message{position:absolute;inset:50% 0 auto;text-align:center}
+.message{position:absolute;z-index:2;inset:50% 0 auto;text-align:center}
 </style>
