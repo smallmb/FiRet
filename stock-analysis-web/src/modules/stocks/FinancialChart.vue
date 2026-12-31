@@ -20,6 +20,7 @@ const props = defineProps<{
 const host = ref<HTMLElement>()
 const failed = ref(false)
 let chart: Chart | undefined
+let renderedKind: string | undefined
 let themeObserver: MutationObserver | undefined
 let visibility: IntersectionObserver | undefined
 let disposed = false
@@ -75,11 +76,11 @@ async function draw() {
     if (!props.data.length || !host.value) {
       chart?.destroy()
       chart = undefined
+      renderedKind = undefined
       return
     }
     const { Chart } = await import('@antv/g2')
     if (disposed) return
-    chart?.destroy()
 
     const isDark = document.documentElement.dataset.theme === 'dark'
     const css = getComputedStyle(document.documentElement)
@@ -90,7 +91,13 @@ async function draw() {
     const tooltipInk = isDark ? '#f2f4f8' : '#131722'
     const tooltipSubtle = isDark ? '#9ba3b4' : '#63666d'
 
-    const instance = new Chart({
+    const currentKind = props.kind || 'bars'
+    // 同一图表形态切换年度/季度数据时复用已有 G2 实例原地更新，避免销毁画布产生白屏闪烁。
+    if (chart && renderedKind !== currentKind) {
+      chart.destroy()
+      chart = undefined
+    }
+    const instance = chart ?? new Chart({
       container: host.value,
       autoFit: true,
       height: 276,
@@ -101,6 +108,7 @@ async function draw() {
       paddingRight: 12,
     })
     chart = instance
+    renderedKind = currentKind
 
     const donut = props.kind === 'donut'
     const isLine = props.kind === 'line'

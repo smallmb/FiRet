@@ -59,13 +59,13 @@ const activeSegmentIndex = computed(() => {
 const needleAngle = computed(() => (clampedScore.value == null ? 0 : clampedScore.value * 76))
 
 const activeCaption = computed(() => {
-  if (props.busy) return '…'
+  if (props.busy && clampedScore.value == null) return '…'
   if (hoveredIndex.value != null) return segments.value[hoveredIndex.value]?.label || props.caption
   return props.caption
 })
 
 const captionColor = computed(() => {
-  if (props.busy) return 'var(--color-text-secondary, #787b86)'
+  if (props.busy && clampedScore.value == null) return 'var(--color-text-secondary, #787b86)'
   const idx = hoveredIndex.value != null ? hoveredIndex.value : activeSegmentIndex.value
   if (idx < 0) return 'var(--color-text-secondary, #787b86)'
   return segments.value[idx]?.color || 'var(--color-text-primary, #f2f2f2)'
@@ -89,7 +89,7 @@ const widthClass = computed(() => (props.size === 'lg' ? 'gauge-lg' : props.size
 </script>
 
 <template>
-  <div class="rating-gauge" :class="widthClass">
+  <div class="rating-gauge" :class="[widthClass, { 'is-refreshing': busy && clampedScore != null }]">
     <svg
       viewBox="0 0 200 116"
       class="rating-gauge-svg"
@@ -108,7 +108,7 @@ const widthClass = computed(() => (props.size === 'lg' ? 'gauge-lg' : props.size
         class="rating-gauge-arc"
         :class="{
           'is-active': idx === activeSegmentIndex || idx === hoveredIndex,
-          'is-dimmed': !busy && activeSegmentIndex >= 0 && idx !== activeSegmentIndex && idx !== hoveredIndex,
+          'is-dimmed': activeSegmentIndex >= 0 && idx !== activeSegmentIndex && idx !== hoveredIndex,
         }"
         @mouseenter="hoveredIndex = idx"
         @mouseleave="hoveredIndex = null"
@@ -116,9 +116,9 @@ const widthClass = computed(() => (props.size === 'lg' ? 'gauge-lg' : props.size
         <title>{{ seg.label }}</title>
       </path>
 
-      <!-- 锥形指针与中心轴帽 -->
+      <!-- 锥形指针与中心轴帽：有数据时保持挂载，切换周期平滑旋转而不闪烁重绘 -->
       <g
-        v-if="clampedScore != null && !busy"
+        v-if="clampedScore != null"
         class="rating-gauge-needle"
         :style="{ transform: `rotate(${needleAngle}deg)` }"
       >
@@ -145,6 +145,10 @@ const widthClass = computed(() => (props.size === 'lg' ? 'gauge-lg' : props.size
   align-items: center;
   margin-inline: auto;
   color: var(--color-text-primary, var(--region-ink, #d1d4dc));
+  transition: opacity 160ms ease;
+}
+.rating-gauge.is-refreshing {
+  opacity: 0.78;
 }
 .gauge-sm { width: min(100%, 200px); }
 .gauge-md { width: min(100%, 248px); }

@@ -16,13 +16,13 @@ const failed = ref(false)
 const busy = ref(false)
 const retry = ref(0)
 
-watch(() => [props.symbol, props.eventId, props.cutoff, retry.value], async (_, __, cleanup) => {
-  // 取消旧请求，切换事件后只展示当前公司的证据。
+watch(() => [props.symbol, props.eventId, props.cutoff, retry.value], async (next, prev, cleanup) => {
+  // 取消旧请求，换股时清空旧公司证据；同股切换事件时保留原内容过渡，避免闪烁。
   const controller = new AbortController()
   cleanup(() => controller.abort())
   busy.value = true
   failed.value = false
-  connections.value = undefined
+  if (prev && prev[0] !== next[0]) connections.value = undefined
   try {
     const { data } = await requestRaw<Connections>({
       url: '/stocks/' + encodeURIComponent(props.symbol) + '/events/' + props.eventId + '/connections',
@@ -44,10 +44,10 @@ const safe = (url:string) => /^https?:\/\//i.test(url)
 </script>
 
 <template>
-  <section class="mt-6 border-t border-subtle/20 pt-4" aria-label="跨公司事件与产业链" :aria-busy="busy">
+  <section class="mt-6 border-t border-subtle/20 pt-4 transition-opacity duration-150" :class="{ 'opacity-70': busy && connections }" aria-label="跨公司事件与产业链" :aria-busy="busy">
     <h3 class="font-semibold">跨公司事件与产业链</h3>
-    <p v-if="busy" class="mt-2 text-sm text-subtle">正在核对关联新闻…</p>
-    <Primitive v-else-if="failed" as="button" class="mt-2 cursor-pointer rounded-full px-3 py-1 text-sm hover:bg-hovered" @click="retry++">
+    <p v-if="busy && !connections" class="mt-2 text-sm text-subtle">正在核对关联新闻…</p>
+    <Primitive v-else-if="failed && !connections" as="button" class="mt-2 cursor-pointer rounded-full px-3 py-1 text-sm hover:bg-hovered" @click="retry++">
       关联暂不可用，点击重试
     </Primitive>
     <template v-else-if="connections">

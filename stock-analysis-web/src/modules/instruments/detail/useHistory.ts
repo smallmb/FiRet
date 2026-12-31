@@ -40,8 +40,6 @@ export function useHistory(symbol:string, index:boolean) {
     const {signal} = current
     busy.value = true
     error.value = ''
-    mode.value = adjust
-    adjusted.value = []
     const day = index ? getInstrumentBars(symbol,'全部',signal) : getPageBars(symbol,'1D',adjust,signal)
     const intraday = adjust !== 'none' ? undefined : index ? getInstrumentBars(symbol,'1天',signal,true) : getPageBars(symbol,'1m','none',signal,true,true)
     // 分时先完成即可绘制首屏，不等待整个日线历史。
@@ -54,6 +52,7 @@ export function useHistory(symbol:string, index:boolean) {
       const data = orderedBars(long.value.data.bars ?? [])
       if (adjust === 'none') daily.value = data
       else adjusted.value = data
+      mode.value = adjust
     } else error.value = '该口径的日线暂不可用'
     busy.value = false
   }

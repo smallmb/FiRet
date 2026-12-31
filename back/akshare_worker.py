@@ -57,15 +57,31 @@ def _request_frame(task: str, arguments: dict[str, Any]) -> tuple[Any, str]:
     import akshare as ak
 
     if task in {"index_bars_minute_cn", "stock_bars_minute", "quotes_cn", "quotes_hk", "stock_bars", "index_bars_cn", "index_bars_hk"}:
+        import time as _time
         import requests
 
         # 批量脚本会复用同一进程，避免每个证券都嵌套一次超时包装。
         original_request = getattr(requests.Session.request, "_firet_original", requests.Session.request)
 
         def bounded_request(session, method, url, **kwargs):
-            """限制主源单次请求时长。"""
+            """限制主源单次请求时长，并对瞬时 TLS/连接抖动做有界退避重试。"""
             kwargs.setdefault("timeout", 20)
-            return original_request(session, method, url, **kwargs)
+            transient = (
+                requests.exceptions.SSLError,
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+            )
+            last_error: Exception | None = None
+            for attempt in range(3):
+                try:
+                    return original_request(session, method, url, **kwargs)
+                except transient as exc:
+                    last_error = exc
+                    if attempt == 2:
+                        raise
+                    _time.sleep(0.6 * (attempt + 1))
+            assert last_error is not None
+            raise last_error
 
         bounded_request._firet_original = original_request
         requests.Session.request = bounded_request

@@ -19,6 +19,8 @@ const adjustLabel = computed(() => adjustOptions.find(opt => opt.value === adjus
 const ohlc=computed(()=>metadata.value?.ohlc_available!==false && bars.value.length>0 && bars.value.every(row=>row.open!=null && Number.isFinite(row.open)))
 const empty = computed(() => !busy.value && !bars.value.length)
 let chart: IChartApi | undefined, series: ISeriesApi<'Area'> | undefined, candles: ISeriesApi<'Candlestick'> | undefined, resize: ResizeObserver | undefined, theme: MutationObserver | undefined, controller: AbortController | undefined, revision = 0, poll: ReturnType<typeof setInterval> | undefined
+let loadedSymbol = ''
+const dailyCache = new Map<string, StockBarsResult>()
 function colors() {
   const css = getComputedStyle(document.documentElement)
   const up = css.getPropertyValue('--color-up').trim() || '#f23645'
@@ -38,20 +40,40 @@ function draw() {
   chart.applyOptions({ timeScale: { timeVisible: minute }, localization: { timeFormatter: (time: number) => new Intl.DateTimeFormat('zh-CN', { timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit', ...(minute ? { hour:'2-digit' as const, minute:'2-digit' as const } : {}) }).format(new Date(time * 1000)) } })
   chart.timeScale().fitContent()
 }
+function sliceDailyRows(allRows: StockBar[]): StockBar[] {
+  const range = ranges.find(([name]) => name === selected.value)?.[1] ?? Infinity
+  return range === 0
+    ? allRows.filter(row => {
+        const time = toChartTime(row.time)
+        return new Date(typeof time === 'number' ? time * 1000 : time).getUTCFullYear() === new Date().getFullYear()
+      })
+    : allRows.slice(-range)
+}
 async function load(refresh = false) {
-  const id = ++revision; controller?.abort(); const current = controller = new AbortController(); if (!refresh) busy.value = true; error.value = ''
+  const id = ++revision; controller?.abort(); const current = controller = new AbortController(); error.value = ''
+  const isDaily = selected.value !== '1天'
+  const dailyKey = `${props.symbol}:${adjust.value}`
+  if (isDaily && !refresh && dailyCache.has(dailyKey)) {
+    const cached = dailyCache.get(dailyKey)!
+    metadata.value = cached
+    bars.value = sliceDailyRows(cached.bars || [])
+    busy.value = false
+    await nextTick(); draw()
+    return
+  }
+  if (!refresh) busy.value = true
   try {
-    const response = await getPageBars(props.symbol, selected.value === '1天' ? '1m' : '1D', adjust.value, current.signal)
+    const response = await getPageBars(props.symbol, isDaily ? '1D' : '1m', adjust.value, current.signal)
     if (id !== revision) return
     metadata.value = response.data
-    let rows = response.data?.bars || []
-    const range = ranges.find(([name]) => name === selected.value)?.[1] ?? Infinity
-    if (selected.value !== '1天') rows = range === 0 ? rows.filter(row => { const time = toChartTime(row.time); return new Date(typeof time === 'number' ? time * 1000 : time).getUTCFullYear() === new Date().getFullYear() }) : rows.slice(-range)
-    bars.value = rows; await nextTick(); draw()
+    if (isDaily && response.data) dailyCache.set(dailyKey, response.data)
+    const rawRows = response.data?.bars || []
+    bars.value = isDaily ? sliceDailyRows(rawRows) : rawRows
+    await nextTick(); draw()
   } catch (err) {
     if (id === revision && !current.signal.aborted) {
       console.warn('[StockPriceChart] Failed to load price bars:', err)
-      error.value = '行情暂不可用'; bars.value = []; draw()
+      error.value = '行情暂不可用'; if (!bars.value.length) draw()
     }
   }
   finally { if (id === revision) busy.value = false }
@@ -61,7 +83,15 @@ function screenshot(){if(!chart)return;const a=document.createElement('a');a.dow
 function fullscreen(){const target=host.value?.parentElement;if(document.fullscreenElement)void document.exitFullscreen();else void target?.requestFullscreen()}
 watch(style,draw)
 function refresh() { if (!document.hidden && selected.value === '1天' && !busy.value) void load(true) }
-watch([() => props.symbol, selected, adjust], () => { bars.value = []; draw(); void load() })
+watch([() => props.symbol, selected, adjust], () => {
+  if (loadedSymbol !== props.symbol) {
+    loadedSymbol = props.symbol
+    dailyCache.clear()
+    bars.value = []
+    draw()
+  }
+  void load()
+})
 onMounted(() => {
   chart = createChart(host.value!, { autoSize: false, width: host.value!.clientWidth, height: 390, layout:{ attributionLogo: true, fontFamily:"-apple-system,BlinkMacSystemFont,'Trebuchet MS',Arial,sans-serif", fontSize:12 }, rightPriceScale:{ borderVisible:false }, timeScale:{ borderVisible:false, tickMarkFormatter:(time: number) => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',...(selected.value === '1天' ? {hour:'2-digit' as const, minute:'2-digit' as const,hour12:false} : {month:'short' as const,day:'numeric' as const})}).format(new Date(time*1000)) } })
   series = chart.addSeries(AreaSeries, { lineColor:'#2962ff',topColor:'#2962ff35',bottomColor:'#2962ff00',lineWidth:2,priceFormat:{type:'price',precision:2,minMove:.01} })
@@ -116,7 +146,7 @@ onBeforeUnmount(() => { revision++; controller?.abort(); if(poll) clearInterval(
     </header>
     <div class="price-canvas-wrap">
       <div ref="host" class="price-canvas"/>
-      <div v-if="busy || empty || error" class="price-chart-state" role="status">{{ busy ? '加载中…' : error || '暂无行情' }} <button v-if="error" @click="load()">重试</button></div>
+      <div v-if="(busy && !bars.length) || empty || error" class="price-chart-state" role="status">{{ busy ? '加载中…' : error || '暂无行情' }} <button v-if="error" @click="load()">重试</button></div>
     </div>
     <div class="price-ranges-bar">
       <TabsRoot v-model="selected">

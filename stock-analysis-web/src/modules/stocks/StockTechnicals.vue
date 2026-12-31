@@ -44,32 +44,53 @@ const infoHint = computed(() =>
 
 let controller: AbortController | undefined
 let revision = 0
+let loadedSymbol = ''
+const intervalCache = new Map<string, { rating: StoredRating | null; items: StoredIndicator[] }>()
+
+const hasRatingData = computed(() => rating.value !== null)
 
 // 概览与明细只使用同日、同周期、同复权及同计算版本的技术结果。
+// 切换同一股票的日线/周线/月线时保留上一周期画面并命中本地缓存，避免仪表盘与数字闪烁。
 async function load() {
   const id = ++revision
   controller?.abort()
   const current = (controller = new AbortController())
-  busy.value = true
+  const symbolChanged = loadedSymbol !== props.symbol
+  if (symbolChanged) {
+    loadedSymbol = props.symbol
+    intervalCache.clear()
+    rating.value = null
+    items.value = []
+  }
   error.value = ''
-  rating.value = null
-  items.value = []
   if (!['1D', '1W', '1M'].includes(interval.value)) {
     busy.value = false
     return
   }
+  const cacheKey = `${props.symbol}:${interval.value}`
+  const cached = intervalCache.get(cacheKey)
+  if (cached) {
+    rating.value = cached.rating
+    items.value = cached.items
+    busy.value = false
+    return
+  }
+  busy.value = true
   try {
     const [summary, details] = await Promise.all([
       getPageTechnicalRating(props.symbol, interval.value, current.signal),
       getPageIndicators(props.symbol, interval.value, current.signal),
     ])
     if (id !== revision) return
-    if (summary.interval === interval.value) rating.value = summary.rating
-    if (rating.value && details.as_of === rating.value.as_of && details.interval === interval.value) {
-      items.value = details.items.filter(
-        item => item.calculation_version === rating.value!.calculation_version && item.adjust_mode === rating.value!.adjust_mode,
-      )
-    }
+    const nextRating = summary.interval === interval.value ? summary.rating : null
+    const nextItems = nextRating && details.as_of === nextRating.as_of && details.interval === interval.value
+      ? details.items.filter(
+          item => item.calculation_version === nextRating.calculation_version && item.adjust_mode === nextRating.adjust_mode,
+        )
+      : []
+    rating.value = nextRating
+    items.value = nextItems
+    intervalCache.set(cacheKey, { rating: nextRating, items: nextItems })
   } catch (err) {
     if (id === revision && !current.signal.aborted) {
       console.warn('[StockTechnicals] Failed to load technicals:', err)
@@ -139,9 +160,9 @@ onBeforeUnmount(() => {
           :size="compact || group.key === 'overall' ? 'lg' : 'md'"
           :busy="busy"
         />
-        <div class="technical-counts">
+        <div class="technical-counts" :class="{ 'is-refreshing': busy && hasRatingData }">
           <span v-for="(label, i) in ['卖出', '中立', '买入']" :key="label">
-            <SkeletonBlock v-if="busy" inline width="26px" height="22px" radius="4px" class="mb-1.5" />
+            <SkeletonBlock v-if="busy && !hasRatingData" inline width="26px" height="22px" radius="4px" class="mb-1.5" />
             <b v-else :class="i === 0 ? 'count-sell' : i === 2 ? 'count-buy' : ''">{{ group.counts[i] ?? '—' }}</b>
             {{ label }}
           </span>
@@ -275,6 +296,10 @@ onBeforeUnmount(() => {
   color: var(--color-text-secondary, var(--region-muted, #787b86));
   font-size: 13px;
   line-height: 18px;
+  transition: opacity 160ms ease;
+}
+.technical-counts.is-refreshing {
+  opacity: 0.72;
 }
 .technical-counts b {
   display: block;

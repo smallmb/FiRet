@@ -38,16 +38,19 @@ function renderChart() {
   const tipBorder = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.12)'
   const tipText = isDark ? '#eef2f6' : '#0f172a'
 
-  chart?.destroy()
-  chart = new Chart({
-    container: chartHost.value,
-    autoFit: true,
-    height: 360,
-    paddingTop: 24,
-    paddingRight: 20,
-    paddingBottom: 36,
-    paddingLeft: 48,
-  })
+  if (!chart) {
+    chart = new Chart({
+      container: chartHost.value,
+      autoFit: true,
+      height: 360,
+      paddingTop: 24,
+      paddingRight: 20,
+      paddingBottom: 36,
+      paddingLeft: 48,
+    })
+  } else {
+    chart.clear()
+  }
 
   const visibleCurves = curves.value.filter(c => c.visible)
   chart

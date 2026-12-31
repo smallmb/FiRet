@@ -256,13 +256,14 @@ function sortBy(field: string): void {
   void loadPage(false, items.value.length > 0)
 }
 
-watch([rank, market], () => {
+watch([rank, market], ([, nextMarket], [, prevMarket]) => {
   document.title = `${title.value} — ${market.value === 'HKEX' ? '香港股市' : '中国股市'} — FiReT`
   category.value = 'overview'
   sectorFilter.value = '__all__'
   sort.value = rank.value === 'all-stocks' ? 'MarketCap' : 'TickerUniversal'
   order.value = rank.value === 'all-stocks' ? 'desc' : 'asc'
-  void loadPage()
+  const sameMarket = prevMarket !== undefined && nextMarket === prevMarket
+  void loadPage(false, sameMarket && items.value.length > 0)
 }, { immediate: true })
 
 watch([sectorFilter, marketCapFilter, peFilter, dividendFilter], () => {
