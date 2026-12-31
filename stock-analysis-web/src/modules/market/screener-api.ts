@@ -24,6 +24,11 @@ export interface ScreenerQuery {
   market?: 'CN' | 'HKEX'
   rank: string
   category: string
+  search?: string
+  sector?: string
+  pe_max?: number
+  dividend_min?: number
+  market_cap_min?: number
   page: number
   page_size: number
   sort: string
@@ -32,6 +37,7 @@ export interface ScreenerQuery {
 
 export interface ScreenerResult {
   items: ScreenerStock[]
+  available_sectors?: string[]
   total: number
   page: number
   has_more: boolean

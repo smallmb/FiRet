@@ -343,3 +343,49 @@ html[data-theme="dark"] .firet-overview-menu {
   margin-left: auto;
   color: #2962ff;
 }
+
+/* Reka UI DialogPortal 公共蒙层与居中卡片样式（供全局搜索与图表弹窗复用）。 */
+.firet-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 7000;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.firet-dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 7010;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 14%, transparent);
+  border-radius: 14px;
+  background: var(--color-bg-primary, #fff);
+  color: var(--color-text-primary, #131722);
+  box-shadow: 0 20px 56px rgb(0 0 0 / 0.32);
+  outline: none;
+}
+
+html[data-theme="dark"] .firet-dialog-content {
+  background: #141720;
+  border-color: rgb(255 255 255 / 0.14);
+}
+
+.dialog-close-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary, #787b86);
+  cursor: pointer;
+}
+
+.dialog-close-btn:hover {
+  background: var(--control-hover, #f0f0f0);
+  color: var(--color-text-primary, #131722);
+}

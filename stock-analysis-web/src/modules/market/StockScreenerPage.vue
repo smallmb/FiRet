@@ -15,7 +15,7 @@ import {
   TabsRoot,
   TabsTrigger,
 } from 'reka-ui'
-import { Check, ChevronDown, Search } from '@lucide/vue'
+import { Check, ChevronDown, RotateCcw, Search } from '@lucide/vue'
 import '../../styles/typography.css'
 import { useRoute, useRouter } from 'vue-router'
 import type { ApiResponse } from '../../platform/api-types'
@@ -54,7 +54,50 @@ const visibleRankLabels = computed(() =>
   ),
 )
 const filterText = ref('')
-const filtered = computed(() => items.value.filter(row => (row.code + row.name).includes(filterText.value.trim())))
+const sectorFilter = ref('__all__')
+const marketCapFilter = ref('__all__')
+const peFilter = ref('__all__')
+const dividendFilter = ref('__all__')
+const availableSectors = ref<string[]>([])
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+
+const marketCapOptions = [
+  { value: '__all__', label: '总市值：不限' },
+  { value: '10000000000', label: '总市值 ≥ 100亿' },
+  { value: '50000000000', label: '总市值 ≥ 500亿' },
+  { value: '100000000000', label: '总市值 ≥ 1,000亿' },
+  { value: '500000000000', label: '总市值 ≥ 5,000亿' },
+] as const
+const peOptions = [
+  { value: '__all__', label: 'P/E：不限' },
+  { value: '15', label: 'P/E ≤ 15' },
+  { value: '25', label: 'P/E ≤ 25' },
+  { value: '40', label: 'P/E ≤ 40' },
+] as const
+const dividendOptions = [
+  { value: '__all__', label: '股息率：不限' },
+  { value: '2', label: '股息率 ≥ 2%' },
+  { value: '3', label: '股息率 ≥ 3%' },
+  { value: '5', label: '股息率 ≥ 5%' },
+] as const
+
+const hasActiveFilters = computed(() =>
+  Boolean(
+    filterText.value.trim()
+    || sectorFilter.value !== '__all__'
+    || marketCapFilter.value !== '__all__'
+    || peFilter.value !== '__all__'
+    || dividendFilter.value !== '__all__',
+  ),
+)
+
+function resetFilters(): void {
+  filterText.value = ''
+  sectorFilter.value = '__all__'
+  marketCapFilter.value = '__all__'
+  peFilter.value = '__all__'
+  dividendFilter.value = '__all__'
+}
 const rank = computed(() => {
   // 明确榜单路径优先；所有股票模板继续识别旧的查询参数链接。
   const pathRank = String(route.params.rank || 'all-stocks')
@@ -144,16 +187,29 @@ async function loadPage(append = false, keepPrevious = false): Promise<void> {
     provenance.value = null
   }
   try {
-    const response = await getStockScreener({
+    const queryParams: Parameters<typeof getStockScreener>[0] = {
       market: market.value,
-      rank: rank.value, category: category.value, sort: sort.value, order: order.value,
-      page: append ? page.value + 1 : 1, page_size: PAGE_SIZE,
-    }, current.signal)
+      rank: rank.value,
+      category: category.value,
+      sort: sort.value,
+      order: order.value,
+      page: append ? page.value + 1 : 1,
+      page_size: PAGE_SIZE,
+    }
+    if (standalone.value) {
+      if (filterText.value.trim()) queryParams.search = filterText.value.trim()
+      if (sectorFilter.value !== '__all__') queryParams.sector = sectorFilter.value
+      if (marketCapFilter.value !== '__all__') queryParams.market_cap_min = Number(marketCapFilter.value)
+      if (peFilter.value !== '__all__') queryParams.pe_max = Number(peFilter.value)
+      if (dividendFilter.value !== '__all__') queryParams.dividend_min = Number(dividendFilter.value)
+    }
+    const response = await getStockScreener(queryParams, current.signal)
     // 只接受最后一次请求；快速切换分类、市场或榜单时旧结果不得覆盖新状态。
     if (current.signal.aborted || controller !== current) return
     if (!response.data || response.status === 'failed') throw new Error('暂时无法获取股票数据，请重试')
     const data = response.data
     items.value = append ? [...items.value, ...data.items] : data.items
+    if (Array.isArray(data.available_sectors)) availableSectors.value = data.available_sectors
     total.value = data.total
     page.value = data.page
     hasMore.value = data.has_more
@@ -203,12 +259,27 @@ function sortBy(field: string): void {
 watch([rank, market], () => {
   document.title = `${title.value} — ${market.value === 'HKEX' ? '香港股市' : '中国股市'} — FiReT`
   category.value = 'overview'
+  sectorFilter.value = '__all__'
   sort.value = rank.value === 'all-stocks' ? 'MarketCap' : 'TickerUniversal'
   order.value = rank.value === 'all-stocks' ? 'desc' : 'asc'
   void loadPage()
 }, { immediate: true })
 
+watch([sectorFilter, marketCapFilter, peFilter, dividendFilter], () => {
+  if (!standalone.value) return
+  void loadPage(false, items.value.length > 0)
+})
+
+watch(filterText, () => {
+  if (!standalone.value) return
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    void loadPage(false, items.value.length > 0)
+  }, 260)
+})
+
 onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer)
   controller?.abort()
   logoController.abort()
   logoTimers.forEach(timer => clearTimeout(timer))
@@ -266,9 +337,88 @@ onBeforeUnmount(() => {
 
     <div class="screener-search-box">
       <Search :size="15" class="screener-search-icon" aria-hidden="true" />
-      <input v-model="filterText" type="search" placeholder="搜索代码或名称" aria-label="在已加载股票中搜索" />
+      <input v-model="filterText" type="search" placeholder="搜索全市场代码或名称" aria-label="搜索全市场股票" />
     </div>
   </header>
+
+  <div class="screener-filter-bar" role="region" aria-label="多维指标筛选">
+    <SelectRoot v-if="availableSectors.length" v-model="sectorFilter">
+      <SelectTrigger class="screener-filter-pill" :class="{ active: sectorFilter !== '__all__' }" aria-label="按板块筛选">
+        <span>{{ sectorFilter === '__all__' ? '板块：全部' : `板块：${sectorFilter}` }}</span>
+        <ChevronDown :size="14" aria-hidden="true" />
+      </SelectTrigger>
+      <SelectPortal>
+        <SelectContent position="popper" :side-offset="6" class="firet-overview-menu screener-rank-menu">
+          <SelectViewport>
+            <SelectItem value="__all__" class="screener-select-item">
+              <SelectItemText>全部板块</SelectItemText>
+              <SelectItemIndicator class="screener-select-check"><Check :size="14" /></SelectItemIndicator>
+            </SelectItem>
+            <SelectItem v-for="sec in availableSectors" :key="sec" :value="sec" class="screener-select-item">
+              <SelectItemText>{{ sec }}</SelectItemText>
+              <SelectItemIndicator class="screener-select-check"><Check :size="14" /></SelectItemIndicator>
+            </SelectItem>
+          </SelectViewport>
+        </SelectContent>
+      </SelectPortal>
+    </SelectRoot>
+
+    <SelectRoot v-model="marketCapFilter">
+      <SelectTrigger class="screener-filter-pill" :class="{ active: marketCapFilter !== '__all__' }" aria-label="按总市值筛选">
+        <span>{{ marketCapOptions.find(o => o.value === marketCapFilter)?.label }}</span>
+        <ChevronDown :size="14" aria-hidden="true" />
+      </SelectTrigger>
+      <SelectPortal>
+        <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+          <SelectViewport>
+            <SelectItem v-for="opt in marketCapOptions" :key="opt.value" :value="opt.value" class="screener-select-item">
+              <SelectItemText>{{ opt.label }}</SelectItemText>
+              <SelectItemIndicator class="screener-select-check"><Check :size="14" /></SelectItemIndicator>
+            </SelectItem>
+          </SelectViewport>
+        </SelectContent>
+      </SelectPortal>
+    </SelectRoot>
+
+    <SelectRoot v-model="peFilter">
+      <SelectTrigger class="screener-filter-pill" :class="{ active: peFilter !== '__all__' }" aria-label="按市盈率筛选">
+        <span>{{ peOptions.find(o => o.value === peFilter)?.label }}</span>
+        <ChevronDown :size="14" aria-hidden="true" />
+      </SelectTrigger>
+      <SelectPortal>
+        <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+          <SelectViewport>
+            <SelectItem v-for="opt in peOptions" :key="opt.value" :value="opt.value" class="screener-select-item">
+              <SelectItemText>{{ opt.label }}</SelectItemText>
+              <SelectItemIndicator class="screener-select-check"><Check :size="14" /></SelectItemIndicator>
+            </SelectItem>
+          </SelectViewport>
+        </SelectContent>
+      </SelectPortal>
+    </SelectRoot>
+
+    <SelectRoot v-model="dividendFilter">
+      <SelectTrigger class="screener-filter-pill" :class="{ active: dividendFilter !== '__all__' }" aria-label="按股息率筛选">
+        <span>{{ dividendOptions.find(o => o.value === dividendFilter)?.label }}</span>
+        <ChevronDown :size="14" aria-hidden="true" />
+      </SelectTrigger>
+      <SelectPortal>
+        <SelectContent position="popper" :side-offset="6" class="firet-overview-menu">
+          <SelectViewport>
+            <SelectItem v-for="opt in dividendOptions" :key="opt.value" :value="opt.value" class="screener-select-item">
+              <SelectItemText>{{ opt.label }}</SelectItemText>
+              <SelectItemIndicator class="screener-select-check"><Check :size="14" /></SelectItemIndicator>
+            </SelectItem>
+          </SelectViewport>
+        </SelectContent>
+      </SelectPortal>
+    </SelectRoot>
+
+    <button v-if="hasActiveFilters" type="button" class="screener-filter-reset" @click="resetFilters">
+      <RotateCcw :size="13" aria-hidden="true" />
+      <span>重置筛选</span>
+    </button>
+  </div>
 
   <ScreenerSnapshotStatus v-if="snapshot" :snapshot="snapshot" :market="market" />
 
@@ -279,7 +429,7 @@ onBeforeUnmount(() => {
   </TabsRoot>
 
   <div class="screener-table-shell">
-    <ScreenerTable :busy="busy" :columns="columns" :items="filtered" :market="market" :message="filterText?'已加载股票中没有匹配项':emptyMessage" :order="order" :sort="sort" :total="filterText?filtered.length:total" @sort="sortBy"/>
+    <ScreenerTable :busy="busy" :columns="columns" :items="items" :market="market" :message="hasActiveFilters?'没有符合当前筛选条件的股票':emptyMessage" :order="order" :sort="sort" :total="total" @sort="sortBy"/>
   </div>
 
   <Primitive v-if="error || hasMore || (busy && items.length)" as="button" class="screener-load-more" :disabled="busy" @click="loadPage(!error)">{{busy?'加载中…':error?'重试':'加载更多'}}</Primitive>
@@ -455,6 +605,59 @@ onBeforeUnmount(() => {
 
 .screener-search-box input:focus {
   border-color: #2962ff;
+}
+
+.screener-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+.screener-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 14%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary, #131722);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.screener-filter-pill:hover,
+.screener-filter-pill[data-state="open"] {
+  background: var(--control-hover, #f0f0f0);
+}
+
+.screener-filter-pill.active {
+  border-color: color-mix(in srgb, #2962ff 45%, transparent);
+  background: color-mix(in srgb, #2962ff 10%, transparent);
+  color: #2962ff;
+}
+
+.screener-filter-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary, #787b86);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.screener-filter-reset:hover {
+  background: var(--control-hover, #f0f0f0);
+  color: var(--color-text-primary, #131722);
 }
 
 .screener-category-tabs {

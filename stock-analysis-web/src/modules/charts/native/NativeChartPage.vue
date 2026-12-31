@@ -6,7 +6,7 @@ import { Search, ChartCandlestick, ChartLine, ChartNoAxesCombined, BellPlus, Rew
   Trash2, Lock, LockOpen, Eye, EyeOff, House, CircleHelp, List, Newspaper, CalendarDays,
   ChevronUp, ChevronRight, X, Star, Plus, ArrowUpRight, Sparkles } from '@lucide/vue'
 import { searchStocks } from '../../stocks/searchStocks'
-import { Primitive } from 'reka-ui'
+import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, Primitive } from 'reka-ui'
 import { securityChart } from './security-chart'
 import { paintChart, type Candle, type Drawing, type Metrics } from './chart-painter'
 import { buildCandles, type WorkSymbol } from './chart-model'
@@ -14,7 +14,7 @@ import type { ChartCopilotContext } from './chart-copilot'
 import { activeChartContext, copilotOpen, copilotOverlay, copilotFloatingStyle, toggleCopilot } from '../../copilot/copilot-state'
 // 首次请求前不展示任何占位行情。
 const emptySymbol: WorkSymbol = { ticker:'', exchange:'', name:'', price:NaN, change:NaN, color:'' }
-const route=useRoute(),router=useRouter(),canvas=ref<HTMLCanvasElement>(),searchDialog=ref<HTMLDialogElement>(),noticeDialog=ref<HTMLDialogElement>(),searchInput=ref<HTMLInputElement>()
+const route=useRoute(),router=useRouter(),canvas=ref<HTMLCanvasElement>(),searchOpen=ref(false),noticeOpen=ref(false),searchInput=ref<HTMLInputElement>()
 const symbols=ref<WorkSymbol[]>([]),selected=ref<WorkSymbol>(emptySymbol),timeframe=ref('1D'),visible=ref(160),offset=ref(0),chartType=ref('candles'),sma=ref(false),tool=ref('cursor'),locked=ref(false),hidden=ref(false),drawings=ref<Drawing[]>([]),draft=ref<Drawing|null>(null),cursor=ref<{x:number;y:number}|null>(null),hover=ref<Candle>(),candles=ref<Candle[]>([]),watchOpen=ref(true),panel=ref(''),search=ref(''),noticeTitle=ref(''),noticeBody=ref(''),busy=ref(false),error=ref(''),replaying=ref(false),clock=ref(''),dark=ref(true),favorites=ref<string[]>([]),download=ref<HTMLAnchorElement>(),downloadHref=ref('')
 const intervals=[['1h','一小时'],['4h','四小时'],['1D','日线'],['1W','周线'],['1M','月线']],ranges=[['一月',30],['三月',65],['六月',130],['今年以来',180],['一年',240],['全部',400]] as const
 // 侧栏只配置业务动作，线条和图形由 Lucide 提供。
@@ -73,11 +73,11 @@ let metrics:Metrics|null=null,resize:ResizeObserver|undefined,theme:MutationObse
 function number(value:unknown){return value!=null&&value!==''&&Number.isFinite(Number(value))?Number(value).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}
 function amount(value:unknown){return value!=null&&Number.isFinite(Number(value))?Number(value)>=1e8?(Number(value)/1e8).toFixed(2)+'亿':Number(value).toLocaleString('zh-CN'):'—'}
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(canvas.value)metrics=paintChart(canvas.value,{candles:candles.value,visible:visible.value,offset:offset.value,type:chartType.value,sma:sma.value,dark:dark.value,hidden:hidden.value,drawings:drawings.value,draft:draft.value,cursor:cursor.value,onHover:bar=>{hover.value=bar}})})}
-function message(title:string,body:string){noticeTitle.value=title;noticeBody.value=body;noticeDialog.value?.showModal()}
+function message(title:string,body:string){noticeTitle.value=title;noticeBody.value=body;noticeOpen.value=true}
 function stopReplay(){if(replayTimer)clearInterval(replayTimer);replayTimer=undefined;replaying.value=false}
 function regenerate(){stopReplay();candles.value=buildCandles(selected.value,timeframe.value);drawings.value=[];offset.value=0;schedule()}
 async function pick(symbol:Match) {
-  searchDialog.value?.close()
+  searchOpen.value = false
   search.value = ''
   await router.replace({query:{...route.query,symbol:`${symbol.exchange}:${symbol.ticker}`}})
 }
@@ -101,7 +101,7 @@ function pointerMove(event:PointerEvent){if(!canvas.value||!metrics)return;const
 function pointerUp(){if(draft.value)drawings.value.push(draft.value);draft.value=null;drag=null;schedule()}
 function cancel(){draft.value=null;drag=null;cursor.value=null;schedule()}
 function wheel(event:WheelEvent){visible.value=Math.max(25,Math.min(450,Math.round(visible.value*(event.deltaY>0?1.12:.9))));offset.value=Math.max(0,Math.min(offset.value,candles.value.length-visible.value));schedule()}
-async function openSearch(){search.value='';searchDialog.value?.showModal();await nextTick();searchInput.value?.focus()}
+async function openSearch(){search.value='';searchOpen.value=true;await nextTick();searchInput.value?.focus()}
 function favorite(){const code=selected.value.ticker;favorites.value=favorites.value.includes(code)?favorites.value.filter(s=>s!==code):[...favorites.value,code];try{localStorage.setItem('replica-favorites',JSON.stringify(favorites.value))}catch{message('收藏失败','当前浏览器存储不可用。')}}
 // 配置按交易所和代码隔离，历史窗口改变时不套用旧坐标。
 function restoreChart(symbol:string) {
@@ -144,8 +144,29 @@ onBeforeUnmount(()=>{activeChartContext.value=null;revision++;controller?.abort(
    <div id="chart-copilot-slot" v-show="copilotOpen" class="copilot-panel" :class="{overlay:copilotOverlay}" :style="copilotOverlay ? copilotFloatingStyle : undefined" />
  </Transition>
  <aside class="rightbar"><button data-cursor-hint="自选列表" aria-description="自选列表" aria-label="自选列表" :aria-pressed="watchOpen" @click="toggleWatchlist"><List :size="20" /></button><button data-cursor-hint="AI 助手" aria-description="AI 助手" aria-label="AI 助手" :aria-pressed="copilotOpen" @click="toggleCopilot"><Sparkles :size="20" /></button><button data-cursor-hint="预警" aria-description="预警" aria-label="预警" @click="message('预警','未连接实时行情或推送服务。')"><BellPlus :size="20" /></button><RouterLink data-cursor-hint="新闻" aria-description="新闻" aria-label="新闻" to="/news-flow/"><Newspaper :size="20" /></RouterLink><button data-cursor-hint="日历" aria-description="日历" aria-label="日历" @click="message('财经日历','暂无日历事件。')"><CalendarDays :size="20" /></button></aside></div>
- <dialog ref="searchDialog" class="chart-dialog"><button class="close" aria-label="关闭" @click="searchDialog?.close()"><X :size="20" /></button><h2>搜索品种</h2><input ref="searchInput" v-model="search" aria-label="搜索品种" placeholder="搜索品种或公司"/><button v-for="symbol in results" :key="symbol.exchange+symbol.ticker" class="symbol-result" @click="pick(symbol)"><strong>{{symbol.ticker}}</strong><span>{{symbol.name}}</span><small>{{symbol.exchange}}</small></button><p v-if="searching" role="status">搜索中…</p><p v-else-if="failed">搜索服务暂不可用</p><p v-else-if="!results.length">未找到相关品种</p></dialog>
- <dialog ref="noticeDialog" class="chart-dialog"><button class="close" aria-label="关闭" @click="noticeDialog?.close()"><X :size="20" /></button><h2>{{noticeTitle}}</h2><p>{{noticeBody}}</p></dialog><a ref="download" :href="downloadHref" :download="`${selected.ticker}-chart.png`" hidden/>
+ <DialogRoot v-model:open="searchOpen">
+  <DialogPortal>
+   <DialogOverlay class="firet-dialog-overlay" />
+   <DialogContent class="firet-dialog-content chart-reka-dialog" aria-describedby="">
+    <div class="chart-dialog-head"><DialogTitle as="h2">搜索品种</DialogTitle><DialogClose class="dialog-close-btn" aria-label="关闭"><X :size="18" /></DialogClose></div>
+    <input ref="searchInput" v-model="search" class="chart-dialog-input" aria-label="搜索品种" placeholder="搜索品种或公司"/>
+    <div class="chart-dialog-list">
+     <button v-for="symbol in results" :key="symbol.exchange+symbol.ticker" type="button" class="symbol-result" @click="pick(symbol)"><strong>{{symbol.ticker}}</strong><span>{{symbol.name}}</span><small>{{symbol.exchange}}</small></button>
+     <p v-if="searching" role="status">搜索中…</p><p v-else-if="failed">搜索服务暂不可用</p><p v-else-if="!results.length">未找到相关品种</p>
+    </div>
+   </DialogContent>
+  </DialogPortal>
+ </DialogRoot>
+ <DialogRoot v-model:open="noticeOpen">
+  <DialogPortal>
+   <DialogOverlay class="firet-dialog-overlay" />
+   <DialogContent class="firet-dialog-content chart-reka-dialog" aria-describedby="">
+    <div class="chart-dialog-head"><DialogTitle as="h2">{{noticeTitle}}</DialogTitle><DialogClose class="dialog-close-btn" aria-label="关闭"><X :size="18" /></DialogClose></div>
+    <p class="chart-dialog-body">{{noticeBody}}</p>
+   </DialogContent>
+  </DialogPortal>
+ </DialogRoot>
+ <a ref="download" :href="downloadHref" :download="`${selected.ticker}-chart.png`" hidden/>
 </main>
 </template>
 <style scoped>
@@ -166,4 +187,17 @@ onBeforeUnmount(()=>{activeChartContext.value=null;revision++;controller?.abort(
 @media(max-width:800px){.copilot-panel,.copilot-panel.overlay{position:absolute;top:0;bottom:0;right:42px;z-index:4;width:min(420px, calc(100% - 42px));box-shadow:-8px 0 24px #0003}}
 @media(max-width:700px){.copilot-panel,.copilot-panel.overlay{right:34px;width:min(420px, calc(100% - 34px))}}
 .copilot-panel.overlay { box-shadow: 0 10px 36px #0004, 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 14%, transparent); }
+</style>
+<style>
+.chart-reka-dialog { width: min(520px, calc(100vw - 40px)); padding: 22px 24px; max-height: 80dvh; display: flex; flex-direction: column; }
+.chart-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.chart-dialog-head h2 { font-size: 20px; font-weight: 600; margin: 0; }
+.chart-dialog-input { width: 100%; box-sizing: border-box; background: transparent; border: 1px solid color-mix(in srgb, var(--color-text-primary, #131722) 18%, transparent); color: inherit; font: inherit; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; outline: none; }
+.chart-dialog-input:focus { border-color: #2962ff; }
+.chart-dialog-list { overflow: auto; max-height: 50vh; }
+.chart-dialog-list .symbol-result { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 10px; border: 0; border-bottom: 1px solid #787b8625; background: none; color: inherit; font: inherit; border-radius: 8px; cursor: pointer; }
+.chart-dialog-list .symbol-result:hover { background: var(--control-hover, #f0f0f0); }
+.chart-dialog-list .symbol-result strong { min-width: 64px; font-variant-numeric: tabular-nums; }
+.chart-dialog-list .symbol-result small { margin-left: auto; color: var(--color-text-secondary, #787b86); }
+.chart-dialog-body { font-size: 14px; line-height: 1.65; margin: 0; color: var(--color-text-secondary, #787b86); }
 </style>

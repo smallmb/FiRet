@@ -611,12 +611,16 @@ def stock_screener(
     rank: str = Query(default="all-stocks", max_length=48),
     category: str = Query(default="overview", max_length=32),
     search: str | None = Query(default=None, max_length=100),
+    sector: str | None = Query(default=None, max_length=80),
+    pe_max: float | None = Query(default=None, gt=0, le=10000),
+    dividend_min: float | None = Query(default=None, ge=0, le=100),
+    market_cap_min: float | None = Query(default=None, ge=0),
     sort: str = Query(default="TickerUniversal", max_length=80),
     order: str = Query(default="asc", pattern="^(asc|desc)$"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=100, ge=1, le=200),
 ) -> dict[str, Any]:
-    """分页读取中国大陆或中国香港股票筛选表；行情、估值和基本面仍由各自业务存储提供。"""
+    """分页读取中国大陆或中国香港股票筛选表；支持全市场检索与多维指标筛选。"""
     from app.modules.market_analysis.all_stocks import get_stock_screener_page
 
     try:
@@ -625,6 +629,10 @@ def stock_screener(
             rank=rank,
             category=category,
             search=search,
+            sector=sector,
+            pe_max=pe_max,
+            dividend_min=dividend_min,
+            market_cap_min=market_cap_min,
             sort=sort,
             order=order,
             page=page,

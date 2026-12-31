@@ -372,6 +372,7 @@ def stored_news_payload(limit=100, code=None, offset=0, article_id=None, index_s
             symbols.setdefault(aid,[]).append({"code":code,"name":name,"logo_url":logos.get(code)})
         news=[]
         for a,source in articles:
+            dup_sources = a.duplicate_sources if isinstance(a.duplicate_sources, list) else []
             news.append({
                 "id":f"rss-{a.article_id}","title":a.title,
                 "published_at":a.published_at.isoformat() if a.published_at else None,
@@ -382,6 +383,8 @@ def stored_news_payload(limit=100, code=None, offset=0, article_id=None, index_s
                 "publication_precision":"date" if source.source_code=="eastmoney_notices" else "timestamp" if a.published_at else "unknown",
                 "fetched_at":a.fetched_at.isoformat(),
                 "market":source.market_scope.lower(),
+                "duplicate_count":len(dup_sources) if dup_sources else 0,
+                "duplicate_sources":dup_sources,
             })
         as_of=next((a.published_at.isoformat() for a,_ in articles if a.published_at),None)
         fetched=max(a.fetched_at for a,_ in articles).isoformat()

@@ -1,16 +1,25 @@
 import { requestRaw } from '../../platform/http'
 import { isNewsItem, newsRules } from './news-rules'
 
+export interface DuplicateSourceEntry {
+  source: string
+  url?: string | null
+  published_at?: string | null
+}
+
 export interface NewsItem {
   id: string
   title: string
   published_at: string | null
   publisher: string
+  url?: string | null
   summary: string | null
   headline_only: boolean
   symbols: { code: string; name: string; logo_url?: string | null }[]
   market?: string
   publication_precision?: 'timestamp' | 'date' | 'unknown'
+  duplicate_count?: number
+  duplicate_sources?: DuplicateSourceEntry[]
 }
 export interface NewsPayload {
   source: string

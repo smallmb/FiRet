@@ -44,8 +44,14 @@ function prepare(item: NewsItem): PreparedNewsItem {
   // 标题里的日期不是事件数字，比较时不把它当作去重锚点。
   const numberText = normalizedTitle.replace(/\d{1,2}月\d{1,2}日/g, '')
   const numbers = new Set(numberText.match(/\d+(?:\.\d+)?/g) || [])
+  const backendSources = Array.isArray(item.duplicate_sources) ? item.duplicate_sources : []
+  const backendPublishers = [...new Set(backendSources.map(s => s.source).filter(s => s && s !== item.publisher))]
   return {
-    item: { ...item },
+    item: {
+      ...item,
+      duplicate_count: item.duplicate_count || backendSources.length || undefined,
+      duplicate_publishers: backendPublishers.length ? backendPublishers : undefined,
+    },
     normalizedTitle,
     bigrams,
     numbers,
@@ -77,7 +83,23 @@ function isSameStory(left: PreparedNewsItem, right: PreparedNewsItem): boolean {
 function mergeDuplicate(primary: DisplayNewsItem, duplicate: NewsItem): DisplayNewsItem {
   const publishers = new Set(primary.duplicate_publishers || [])
   if (duplicate.publisher !== primary.publisher) publishers.add(duplicate.publisher)
+  for (const s of duplicate.duplicate_sources || []) {
+    if (s.source && s.source !== primary.publisher) publishers.add(s.source)
+  }
   publishers.delete(primary.publisher)
+
+  const mergedSources = [...(primary.duplicate_sources || [])]
+  const seenUrls = new Set(mergedSources.map(s => s.url).filter(Boolean))
+  if (duplicate.url && !seenUrls.has(duplicate.url)) {
+    seenUrls.add(duplicate.url)
+    mergedSources.push({ source: duplicate.publisher, url: duplicate.url, published_at: duplicate.published_at })
+  }
+  for (const s of duplicate.duplicate_sources || []) {
+    if (!s.url || !seenUrls.has(s.url)) {
+      if (s.url) seenUrls.add(s.url)
+      mergedSources.push(s)
+    }
+  }
 
   const symbols = new Map(primary.symbols.map(symbol => [symbol.code, symbol]))
   for (const symbol of duplicate.symbols) symbols.set(symbol.code, symbol)
@@ -85,8 +107,9 @@ function mergeDuplicate(primary: DisplayNewsItem, duplicate: NewsItem): DisplayN
   return {
     ...primary,
     symbols: [...symbols.values()],
-    duplicate_count: (primary.duplicate_count || 0) + 1,
+    duplicate_count: (primary.duplicate_count || 0) + 1 + (duplicate.duplicate_count || 0),
     duplicate_publishers: [...publishers],
+    duplicate_sources: mergedSources.length ? mergedSources : primary.duplicate_sources,
   }
 }
 

@@ -33,6 +33,9 @@ const backendHealth = ref<BackendHealthResponse | null>(null)
 const backendError = ref('')
 const collectorHealth = ref<CollectorHealth | null>(null)
 const collectorError = ref('')
+const maintenanceBusy = ref<'delist' | 'dedupe' | ''>('')
+const maintenanceNotice = ref('')
+const maintenanceError = ref('')
 
 let activeController: AbortController | undefined
 
@@ -40,7 +43,27 @@ const familyNames: Record<string, string> = {
   quote: '行情报价',
   quotes: '行情报价',
   market: '市场行情',
+  breadth: '市场宽度',
+  community: '社区热度趋势',
+  delayed_quotes: '15 分钟延时行情',
+  index_bars: '指数历史 K 线',
+  indices_cn: 'A 股核心指数',
+  indices_hk: '港股核心指数',
+  live_indices: '指数实时快照',
+  mover_logos: '企业标识补全',
+  tradingview_stats_cn_am: 'A 股估值与财务统计',
+  tradingview_stats_cn_pm: 'A 股盘后财务统计',
+  tradingview_stats_hk: '港股估值与财务统计',
+  eod_stocks: '盘后收盘补采',
+  delisted_stocks: '退市股票核对',
+  bars: '历史日线补采',
+  history: '历史行情回补',
+  minute: '分时行情',
+  recover: '分时恢复队列',
   news: '资讯新闻',
+  news_stock_v2: '个股新闻采集',
+  news_archive_notice: '历史公司公告',
+  news_notice_relink: '公告证券关联',
   company: '公司与财务',
   fundamentals: '基本面',
   technical: '技术指标',
@@ -59,8 +82,17 @@ const statusLabels: Record<string, string> = {
   empty: '暂无数据',
   retry: '等待重试',
   deferred: '已暂缓',
+  dead: '已终止',
   failed: '失败',
   error: '异常',
+}
+
+function formatCollectorNote(note: string | undefined): string {
+  if (!note) return ''
+  if (note.trim() === 'Historical run metrics; not a process liveness probe.') {
+    return '以上为近窗口期历史执行指标统计，不代表实时后台进程存活探针。'
+  }
+  return note
 }
 
 const credentialStorageLabels: Record<string, string> = {
@@ -173,6 +205,35 @@ function selectWindow(hours: number) {
   if (windowHours.value === hours) return
   windowHours.value = hours
   void refresh()
+}
+
+async function runMaintenance(kind: 'delist' | 'dedupe') {
+  if (maintenanceBusy.value) return
+  maintenanceBusy.value = kind
+  maintenanceNotice.value = ''
+  maintenanceError.value = ''
+  const base = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
+  const endpoint = kind === 'delist' ? '/collectors/delisted/sync' : '/collectors/news/dedupe'
+  try {
+    const response = await fetch(base + endpoint, {
+      method: 'POST',
+      headers: { 'X-FiReT-Settings': '1', Accept: 'application/json' },
+      cache: 'no-store',
+    })
+    const payload = await response.json()
+    if (!response.ok) throw new Error(typeof payload?.detail === 'string' ? payload.detail : `操作失败 (${response.status})`)
+    if (kind === 'delist') {
+      const newly = Array.isArray(payload.newly_marked) ? payload.newly_marked.length : 0
+      maintenanceNotice.value = `退市核对完成：拉取 ${payload.fetched ?? 0} 条，库内命中 ${payload.matched ?? 0} 只，本次新增标记 ${newly} 只。`
+    } else {
+      maintenanceNotice.value = `新闻去重完成：补齐指纹 ${payload.backfilled_fingerprints ?? 0} 条，清理重复 ${payload.deleted_rows ?? 0} 条，迁移关联 ${payload.migrated_links ?? 0} 条。`
+    }
+    void refresh()
+  } catch (err) {
+    maintenanceError.value = err instanceof Error ? err.message : '维护操作执行失败'
+  } finally {
+    maintenanceBusy.value = ''
+  }
 }
 
 watch(
@@ -402,7 +463,28 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <p v-if="collectorHealth?.note" class="obs-note">{{ collectorHealth.note }}</p>
+      <p v-if="collectorHealth?.note" class="obs-note">{{ formatCollectorNote(collectorHealth.note) }}</p>
+    </section>
+
+    <section class="panel-card" aria-labelledby="maintenance-ops-title">
+      <div class="panel-head">
+        <div>
+          <h3 id="maintenance-ops-title">数据治理与手动维护</h3>
+          <p>按需手动触发交易所退市核对或跨源历史新闻去重归并（不影响现有行情与首发时间）。</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="refresh-btn" :disabled="!!maintenanceBusy" @click="runMaintenance('delist')">
+            <RefreshCw :size="14" :class="{ spin: maintenanceBusy === 'delist' }" aria-hidden="true" />
+            {{ maintenanceBusy === 'delist' ? '核对中…' : '立即核对退市名单' }}
+          </button>
+          <button type="button" class="refresh-btn" :disabled="!!maintenanceBusy" @click="runMaintenance('dedupe')">
+            <RefreshCw :size="14" :class="{ spin: maintenanceBusy === 'dedupe' }" aria-hidden="true" />
+            {{ maintenanceBusy === 'dedupe' ? '归并中…' : '清理跨源重复新闻' }}
+          </button>
+        </div>
+      </div>
+      <p v-if="maintenanceNotice" class="maint-ok" role="status">{{ maintenanceNotice }}</p>
+      <p v-if="maintenanceError" class="card-error" role="alert">{{ maintenanceError }}</p>
     </section>
   </div>
 </template>
@@ -475,6 +557,7 @@ dd { margin: 0; font-weight: 500; text-align: right; word-break: break-word; }
   background: color-mix(in srgb, var(--color-text-primary, #131722) 8%, transparent);
 }
 .card-error { font-size: 13px; color: #f23645; }
+.maint-ok { font-size: 13px; color: #089981; }
 
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .panel-head h3 { font-size: 16px; }

@@ -773,6 +773,10 @@ def get_stock_screener_page(
     rank: str = "all-stocks",
     category: str = "overview",
     search: str | None = None,
+    sector: str | None = None,
+    pe_max: float | None = None,
+    dividend_min: float | None = None,
+    market_cap_min: float | None = None,
     sort: str = "TickerUniversal",
     order: str = "asc",
     page: int = 1,
@@ -851,6 +855,12 @@ def get_stock_screener_page(
     if search and search.strip():
         needle = f"%{search.strip()}%"
         statement = statement.where(or_(dim_model.code.ilike(needle), dim_model.name.ilike(needle)))
+    if sector and sector.strip():
+        statement = statement.where(func.trim(dim_model.sector) == sector.strip())
+    if market_cap_min is not None and market_cap_min > 0:
+        statement = statement.where(DailyValuation.market_cap >= market_cap_min)
+    if pe_max is not None and pe_max > 0:
+        statement = statement.where(DailyValuation.pe_ttm > 0, DailyValuation.pe_ttm <= pe_max)
 
     trailing_dividend_sum = (
         select(func.sum(DividendEvent.cash_dividend_per_share))
@@ -868,6 +878,8 @@ def get_stock_screener_page(
         DailyValuation.dividend_yield_percent,
         trailing_dividend_sum / func.nullif(quote_model.price, 0) * 100,
     )
+    if dividend_min is not None and dividend_min > 0:
+        statement = statement.where(dividend_yield_expr >= dividend_min)
 
     # 榜单规则使用当前已采集行情和估值字段；缺少对应字段的榜单仍可浏览，但不伪造排名。
     if rank == "gainers":
@@ -1214,6 +1226,15 @@ def get_stock_screener_page(
                 "as_of": row["as_of"], "fetched_at": row["quote_fetched_at"],
             })
 
+    with get_session_factory()() as session:
+        available_sectors = [
+            s for s in session.scalars(
+                select(func.distinct(func.trim(dim_model.sector)))
+                .where(dim_model.is_active.is_(True), func.nullif(func.trim(dim_model.sector), "").is_not(None))
+                .order_by(func.trim(dim_model.sector))
+            ).all()
+            if s
+        ]
     data = {
         "items": items,
         "columns": _rank_columns(category, rank),
@@ -1222,6 +1243,7 @@ def get_stock_screener_page(
         "rank_available": True,
         "rank_notice": None,
         "rank_methodology": RANK_METHODOLOGIES.get(rank),
+        "available_sectors": available_sectors,
         "total": total,
         "page": page,
         "page_size": page_size,
