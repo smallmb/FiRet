@@ -8,13 +8,87 @@ from app.modules.macro.country_detail import get_china_economy_detail
 router=APIRouter(prefix="/api/v1/market",tags=["market-analysis"])
 TRADINGVIEW_SCHEME="tradingview_cn"
 
+def _resolve_sector_id(connection, raw: str) -> int | None:
+    """支持数值 ID、中文板块名或英文 source_code/slug 解析为 dim_industry.industry_id。"""
+    value = raw.strip()
+    if not value:
+        return None
+    if value.isdigit():
+        return int(value)
+    row = connection.execute(text("""
+        SELECT industry_id
+        FROM dim_industry
+        WHERE scheme_code=:scheme_code AND node_type='sector' AND is_active
+          AND (name=:val OR source_code=:val OR source_code LIKE :suffix)
+        ORDER BY CASE WHEN name=:val THEN 0 WHEN source_code=:val THEN 1 ELSE 2 END, industry_id
+        LIMIT 1
+    """), {"scheme_code": TRADINGVIEW_SCHEME, "val": value, "suffix": f"%/{value}"}).scalar_one_or_none()
+    return int(row) if row is not None else None
+
+
+def _resolve_industry_id(connection, raw: str) -> int | None:
+    """支持数值 ID、「板块::行业」复合键、中文行业名或英文 source_code/slug 解析。"""
+    value = raw.strip()
+    if not value:
+        return None
+    if value.isdigit():
+        return int(value)
+    if "::" in value:
+        sector_name, ind_name = (part.strip() for part in value.split("::", 1))
+        row = connection.execute(text("""
+            SELECT ind.industry_id
+            FROM dim_industry ind
+            JOIN dim_industry sec ON sec.industry_id=ind.parent_id
+              AND sec.scheme_code=ind.scheme_code AND sec.node_type='sector' AND sec.is_active
+            WHERE ind.scheme_code=:scheme_code AND ind.node_type='industry' AND ind.is_active
+              AND sec.name=:sector_name AND ind.name=:ind_name
+            LIMIT 1
+        """), {"scheme_code": TRADINGVIEW_SCHEME, "sector_name": sector_name, "ind_name": ind_name}).scalar_one_or_none()
+        if row is not None:
+            return int(row)
+        value = ind_name
+    row = connection.execute(text("""
+        SELECT industry_id
+        FROM dim_industry
+        WHERE scheme_code=:scheme_code AND node_type='industry' AND is_active
+          AND (name=:val OR source_code=:val OR source_code LIKE :suffix)
+        ORDER BY CASE WHEN name=:val THEN 0 WHEN source_code=:val THEN 1 ELSE 2 END, industry_id
+        LIMIT 1
+    """), {"scheme_code": TRADINGVIEW_SCHEME, "val": value, "suffix": f"%/{value}"}).scalar_one_or_none()
+    return int(row) if row is not None else None
+
+
+def _normalize_analysis_filter(sector_id: str | None, industry_id: str | None) -> tuple[str | None, str | None]:
+    """若分析接口收到数值 ID，自动解析为快照成员使用的板块名 / 板块::行业键。"""
+    if (sector_id and sector_id.strip().isdigit()) or (industry_id and industry_id.strip().isdigit()):
+        with get_engine().connect() as connection:
+            if sector_id and sector_id.strip().isdigit():
+                name = connection.execute(text("""
+                    SELECT name FROM dim_industry
+                    WHERE industry_id=:id AND scheme_code=:scheme_code AND node_type='sector' AND is_active
+                """), {"id": int(sector_id.strip()), "scheme_code": TRADINGVIEW_SCHEME}).scalar_one_or_none()
+                if name:
+                    sector_id = name
+            if industry_id and industry_id.strip().isdigit():
+                pair = connection.execute(text("""
+                    SELECT sec.name AS sector_name, ind.name AS industry_name
+                    FROM dim_industry ind
+                    JOIN dim_industry sec ON sec.industry_id=ind.parent_id
+                    WHERE ind.industry_id=:id AND ind.scheme_code=:scheme_code AND ind.node_type='industry' AND ind.is_active
+                """), {"id": int(industry_id.strip()), "scheme_code": TRADINGVIEW_SCHEME}).mappings().first()
+                if pair:
+                    industry_id = f"{pair['sector_name']}::{pair['industry_name']}"
+    return sector_id, industry_id
+
+
 @router.get("/analysis")
 def analysis(market:str=Query("CN",pattern="^(CN|HKEX)$"),limit:int=Query(20,ge=1,le=100),
              industry_id:str|None=Query(None,max_length=260),sector_id:str|None=Query(None,max_length=120),
              rank:str|None=Query(None,pattern="^(volume|active|volatile|unusual|gainers|losers)$"),
              offset:int=Query(0,ge=0),include_rankings:bool=Query(True),include_heatmap:bool=Query(True)):
  data=snapshot(market)
- members=[q for q in data["members"] if (industry_id is None or q["industry_id"]==industry_id)
+ sector_id,industry_id=_normalize_analysis_filter(sector_id,industry_id)
+ members=[q for q in data["members"] if (industry_id is None or q["industry_id"]==industry_id or q.get("industry")==industry_id)
           and (sector_id is None or (q["parent_id"] or q["industry_id"])==sector_id)]
  members.sort(key=lambda q:q["symbol"])
  rank_coverage=ranking_coverage(data) if include_rankings or rank else {}
@@ -68,15 +142,19 @@ def list_sectors(market:str=Query("CN",pattern="^(CN|HKEX)$")):
 
 @router.get("/industries")
 def list_industries(market:str=Query("CN",pattern="^(CN|HKEX)$"),
-                    sector_id:int|None=Query(None,ge=1)):
-    """按板块读取行业标题和成分数量，支持未选择板块时浏览完整目录。"""
+                    sector_id:str|None=Query(None,max_length=120)):
+    """按板块读取行业标题和成分数量，支持数值 ID、中文板块名或英文标识，及未选择板块时浏览完整目录。"""
     if market!="CN":
         return {"data":{"sector":None,"industries":[]}}
     with get_engine().connect() as connection:
+        resolved_sector_id: int | None = None
         sector=None
-        if sector_id is not None:
+        if sector_id is not None and sector_id.strip():
+            resolved_sector_id=_resolve_sector_id(connection,sector_id)
+            if resolved_sector_id is None:
+                raise HTTPException(status_code=404,detail="板块不存在")
             sector_row=connection.execute(text("""
-                SELECT node.industry_id AS sector_id,node.name,
+                SELECT node.industry_id AS sector_id,node.name,node.source_code,
                        stats.market_cap,stats.currency,stats.dividend_yield_percent,
                        stats.change_percent,stats.volume,stats.industry_count,
                        stats.member_count,stats.matched_stock_count,
@@ -96,12 +174,12 @@ def list_industries(market:str=Query("CN",pattern="^(CN|HKEX)$"),
                 ) stats ON TRUE
                 WHERE node.industry_id=:sector_id AND node.scheme_code=:scheme_code
                   AND node.node_type='sector' AND node.is_active
-            """),{"sector_id":sector_id,"scheme_code":TRADINGVIEW_SCHEME}).mappings().first()
+            """),{"sector_id":resolved_sector_id,"scheme_code":TRADINGVIEW_SCHEME}).mappings().first()
             if not sector_row:
                 raise HTTPException(status_code=404,detail="板块不存在")
             sector=dict(sector_row)
         rows=connection.execute(text("""
-            SELECT industry.industry_id,industry.name,industry.parent_id AS sector_id,
+            SELECT industry.industry_id,industry.name,industry.source_code,industry.parent_id AS sector_id,
                    sector.name AS sector_name,industry.display_order,sector.display_order AS sector_order,
                    stats.market_cap,stats.currency,stats.dividend_yield_percent,
                    stats.change_percent,stats.volume,stats.member_count AS stock_count,
@@ -125,17 +203,20 @@ def list_industries(market:str=Query("CN",pattern="^(CN|HKEX)$"),
             WHERE industry.scheme_code=:scheme_code AND industry.node_type='industry'
               AND industry.is_active AND (CAST(:sector_id AS integer) IS NULL OR industry.parent_id=:sector_id)
             ORDER BY sector.display_order NULLS LAST,industry.display_order NULLS LAST,industry.name
-        """),{"scheme_code":TRADINGVIEW_SCHEME,"sector_id":sector_id}).mappings().all()
+        """),{"scheme_code":TRADINGVIEW_SCHEME,"sector_id":resolved_sector_id}).mappings().all()
     return {"data":{"sector":sector,"industries":[dict(row) for row in rows]}}
 
 
 @router.get("/industries/{industry_id}/stocks")
-def list_industry_stocks(industry_id:int,market:str=Query("CN",pattern="^(CN|HKEX)$"),
+def list_industry_stocks(industry_id:str,market:str=Query("CN",pattern="^(CN|HKEX)$"),
                          limit:int=Query(100,ge=1,le=100),offset:int=Query(0,ge=0)):
-    """只读取选中行业的股票页；股票详情仍由单股接口按需加载。"""
+    """只读取选中行业的股票页，支持数值 ID、「板块::行业」键或行业名称。"""
     if market!="CN":
         raise HTTPException(status_code=404,detail="该分类方案仅覆盖中国大陆股票")
     with get_engine().connect() as connection:
+        resolved_industry_id=_resolve_industry_id(connection,industry_id)
+        if resolved_industry_id is None:
+            raise HTTPException(status_code=404,detail="行业不存在")
         industry=connection.execute(text("""
             SELECT node.industry_id,node.name,node.parent_id AS sector_id,sector.name AS sector_name
             FROM dim_industry node
@@ -143,7 +224,7 @@ def list_industry_stocks(industry_id:int,market:str=Query("CN",pattern="^(CN|HKE
               AND sector.scheme_code=node.scheme_code AND sector.node_type='sector' AND sector.is_active
             WHERE node.industry_id=:industry_id AND node.scheme_code=:scheme_code
               AND node.node_type='industry' AND node.is_active
-        """),{"industry_id":industry_id,"scheme_code":TRADINGVIEW_SCHEME}).mappings().first()
+        """),{"industry_id":resolved_industry_id,"scheme_code":TRADINGVIEW_SCHEME}).mappings().first()
         if not industry:
             raise HTTPException(status_code=404,detail="行业不存在")
         total=connection.execute(text("""
@@ -151,39 +232,57 @@ def list_industry_stocks(industry_id:int,market:str=Query("CN",pattern="^(CN|HKE
             FROM rel_instrument_industry membership
             JOIN dim_instrument instrument ON instrument.instrument_id=membership.instrument_id
               AND instrument.is_active AND instrument.market='CN' AND instrument.instrument_type='stock'
+            JOIN dim_a_stock stock ON stock.symbol=instrument.symbol AND stock.is_active AND NOT stock.is_delisted
             WHERE membership.scheme_code=:scheme_code AND membership.industry_id=:industry_id
               AND membership.valid_to IS NULL
-        """),{"scheme_code":TRADINGVIEW_SCHEME,"industry_id":industry_id}).scalar_one()
+        """),{"scheme_code":TRADINGVIEW_SCHEME,"industry_id":resolved_industry_id}).scalar_one()
         rows=connection.execute(text("""
             SELECT stock.symbol,stock.code,stock.name,stock.market,stock.currency,
+                   stock.sector,
                    quote.price,quote.change_percent,quote.volume,quote.turnover,
                    CASE WHEN quote.low>0 AND quote.high>=quote.low
                         THEN (quote.high-quote.low)/quote.low*100 ELSE NULL END AS volatility,
-                   NULL::numeric AS relative_volume,NULL::numeric AS market_cap
+                   v.market_cap,v.pe_ttm,v.dividend_yield_percent
             FROM rel_instrument_industry membership
             JOIN dim_instrument instrument ON instrument.instrument_id=membership.instrument_id
               AND instrument.is_active AND instrument.market='CN' AND instrument.instrument_type='stock'
-            JOIN dim_a_stock stock ON stock.symbol=instrument.symbol AND stock.is_active
+            JOIN dim_a_stock stock ON stock.symbol=instrument.symbol AND stock.is_active AND NOT stock.is_delisted
             LEFT JOIN fact_a_stock_quote quote ON quote.symbol=stock.symbol
+            LEFT JOIN LATERAL (
+                SELECT market_cap,pe_ttm,dividend_yield_percent
+                FROM fact_valuation_daily
+                WHERE instrument_id=instrument.instrument_id AND currency='CNY'
+                ORDER BY trade_date DESC
+                LIMIT 1
+            ) v ON TRUE
             WHERE membership.scheme_code=:scheme_code AND membership.industry_id=:industry_id
               AND membership.valid_to IS NULL
-            ORDER BY stock.code
+            ORDER BY v.market_cap DESC NULLS LAST,stock.code
             LIMIT :limit OFFSET :offset
-        """),{"scheme_code":TRADINGVIEW_SCHEME,"industry_id":industry_id,
+        """),{"scheme_code":TRADINGVIEW_SCHEME,"industry_id":resolved_industry_id,
               "limit":limit,"offset":offset}).mappings().all()
     from app.modules.quotes.market_repository import get_quotes
     from app.modules.quotes.delayed_snapshot_repository import market_rows
     from app.modules.quotes.intraday_repository import shanghai_now
     day,eligible,metadata=market_rows(get_quotes("CN"),"CN",shanghai_now())
     by_symbol={q["symbol"]:q for q in eligible}
+    analysis_members={m["symbol"]:m for m in snapshot("CN").get("members",[])}
     items=[]
     for row in rows:
         item=dict(row)
         quote=by_symbol.get(item["symbol"],{})
+        member=analysis_members.get(item["symbol"],{})
         for field in ("price","change_percent","volume","turnover"):
             item[field]=quote.get(field)
         low,high=quote.get("low"),quote.get("high")
         item["volatility"]=(high-low)/low*100 if low and high and 0<low<=high else None
+        item["relative_volume"]=member.get("relative_volume")
+        if item.get("market_cap") is not None:
+            item["market_cap"]=float(item["market_cap"])
+        if item.get("pe_ttm") is not None:
+            item["pe_ttm"]=float(item["pe_ttm"])
+        if item.get("dividend_yield_percent") is not None:
+            item["dividend_yield_percent"]=float(item["dividend_yield_percent"])
         item["as_of"]=quote.get("as_of")
         items.append(item)
     return {"data":{"industry":dict(industry),"items":items,"total":total,
