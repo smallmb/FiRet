@@ -29,7 +29,18 @@ jobs:
           cache: pip
           cache-dependency-path: back/requirements.txt
 
-      - name: Install backend dependencies
+      - name: Setup Node.js 22 (for AI SDK adapter)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: back/app/adapters/news_ai/package-lock.json
+
+      - name: Install AI SDK adapter dependencies
+        working-directory: back/app/adapters/news_ai
+        run: npm ci
+
+      - name: Install backend Python dependencies
         working-directory: back
         run: |
           python -m pip install --upgrade pip
@@ -88,24 +99,3 @@ jobs:
             echo "Found legacy location.hash assertion in e2e specs"
             exit 1
           fi
-
-  news-ai-deps:
-    name: AI SDK Adapter Dependencies Check
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: back/app/adapters/news_ai
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: back/app/adapters/news_ai/package-lock.json
-
-      - name: Verify AI SDK package lockfile
-        run: npm ci --ignore-scripts
