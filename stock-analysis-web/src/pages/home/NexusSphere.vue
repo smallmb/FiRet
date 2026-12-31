@@ -53,10 +53,22 @@ interface OuterGrain {
   size: number
   baseAlpha: number
   shell: number
-  heat: number // 鼠标悬停球体边缘时触发的局部点亮能量 0..1
+  heat: number // 鼠标悬停球体边缘或外围时触发的局部点亮能量 0..1
   offX: number
   offY: number
   driftPhase: number
+}
+
+interface AmbientGrain {
+  nx: number // 0..1 全屏水平归一化坐标
+  ny: number // 0..1 全屏垂直归一化坐标
+  size: number // 极细微粒半径，严格小于中心球体节点
+  baseAlpha: number
+  heat: number
+  offX: number
+  offY: number
+  driftPhase: number
+  driftSpeed: number
 }
 
 interface SignalPulse {
@@ -244,31 +256,51 @@ function buildSceneGeometry(signalList: NexusSignalNode[]) {
     }
   }
 
-  // 5. 外围大范围颗粒点云（1,480 颗细腻微粒，覆盖 0.96R ~ 1.52R，悬停边缘时逐颗点亮为深珊瑚红）
+  // 5. 外围环带细颗粒点云（1,320 颗细腻微粒，覆盖 0.99R ~ 1.54R；粒径严格小于中心球体节点）
   const grains: OuterGrain[] = []
-  for (let i = 0; i < 1480; i++) {
+  for (let i = 0; i < 1320; i++) {
     const u = rng() * 2 - 1
     const phi = rng() * Math.PI * 2
     const sr = Math.sqrt(Math.max(0, 1 - u * u))
-    // 幂次分布：球缘外侧（1.00~1.18R）最丰富，向外自然羽化消散至 1.52R
+    // 幂次分布：球缘外侧（1.00~1.18R）最丰富，向外自然羽化消散至 1.54R
     const bandRoll = rng()
     const shell =
-      bandRoll < 0.58
-        ? 0.99 + Math.pow(rng(), 1.4) * 0.2
-        : bandRoll < 0.88
-          ? 1.14 + Math.pow(rng(), 1.7) * 0.26
+      bandRoll < 0.56
+        ? 0.99 + Math.pow(rng(), 1.35) * 0.2
+        : bandRoll < 0.86
+          ? 1.15 + Math.pow(rng(), 1.65) * 0.25
           : 1.32 + rng() * 0.22
+    // 越靠外颗粒越细，最大不超过 ~1.05px，远小于中心聚落点（2.2~4.2px）
+    const radialShrink = Math.max(0.55, 1.12 - (shell - 0.99) * 0.85)
     grains.push({
       x: sr * Math.cos(phi) * shell,
       y: u * shell,
       z: sr * Math.sin(phi) * shell,
-      size: 0.65 + rng() * 1.18,
-      baseAlpha: shell < 1.18 ? 0.12 + rng() * 0.26 : 0.06 + rng() * 0.16,
+      size: (0.46 + rng() * 0.56) * radialShrink,
+      baseAlpha: shell < 1.18 ? 0.14 + rng() * 0.26 : 0.08 + rng() * 0.16,
       shell,
       heat: 0,
       offX: 0,
       offY: 0,
       driftPhase: rng() * Math.PI * 2,
+    })
+  }
+
+  // 6. 全屏铺满的极细星尘颗粒场（1,360 颗，从球体四周自然延展至整个屏幕角落，半径仅 0.38~0.82px）
+  const ambientGrains: AmbientGrain[] = []
+  for (let i = 0; i < 1360; i++) {
+    const nx = rng()
+    const ny = rng()
+    ambientGrains.push({
+      nx,
+      ny,
+      size: 0.38 + rng() * 0.44,
+      baseAlpha: 0.14 + rng() * 0.24,
+      heat: 0,
+      offX: 0,
+      offY: 0,
+      driftPhase: rng() * Math.PI * 2,
+      driftSpeed: 0.45 + rng() * 0.55,
     })
   }
 
@@ -283,7 +315,7 @@ function buildSceneGeometry(signalList: NexusSignalNode[]) {
     direction: idx % 2 === 0 ? 1 : -1,
   }))
 
-  return { nodes, edges, grains, pulses }
+  return { nodes, edges, grains, ambientGrains, pulses }
 }
 
 let geometry = buildSceneGeometry(signals.value)
@@ -355,16 +387,10 @@ function drawFrame(now: number) {
   const cy = height * 0.575 + parallaxY * 8
   const sphereR = Math.min(width * 0.33, height * 0.36, 318)
 
-  // 更新指针所在的区域（球内 vs 边缘颗粒带 vs 外部）
+  // 更新指针所在的区域（球体内部 vs 边缘与全屏外围颗粒场）
   if (pointer.active) {
     const distNorm = Math.hypot(pointer.x - cx, pointer.y - cy) / Math.max(1, sphereR)
-    if (distNorm < 0.78) {
-      pointer.zone = 'interior'
-    } else if (distNorm <= 1.56) {
-      pointer.zone = 'edge'
-    } else {
-      pointer.zone = 'outside'
-    }
+    pointer.zone = distNorm < 0.78 ? 'interior' : 'edge'
   } else {
     pointer.zone = 'outside'
   }
@@ -409,11 +435,67 @@ function drawFrame(now: number) {
   const cosX = Math.cos(rotX + parallaxY * 0.04)
   const sinX = Math.sin(rotX + parallaxY * 0.04)
 
-  // 1. 外围大范围散射颗粒带（悬停球体边缘时：光标周边微粒瞬间点亮为深珊瑚红 #f25533 并带轻柔涟漪扰动）
+  // 1a. 全屏铺满的极细星尘背景颗粒（越远离球心越细微轻柔；光标滑过边缘与屏幕四周时同步点亮为深珊瑚红）
   const edgeActive = pointer.active && pointer.zone === 'edge'
-  const edgeRadiusPx = Math.max(88, sphereR * 0.34)
+  const edgeRadiusPx = Math.max(96, sphereR * 0.36)
   const tSec = now * 0.001
+  const maxCornerDist = Math.hypot(width * 0.5, height * 0.5) || 1
 
+  for (let i = 0; i < geometry.ambientGrains.length; i++) {
+    const ag = geometry.ambientGrains[i]!
+    const driftX = props.reducedMotion ? 0 : Math.sin(tSec * ag.driftSpeed + ag.driftPhase) * 2.2
+    const driftY = props.reducedMotion ? 0 : Math.cos(tSec * ag.driftSpeed * 0.85 + ag.driftPhase) * 1.8
+    let gx = ag.nx * width + parallaxX * 5 + driftX
+    let gy = ag.ny * height + parallaxY * 4 + driftY
+
+    const distFromCenter = Math.hypot(gx - cx, gy - cy)
+    // 跳过球心高密度核心，避免与中心大粒子重叠杂乱
+    if (distFromCenter < sphereR * 0.88) continue
+
+    let targetHeat = 0
+    let targetOffX = 0
+    let targetOffY = 0
+    if (edgeActive) {
+      const dx = gx - pointer.x
+      const dy = gy - pointer.y
+      const dist = Math.hypot(dx, dy)
+      if (dist < edgeRadiusPx) {
+        const proximity = 1 - dist / edgeRadiusPx
+        targetHeat = proximity * proximity * 1.15
+        if (!props.reducedMotion && dist > 0.5) {
+          const push = proximity * 8.5
+          targetOffX = (dx / dist) * push - (dy / dist) * push * 0.22
+          targetOffY = (dy / dist) * push + (dx / dist) * push * 0.22
+        }
+      }
+    }
+
+    const heatLerp = targetHeat > ag.heat ? Math.min(1, dt * 14) : Math.min(1, dt * 4.5)
+    ag.heat += (Math.min(1, targetHeat) - ag.heat) * heatLerp
+    const offLerp = Math.min(1, dt * 7.5)
+    ag.offX += (targetOffX - ag.offX) * offLerp
+    ag.offY += (targetOffY - ag.offY) * offLerp
+
+    gx += ag.offX
+    gy += ag.offY
+
+    // 距离球心越远，颗粒略微更小且更柔和，确保四周细密但不喧宾夺主
+    const distRatio = Math.min(1, Math.max(0, (distFromCenter - sphereR * 0.9) / Math.max(1, maxCornerDist - sphereR * 0.8)))
+    const size = Math.min(1.15, ag.size * (1 - distRatio * 0.25) * (1 + ag.heat * 0.28))
+    const baseA = ag.baseAlpha * (1 - distRatio * 0.24)
+    const alpha = Math.min(0.92, baseA + ag.heat * (isLight ? 0.72 : 0.78))
+
+    const rCol = isLight ? Math.round(238 + (242 - 238) * ag.heat) : Math.round(244 + (255 - 244) * ag.heat)
+    const gCol = isLight ? Math.round(146 + (85 - 146) * ag.heat) : Math.round(146 + (102 - 146) * ag.heat)
+    const bCol = isLight ? Math.round(124 + (51 - 124) * ag.heat) : Math.round(124 + (72 - 124) * ag.heat)
+
+    ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`
+    ctx.beginPath()
+    ctx.arc(gx, gy, size, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // 1b. 紧邻球缘的 3D 散射细颗粒带（悬停球体边缘时：光标周边微粒瞬间点亮为深珊瑚红 #f25533 并带轻柔涟漪扰动）
   for (let i = 0; i < geometry.grains.length; i++) {
     const g = geometry.grains[i]!
     const p = projectPoint(g.x, g.y, g.z, cx, cy, sphereR, cosY, sinY, cosX, sinX)
@@ -452,7 +534,8 @@ function drawFrame(now: number) {
 
     const depthFade = Math.max(0.18, (p.z + 1.4) / 2.6)
     const alpha = Math.min(0.95, g.baseAlpha * depthFade + g.heat * (isLight ? 0.78 : 0.84))
-    const size = g.size * (0.85 + p.scale * 0.16) * (1 + g.heat * 0.42)
+    // 严格限制外围微粒上限（<= 1.35px），保证明显小于中心球体主节点
+    const size = Math.min(1.35, g.size * (0.86 + p.scale * 0.14) * (1 + g.heat * 0.28))
 
     // 静息时为浅暖珊瑚尘，悬停点亮后过渡到 incident.io 标志性的饱和珊瑚红 #f25533
     const rCol = isLight ? Math.round(240 + (242 - 240) * g.heat) : Math.round(246 + (255 - 246) * g.heat)
