@@ -15,6 +15,7 @@ import {
   PRICE_COLORS,
   defaultMarket,
   headerStyle,
+  homeScene,
   preferences,
   priceColorScheme,
   quoteFlash,
@@ -26,6 +27,7 @@ import {
   uiDensity,
   type DefaultMarket,
   type HeaderStyle,
+  type HomeScene,
   type PriceColorScheme,
   type ThemeMode,
   type UiDensity,
@@ -65,6 +67,11 @@ const headerStyleOptions: { value: HeaderStyle; label: string }[] = [
   { value: 'glass', label: '通透玻璃' },
 ]
 
+const homeSceneOptions: { value: HomeScene; label: string }[] = [
+  { value: 'sharks', label: '深海鲨鱼' },
+  { value: 'nexus', label: '星云球体' },
+]
+
 const densityOptions: { value: UiDensity; label: string }[] = [
   { value: 'comfortable', label: '舒适' },
   { value: 'compact', label: '紧凑' },
@@ -86,6 +93,7 @@ const isDefault = computed(() => {
     && current.reducedMotion === DEFAULT_PREFERENCES.reducedMotion
     && current.uiDensity === DEFAULT_PREFERENCES.uiDensity
     && current.defaultMarket === DEFAULT_PREFERENCES.defaultMarket
+    && current.homeScene === DEFAULT_PREFERENCES.homeScene
   )
 })
 
@@ -184,6 +192,27 @@ function stepDemo(delta: number) {
       </div>
 
       <div class="pref-rows">
+        <div class="pref-row">
+          <div class="row-copy">
+            <span id="pref-home-scene-label" class="row-title">首页视觉场景</span>
+            <small>可在深海鲨鱼字符背景与 3D 星云球体之间切换（首页底部亦可随时切换）。</small>
+          </div>
+          <RadioGroupRoot
+            v-model="homeScene"
+            class="segmented"
+            aria-labelledby="pref-home-scene-label"
+          >
+            <RadioGroupItem
+              v-for="option in homeSceneOptions"
+              :key="option.value"
+              :value="option.value"
+              class="segment-item"
+            >
+              {{ option.label }}
+            </RadioGroupItem>
+          </RadioGroupRoot>
+        </div>
+
         <div class="pref-row">
           <div class="row-copy">
             <span id="pref-header-style-label" class="row-title">顶部导航栏样式</span>
@@ -298,6 +327,27 @@ function stepDemo(delta: number) {
       </div>
 
       <div class="pref-rows">
+        <div class="pref-row">
+          <div class="row-copy">
+            <span id="pref-home-scene-label" class="row-title">首页视觉场景</span>
+            <small>可在深海鲨鱼字符背景与 3D 星云球体之间切换（首页底部亦可随时切换）。</small>
+          </div>
+          <RadioGroupRoot
+            v-model="homeScene"
+            class="segmented"
+            aria-labelledby="pref-home-scene-label"
+          >
+            <RadioGroupItem
+              v-for="option in homeSceneOptions"
+              :key="option.value"
+              :value="option.value"
+              class="segment-item"
+            >
+              {{ option.label }}
+            </RadioGroupItem>
+          </RadioGroupRoot>
+        </div>
+
         <div class="pref-row">
           <div class="row-copy">
             <Label for="pref-reduced-motion" class="row-title">减少动画</Label>

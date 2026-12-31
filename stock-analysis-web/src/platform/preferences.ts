@@ -7,6 +7,7 @@ export type PriceColorScheme = 'cn' | 'intl'
 export type HeaderStyle = 'solid' | 'glass'
 export type UiDensity = 'comfortable' | 'compact'
 export type DefaultMarket = 'CN' | 'HKEX'
+export type HomeScene = 'sharks' | 'nexus'
 
 export interface UserPreferences {
   themeMode: ThemeMode
@@ -17,6 +18,7 @@ export interface UserPreferences {
   reducedMotion: boolean
   uiDensity: UiDensity
   defaultMarket: DefaultMarket
+  homeScene: HomeScene
 }
 
 export const PREFERENCES_STORAGE_KEY = 'firet-preferences'
@@ -32,6 +34,7 @@ export const DEFAULT_PREFERENCES: Readonly<UserPreferences> = Object.freeze({
   reducedMotion: false,
   uiDensity: 'comfortable',
   defaultMarket: 'CN',
+  homeScene: 'sharks',
 })
 
 export const PRICE_COLORS: Readonly<Record<PriceColorScheme, { up: string; down: string }>> = Object.freeze({
@@ -44,6 +47,7 @@ const PRICE_SCHEMES = new Set<PriceColorScheme>(['cn', 'intl'])
 const HEADER_STYLES = new Set<HeaderStyle>(['solid', 'glass'])
 const UI_DENSITIES = new Set<UiDensity>(['comfortable', 'compact'])
 const DEFAULT_MARKETS = new Set<DefaultMarket>(['CN', 'HKEX'])
+const HOME_SCENES = new Set<HomeScene>(['sharks', 'nexus'])
 
 function getRuntimeWindow(): Window | undefined {
   return typeof window !== 'undefined' ? window : undefined
@@ -98,6 +102,9 @@ function sanitizePreferences(
     defaultMarket: DEFAULT_MARKETS.has(input.defaultMarket as DefaultMarket)
       ? (input.defaultMarket as DefaultMarket)
       : defaults.defaultMarket,
+    homeScene: HOME_SCENES.has(input.homeScene as HomeScene)
+      ? (input.homeScene as HomeScene)
+      : defaults.homeScene,
   }
 }
 
@@ -186,6 +193,15 @@ const state = preferencesScope.run(() => {
     },
   })
 
+  const homeScene = computed<HomeScene>({
+    get: () => preferences.value.homeScene,
+    set: value => {
+      preferences.value.homeScene = HOME_SCENES.has(value)
+        ? value
+        : DEFAULT_PREFERENCES.homeScene
+    },
+  })
+
   return {
     preferredDark,
     preferences,
@@ -198,6 +214,7 @@ const state = preferencesScope.run(() => {
     reducedMotion,
     uiDensity,
     defaultMarket,
+    homeScene,
   }
 })!
 
@@ -212,6 +229,7 @@ export const quoteFlash = state.quoteFlash
 export const reducedMotion = state.reducedMotion
 export const uiDensity = state.uiDensity
 export const defaultMarket = state.defaultMarket
+export const homeScene = state.homeScene
 
 export function applyPreferencesToDocument(): void {
   if (typeof document === 'undefined') return

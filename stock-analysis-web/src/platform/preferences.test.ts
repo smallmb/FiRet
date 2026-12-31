@@ -168,6 +168,7 @@ describe('全局界面偏好设置 (preferences)', () => {
       reducedMotion: false,
       uiDensity: 'comfortable',
       defaultMarket: 'CN',
+      homeScene: 'sharks',
     })
 
     mod.initPreferences()
@@ -256,6 +257,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     mod.reducedMotion.value = true
     mod.uiDensity.value = 'compact'
     mod.defaultMarket.value = 'HKEX'
+    mod.homeScene.value = 'nexus'
     mod.priceColorScheme.value = 'intl'
     mod.themeMode.value = 'light'
 
@@ -265,6 +267,7 @@ describe('全局界面偏好设置 (preferences)', () => {
     expect(env.attrs.get('data-reduced-motion')).toBe('true')
     expect(env.attrs.get('data-density')).toBe('compact')
     expect(mod.defaultMarket.value).toBe('HKEX')
+    expect(mod.homeScene.value).toBe('nexus')
 
     mod.resetPreferences()
 
@@ -287,6 +290,7 @@ describe('全局界面偏好设置 (preferences)', () => {
           themeMode: 'invalid',
           priceColorScheme: 'intl',
           tabularNums: 'not-a-bool',
+          homeScene: 'unknown-scene',
         }),
       },
     })
@@ -301,6 +305,7 @@ describe('全局界面偏好设置 (preferences)', () => {
       reducedMotion: false,
       uiDensity: 'comfortable',
       defaultMarket: 'CN',
+      homeScene: 'sharks',
     })
   })
 })
