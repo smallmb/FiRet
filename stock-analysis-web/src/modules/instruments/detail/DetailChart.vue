@@ -40,13 +40,16 @@ const windows = computed(()=>ranges.map(([title,months])=>{
     const t = toChartTime(row.time)
     return (typeof t==='number'?t*1000:Date.parse(t))>=start.getTime()
   })
-  const bars = title==='1天' ? intradayRows.value : rows.slice(Math.max(0,offset))
-  const before = title==='1天' ? minute.value?.previous_close : title==='全部' ? rows[0]?.close : rows[offset-1]?.close
+  const clampedOffset = Math.max(0, offset < 0 ? 0 : offset)
+  const bars = title==='1天' ? intradayRows.value : rows.slice(clampedOffset)
+  const before = title==='1天' ? minute.value?.previous_close : title==='全部' ? rows[0]?.close : rows[clampedOffset-1]?.close
   const close = bars.at(-1)?.close
-  return {title,bars,before,pct:before && close!=null?(close/before-1)*100:null}
+  const range = title==='1天' || !rows.length ? undefined : { from: clampedOffset, to: Math.max(clampedOffset, rows.length - 1) }
+  return {title,bars,before,range,pct:before && close!=null?(close/before-1)*100:null}
 }))
 const selected = computed(()=>windows.value.find(w=>w.title===period.value))
 const rows = computed(()=>selected.value?.bars ?? [])
+const canvasRows = computed(()=>intraday.value ? rows.value : history.value)
 const intraday = computed(()=>period.value==='1天')
 const ohlc = computed(()=>(!intraday.value || minute.value?.ohlc_available!==false) && rows.value.length>0 && rows.value.every(b=>b.open!=null && [b.open,b.high,b.low].every(Number.isFinite)))
 function choose(value:string) {
@@ -82,7 +85,7 @@ function adjust(value:string){
             </Primitive>
           </div>
         </div>
-        <PriceCanvas v-if="rows.length" ref="chart" :rows="rows" :symbol="symbol" :candles="candles&&ohlc" :session="intraday?minute:undefined" :baseline="selected?.before" class="h-[280px] grow md:h-[320px] min-[1800px]:h-[380px]"/>
+        <PriceCanvas v-if="rows.length" ref="chart" :rows="canvasRows" :visible-range="intraday?undefined:selected?.range" :symbol="symbol" :candles="candles&&ohlc" :session="intraday?minute:undefined" :baseline="selected?.before" class="h-[280px] grow md:h-[320px] min-[1800px]:h-[380px]"/>
         <div v-else-if="busy" role="status" aria-label="正在加载行情走势" class="relative flex h-[280px] grow flex-col justify-end overflow-hidden rounded-xl px-4 pt-6 pb-8 md:h-[320px] min-[1800px]:h-[380px]">
           <div class="firet-loading-bar absolute inset-x-0 top-0" aria-hidden="true" />
           <div class="grid h-[72%] grid-cols-12 items-end gap-3 md:gap-5" aria-hidden="true">

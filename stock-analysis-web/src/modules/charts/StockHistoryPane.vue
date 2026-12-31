@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { AreaSeries, CandlestickSeries, ColorType, HistogramSeries, LineSeries, createChart, createSeriesMarkers, type Time, type MouseEventParams } from 'lightweight-charts'
 import { number } from '../market/site/market-site-api'
+import { animateLogicalRange, cancelRangeAnimation } from './chart-transition'
 import { rangeStart, type DailyBar } from './market-chart-data'
 
 const props = defineProps<{ bars: DailyBar[]; markers: [string, number][]; line: boolean; average: boolean; range: number }>()
@@ -64,16 +65,25 @@ watch(host, (element, _, cleanup) => {
     stamps.setMarkers(props.line ? [] : markers)
     curveStamps.setMarkers(props.line ? markers : [])
   }, { immediate:true })
+  let initializedRange = false
   const stopRange = watch(() => props.range, range => {
-    if (!range) chart.timeScale().fitContent()
-    else chart.timeScale().setVisibleLogicalRange({from:rangeStart(props.bars,range),to:props.bars.length+3})
+    const target = !range
+      ? { from: 0, to: Math.max(0, props.bars.length - 1) }
+      : { from: rangeStart(props.bars, range), to: props.bars.length + 3 }
+    if (!initializedRange) {
+      initializedRange = true
+      if (!range) chart.timeScale().fitContent()
+      else chart.timeScale().setVisibleLogicalRange(target)
+    } else {
+      animateLogicalRange(chart, target, { duration: 460 })
+    }
   }, { immediate:true })
   chart.subscribeCrosshairMove(event => { hover.value = event.time ? lookup.get(date(event.time)) : undefined })
   chart.subscribeClick((event: MouseEventParams) => {
     const day = event.time && date(event.time)
     if (day && props.markers.some(([key]) => day === key)) emit('filter', day)
   })
-  cleanup(() => { stopRange(); stopView(); stopTheme(); observer.disconnect(); chart.remove() })
+  cleanup(() => { cancelRangeAnimation(chart); stopRange(); stopView(); stopTheme(); observer.disconnect(); chart.remove() })
 }, { flush:'post' })
 </script>
 <template>

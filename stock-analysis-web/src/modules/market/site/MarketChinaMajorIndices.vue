@@ -42,6 +42,7 @@ import SessionAxis from '../SessionAxis.vue'
 import FlashNumber from '../../../components/FlashNumber.vue'
 import SkeletonBlock from '../../../components/ui/SkeletonBlock.vue'
 import { buildTradingSessionWhitespace, mergeChartTimeline, toChartTime } from '../chart-time'
+import { animateChartReveal, animateLogicalRange, cancelRangeAnimation } from '../../charts/chart-transition'
 import { marketData } from './market-site-api'
 
 interface IndexDefinition {
@@ -352,7 +353,28 @@ const hasOhlc = computed(() => bars.value.length > 0 && bars.value.every(bar =>
   Number.isFinite(bar.open) && Number.isFinite(bar.high) && Number.isFinite(bar.low),
 ))
 
-function paint(): void {
+let lastPaintedKey = ''
+
+function dailyWindowForPeriod(list: IndexBar[], targetPeriod: (typeof periods)[number]): { from: number; to: number } {
+  const total = list.length
+  if (total <= 1 || targetPeriod === '全部') return { from: 0, to: Math.max(0, total - 1) }
+  const monthsMap: Record<string, number> = { '1个月': 1, '3个月': 3, '1年': 12, '5年': 60 }
+  const months = monthsMap[targetPeriod]
+  if (!months) return { from: 0, to: total - 1 }
+  const lastSec = timeOrder(list[total - 1]!.time as Time)
+  const start = new Date(lastSec * 1000)
+  const cutoffDay = start.getUTCDate()
+  start.setUTCMonth(start.getUTCMonth() - months, 1)
+  const endOfMonth = new Date(start)
+  endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0)
+  start.setUTCDate(Math.min(cutoffDay, endOfMonth.getUTCDate()))
+  const cutoffSec = start.getTime() / 1000
+  const idx = list.findIndex(bar => timeOrder(bar.time as Time) >= cutoffSec)
+  const from = idx < 0 ? 0 : Math.min(idx, total - 1)
+  return { from, to: total - 1 }
+}
+
+function paint(animateRange = false): void {
   if (!chart || !chartHost.value) return
   const appearance = chartAppearance()
   chart.applyOptions({
@@ -384,11 +406,28 @@ function paint(): void {
       timeFormatter: (time: Time) => formatChartTime(time, period.value === '1天'),
     },
   })
+  const isDaily = period.value !== '1天'
+  const dailyWindow = isDaily ? dailyWindowForPeriod(bars.value, period.value) : null
   const change = selected.value?.quote?.change_percent
+  const firstInWindow = dailyWindow ? bars.value[dailyWindow.from] : bars.value[0]
+  const lastInWindow = bars.value[bars.value.length - 1]
   const rising = period.value === '1天' && change != null
-    ? change >= 0 : bars.value.length < 2 || bars.value[bars.value.length - 1].close >= bars.value[0].close
+    ? change >= 0
+    : !firstInWindow || !lastInWindow || lastInWindow.close >= firstInWindow.close
   ensureSeries(chartStyle.value, rising)
 
+  const paintKey = `${selectedSymbol.value}|${isDaily ? '1D' : '1m'}|${activeSeriesStyle}|${bars.value.length}|${bars.value[0]?.time ?? ''}|${lastInWindow?.time ?? ''}`
+  if (isDaily && dailyWindow && paintKey === lastPaintedKey && bars.value.length > 1) {
+    if (animateRange) animateLogicalRange(chart, dailyWindow, { duration: 480 })
+    else {
+      cancelRangeAnimation(chart)
+      chart.timeScale().setVisibleLogicalRange(dailyWindow)
+    }
+    return
+  }
+
+  const hadPrevious = lastPaintedKey !== ''
+  lastPaintedKey = paintKey
   // 一次替换有序序列，刷新时允许补回早盘和修订已发布的分钟线。
   const points = bars.value.map(bar => {
     const time = toChartTime(bar.time) as Time
@@ -399,7 +438,13 @@ function paint(): void {
   if (activeSeriesStyle !== 'candles') series?.applyOptions({ pointMarkersVisible: points.length === 1 })
   const timeline = mergeChartTimeline(points, whitespace)
   series?.setData(timeline)
-  fitChartToTimeline(timeline[0]?.time, timeline[timeline.length - 1]?.time)
+  cancelRangeAnimation(chart)
+  if (isDaily && dailyWindow && timeline.length > 1) {
+    chart.timeScale().setVisibleLogicalRange(dailyWindow)
+  } else {
+    fitChartToTimeline(timeline[0]?.time, timeline[timeline.length - 1]?.time)
+  }
+  if (hadPrevious && timeline.length) animateChartReveal(chartHost.value)
 }
 
 async function loadQuotes(force = false): Promise<void> {
@@ -429,11 +474,12 @@ async function loadQuotes(force = false): Promise<void> {
   }
 }
 
-async function loadBars(force = false, liveRefresh = false): Promise<void> {
+async function loadBars(force = false, liveRefresh = false, animateRange = false): Promise<void> {
   if (!isMounted || !selectedSymbol.value) return
   barsController?.abort()
   const requestId = ++barsRequestId
-  const key = `${selectedSymbol.value}|${period.value}`
+  const fetchPeriod = period.value === '1天' ? '1天' : '全部'
+  const key = `${selectedSymbol.value}|${fetchPeriod}`
   barsError.value = false
   const cached = sharedBarsCache.get(key)
   if (cached && !liveRefresh) {
@@ -441,7 +487,7 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
     if (!hasOhlc.value) chartStyle.value = 'area'
     whitespace = cached.whitespace
     chartTimezone.value = cached.timezone
-    paint()
+    paint(animateRange)
     if (!force && period.value !== '1天') {
       chartBusy.value = false
       return
@@ -454,7 +500,7 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
   try {
     const payload = await marketData<IndexBarsPayload>(
       `indices/${encodeURIComponent(symbol)}/bars`,
-      { period: requestedPeriod, full_day: requestedPeriod === '1天' ? true : undefined },
+      { period: fetchPeriod, full_day: fetchPeriod === '1天' ? true : undefined },
       barsController.signal,
     )
     if (!isMounted || requestId !== barsRequestId || symbol !== selectedSymbol.value || requestedPeriod !== period.value) return
@@ -467,11 +513,11 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
     if (chartStyle.value === 'candles' && !hasOhlc.value) chartStyle.value = 'area'
     chartTimezone.value = payload.timezone || 'Asia/Shanghai'
     // 坐标始终覆盖全天，未发布分钟只占时间位置，不补价格。
-    whitespace = requestedPeriod === '1天'
+    whitespace = fetchPeriod === '1天'
       ? buildTradingSessionWhitespace(bars.value, [], payload.session_date, props.market === 'HKEX' ? 'HK' : 'CN')
       : (payload.whitespace || []).map(point => ({ time: toChartTime(point.time) as Time }))
     cacheBars(key, { bars: bars.value, whitespace, timezone: chartTimezone.value })
-    paint()
+    paint(false)
   } catch (err) {
     if (isMounted && requestId === barsRequestId && !barsController.signal.aborted) {
       console.warn('[MarketChinaMajorIndices] Failed to load index bars:', err)
@@ -479,7 +525,7 @@ async function loadBars(force = false, liveRefresh = false): Promise<void> {
       if ((liveRefresh || cached) && bars.value.length) return
       bars.value = []
       whitespace = []
-      paint()
+      paint(false)
     }
   } finally {
     if (requestId === barsRequestId) chartBusy.value = false
@@ -501,35 +547,47 @@ watch(() => props.market, market => {
   quoteBusy.value = !regionalQuotesCache[market]?.length
   quoteRows.value = regionalQuotesCache[market] ? [...regionalQuotesCache[market]!] : []
   selectedSymbol.value = market === 'HKEX' ? 'HKEX:HSI' : mainlandDefinitions[0].symbol
-  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
-  bars.value = cached ? cached.bars : []
-  whitespace = cached ? cached.whitespace : []
-  paint()
+  const fetchKey = `${selectedSymbol.value}|${period.value === '1天' ? '1天' : '全部'}`
+  const cached = sharedBarsCache.get(fetchKey)
+  if (cached) {
+    bars.value = cached.bars
+    whitespace = cached.whitespace
+    paint(false)
+  }
   void loadQuotes(true)
 })
 watch(selectedSymbol, () => {
-  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
-  bars.value = cached ? cached.bars : []
-  whitespace = cached ? cached.whitespace : []
-  paint()
-  void loadBars()
+  const fetchKey = `${selectedSymbol.value}|${period.value === '1天' ? '1天' : '全部'}`
+  const cached = sharedBarsCache.get(fetchKey)
+  if (cached) {
+    bars.value = cached.bars
+    whitespace = cached.whitespace
+    paint(false)
+  }
+  void loadBars(false, false, false)
 })
-watch(period, () => {
-  const cached = sharedBarsCache.get(`${selectedSymbol.value}|${period.value}`)
-  bars.value = cached ? cached.bars : []
-  whitespace = cached ? cached.whitespace : []
-  paint()
-  void loadBars()
+watch(period, (nextPeriod, prevPeriod) => {
+  const animateRange = nextPeriod !== '1天' && prevPeriod !== '1天'
+  const fetchKey = `${selectedSymbol.value}|${nextPeriod === '1天' ? '1天' : '全部'}`
+  const cached = sharedBarsCache.get(fetchKey)
+  if (cached) {
+    bars.value = cached.bars
+    whitespace = cached.whitespace
+    paint(animateRange)
+  }
+  void loadBars(false, false, animateRange)
 })
-watch(chartStyle, () => paint())
-watch(() => selected.value?.quote?.change_percent, () => { if (period.value === '1天') paint() })
+watch(chartStyle, () => paint(false))
+watch(() => selected.value?.quote?.change_percent, () => { if (period.value === '1天') paint(false) })
 watch(expanded, async () => {
   await nextTick()
   requestAnimationFrame(() => {
     syncChartSize()
-    paint()
+    paint(false)
   })
 })
+
+const handlePrefsChange = () => paint(false)
 
 onMounted(async () => {
   await nextTick()
@@ -553,9 +611,9 @@ onMounted(async () => {
   })
   chartResize.observe(chartHost.value)
   if (cardsHost.value) chartResize.observe(cardsHost.value)
-  themeObserver = new MutationObserver(() => paint())
+  themeObserver = new MutationObserver(() => paint(false))
   themeObserver.observe(document.documentElement, { attributes: true })
-  window.addEventListener('firet:preferences-change', paint)
+  window.addEventListener('firet:preferences-change', handlePrefsChange)
   cardsHost.value?.addEventListener('scroll', updateArrows, { passive: true })
   window.addEventListener('keydown', handleKeydown)
   updateArrows()
@@ -577,9 +635,10 @@ onBeforeUnmount(() => {
   barsController?.abort()
   window.clearInterval(quoteTimer)
   window.clearInterval(barsTimer)
+  cancelRangeAnimation(chart)
   chartResize?.disconnect()
   themeObserver?.disconnect()
-  window.removeEventListener('firet:preferences-change', paint)
+  window.removeEventListener('firet:preferences-change', handlePrefsChange)
   cardsHost.value?.removeEventListener('scroll', updateArrows)
   window.removeEventListener('keydown', handleKeydown)
   chart?.remove()

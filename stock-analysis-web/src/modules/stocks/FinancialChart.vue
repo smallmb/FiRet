@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Chart } from '@antv/g2'
+import { prefersReducedMotion } from '../charts/chart-transition'
 import { stockAmount, stockNumber } from './stock-page-model'
 
 interface FinancialDatum {
@@ -214,11 +215,20 @@ async function draw() {
       },
     }
 
+    const commonAnimate = prefersReducedMotion()
+      ? false
+      : {
+          enter: { duration: 320, easing: 'ease-out' },
+          update: { duration: 420, easing: 'ease-out' },
+          exit: { duration: 220, easing: 'ease-out' },
+        }
+
     if (isLine) {
       instance.options({
         type: 'view',
         data: props.data,
         theme: commonTheme,
+        animate: commonAnimate,
         scale: { color: { range: PALETTE }, y: { nice: true } },
         axis: commonAxis,
         legend: commonLegend,
@@ -264,6 +274,7 @@ async function draw() {
       instance.options({
         type: 'interval',
         data: props.data,
+        animate: commonAnimate,
         encode: { y: 'value', color: 'metric' },
         transform: [{ type: 'stackY' }],
         coordinate: { type: 'theta', innerRadius: 0.74 },
@@ -284,6 +295,7 @@ async function draw() {
       instance.options({
         type: 'interval',
         data: props.data,
+        animate: commonAnimate,
         encode: { x: 'period', y: 'value', color: 'metric' },
         transform: [{ type: 'dodgeX' }],
         scale: { color: { range: PALETTE }, y: { nice: true } },

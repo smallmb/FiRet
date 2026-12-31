@@ -2,11 +2,12 @@
 import { ref, watch } from 'vue'
 import { AreaSeries, CandlestickSeries, createChart, LineStyle, ColorType, type IPriceLine, type Time, type UTCTimestamp } from 'lightweight-charts'
 import { buildTradingSessionWhitespace, toChartTime } from '../../market/chart-time'
+import { animateChartReveal, animateLogicalRange, cancelRangeAnimation, type LogicalRange } from '../../charts/chart-transition'
 import type { PricePoint } from './useHistory'
 import type { StockBarsResult } from '../../stocks/types'
 import { stockNumber } from '../../stocks/stock-page-model'
 
-const props = defineProps<{symbol:string; rows:PricePoint[]; session?:StockBarsResult; baseline?:number|null; candles:boolean}>()
+const props = defineProps<{symbol:string; rows:PricePoint[]; visibleRange?:LogicalRange; session?:StockBarsResult; baseline?:number|null; candles:boolean}>()
 const host = ref<HTMLElement>()
 const hovered = ref<{row:PricePoint; x:number; y:number}>()
 const dateLabel = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'short',day:'numeric'})
@@ -85,20 +86,34 @@ watch(host,(element,_,cleanup)=>{
   const observer=new MutationObserver(()=>theme.value++)
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
   let visibleCount = 0
+  let lastSeriesKey = ''
   // 最后一笔真实价格不是交易日终点。显式指定全部分钟位置，尺寸变化后仍保留右侧留白。
-  function fitTimeline() {
+  function fitTimeline(animate = false) {
     if (props.session && visibleCount > 1) {
+      cancelRangeAnimation(chart)
       chart.timeScale().setVisibleLogicalRange({from: 0, to: visibleCount - 1})
-    } else chart.timeScale().fitContent()
+    } else if (props.visibleRange && visibleCount > 1) {
+      const target = {
+        from: Math.max(0, Math.min(props.visibleRange.from, visibleCount - 1)),
+        to: Math.max(0, Math.min(props.visibleRange.to, visibleCount - 1)),
+      }
+      if (animate) animateLogicalRange(chart, target, { duration: 480 })
+      else {
+        cancelRangeAnimation(chart)
+        chart.timeScale().setVisibleLogicalRange(target)
+      }
+    } else {
+      cancelRangeAnimation(chart)
+      chart.timeScale().fitContent()
+    }
   }
-  const stop=watch(()=>[props.rows,props.candles,props.session,props.baseline,theme.value],()=>{
+  const stop=watch(()=>[props.rows,props.visibleRange,props.candles,props.session,props.baseline,theme.value],()=>{
     hovered.value=undefined
-    lookup.clear()
     const style=getComputedStyle(element)
     const up=style.getPropertyValue('--stock-rise').trim(),down=style.getPropertyValue('--stock-fall').trim()
     const grid={visible:false}
     const last=props.rows.at(-1)?.close
-    const base=props.baseline??props.rows[0]?.close
+    const base=props.baseline??props.rows[props.visibleRange?.from ?? 0]?.close
     const color=last==null||base==null||last===base?style.color:last>base?up:down
     if(reference){area.removePriceLine(reference);reference=undefined}
     if(props.session?.previous_close!=null && !props.candles){
@@ -109,27 +124,40 @@ watch(host,(element,_,cleanup)=>{
       timeVisible:!!props.session, secondsVisible:false, fixRightEdge:false,
       fixLeftEdge:!!props.session, ignoreWhitespaceIndices:false, tickMarkFormatter:props.session?label:()=>null,
     }})
-    const timeline=new Set<UTCTimestamp>()
-    for (const row of props.rows) {
-      const time=timeKey(row.time)
-      timeline.add(time)
-      lookup.set(time,row)
-    }
-    const session=props.session
-    // 早盘、午休和采样报价共用整日坐标，避免最新数据点被拉到收盘位置。
-    if(session)for(const point of buildTradingSessionWhitespace(props.rows,[],session.session_date,props.symbol.startsWith('HKEX:')?'HK':'CN')){
-      timeline.add(timeKey(point.time))
-    }
-    const times=[...timeline].sort((a,b)=>a-b)
     area.applyOptions({visible:!props.candles,pointMarkersVisible:props.rows.length===1,lineColor:color,topColor:color.startsWith('#')?color+'50':'transparent',bottomColor:'transparent'})
     candles.applyOptions({visible:props.candles,upColor:up,downColor:down,wickUpColor:up,wickDownColor:down})
-    area.setData(props.candles?[]:times.map(time=>lookup.has(time)?{time,value:lookup.get(time)!.close}:{time}))
-    candles.setData(!props.candles?[]:times.map(time=>{
-      const row=lookup.get(time)
-      return row && row.open!=null && row.high!=null && row.low!=null?{time,open:row.open,high:row.high,low:row.low,close:row.close}:{time}
-    }))
-    visibleCount = times.length
-    fitTimeline()
+
+    const firstRowTime = props.rows[0]?.time ?? ''
+    const lastRowTime = props.rows.at(-1)?.time ?? ''
+    const seriesKey = `${props.symbol}|${props.session ? '1m' : '1d'}|${props.candles ? 'c' : 'a'}|${props.rows.length}|${firstRowTime}|${lastRowTime}|${props.session?.session_date ?? ''}`
+    if (seriesKey === lastSeriesKey && visibleCount > 0) {
+      // 同一日线序列内切换时间窗口（如 5天 ↔ 1个月 ↔ 1年 ↔ 全部）：平滑缩放可视区间，纵轴实时自适应。
+      fitTimeline(true)
+    } else {
+      const hadPrevious = lastSeriesKey !== ''
+      lastSeriesKey = seriesKey
+      lookup.clear()
+      const timeline=new Set<UTCTimestamp>()
+      for (const row of props.rows) {
+        const time=timeKey(row.time)
+        timeline.add(time)
+        lookup.set(time,row)
+      }
+      const session=props.session
+      // 早盘、午休和采样报价共用整日坐标，避免最新数据点被拉到收盘位置。
+      if(session)for(const point of buildTradingSessionWhitespace(props.rows,[],session.session_date,props.symbol.startsWith('HKEX:')?'HK':'CN')){
+        timeline.add(timeKey(point.time))
+      }
+      const times=[...timeline].sort((a,b)=>a-b)
+      area.setData(props.candles?[]:times.map(time=>lookup.has(time)?{time,value:lookup.get(time)!.close}:{time}))
+      candles.setData(!props.candles?[]:times.map(time=>{
+        const row=lookup.get(time)
+        return row && row.open!=null && row.high!=null && row.low!=null?{time,open:row.open,high:row.high,low:row.low,close:row.close}:{time}
+      }))
+      visibleCount = times.length
+      fitTimeline(false)
+      if (hadPrevious) animateChartReveal(host.value)
+    }
     // 行情自动刷新后，按新坐标重新判断停留在右轴附近的鼠标。
     if(pointer){
       cancelAnimationFrame(hoverFrame)
@@ -150,12 +178,13 @@ watch(host,(element,_,cleanup)=>{
     const x=point.x+boxWidth+10>width?point.x-boxWidth-8:point.x+8
     hovered.value={row,x:Math.max(0,x),y:Math.max(0,Math.min(point.y-boxHeight/2,height-boxHeight))}
   })
-  const resize=new ResizeObserver(fitTimeline)
+  const resize=new ResizeObserver(()=>fitTimeline(false))
   resize.observe(element)
   const anchor=tag.value!
   const capture=()=>{anchor.href=chart.takeScreenshot().toDataURL('image/png')}
   anchor.addEventListener('click',capture)
   cleanup(()=>{
+    cancelRangeAnimation(chart)
     cancelAnimationFrame(hoverFrame)
     element.removeEventListener('pointermove',onPointerMove)
     element.removeEventListener('pointerleave',hideCloseLine)

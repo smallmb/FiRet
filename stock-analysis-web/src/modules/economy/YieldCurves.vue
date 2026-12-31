@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Chart } from '@antv/g2'
 import { TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { prefersReducedMotion } from '../charts/chart-transition'
 import { requestRaw } from '../../platform/http'
 
 interface Curve { days: number; date: string; values: number[] }
@@ -56,6 +57,7 @@ function renderChart() {
   chart
     .data(chartData.value)
     .theme({ type: (isDark ? 'dark' : 'light') as 'dark' | 'light' })
+    .animate(prefersReducedMotion() ? false : { enter: { duration: 320, easing: 'ease-out' }, update: { duration: 420, easing: 'ease-out' } })
     .encode('x', 'term')
     .encode('y', 'value')
     .encode('color', 'series')
