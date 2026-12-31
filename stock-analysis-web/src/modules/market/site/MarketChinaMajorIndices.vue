@@ -355,21 +355,27 @@ const hasOhlc = computed(() => bars.value.length > 0 && bars.value.every(bar =>
 
 let lastPaintedKey = ''
 
+function barEpochMs(time: Time): number {
+  if (typeof time === 'number') return time > 1e11 ? time : time * 1000
+  if (typeof time === 'string') return Date.parse(time.includes('T') ? time : `${time}T00:00:00Z`)
+  return Date.UTC(time.year, time.month - 1, time.day)
+}
+
 function dailyWindowForPeriod(list: IndexBar[], targetPeriod: (typeof periods)[number]): { from: number; to: number } {
   const total = list.length
   if (total <= 1 || targetPeriod === '全部') return { from: 0, to: Math.max(0, total - 1) }
   const monthsMap: Record<string, number> = { '1个月': 1, '3个月': 3, '1年': 12, '5年': 60 }
   const months = monthsMap[targetPeriod]
   if (!months) return { from: 0, to: total - 1 }
-  const lastSec = timeOrder(list[total - 1]!.time as Time)
-  const start = new Date(lastSec * 1000)
+  const lastMs = barEpochMs(list[total - 1]!.time as Time)
+  const start = new Date(lastMs)
   const cutoffDay = start.getUTCDate()
   start.setUTCMonth(start.getUTCMonth() - months, 1)
   const endOfMonth = new Date(start)
   endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0)
   start.setUTCDate(Math.min(cutoffDay, endOfMonth.getUTCDate()))
-  const cutoffSec = start.getTime() / 1000
-  const idx = list.findIndex(bar => timeOrder(bar.time as Time) >= cutoffSec)
+  const cutoffMs = start.getTime()
+  const idx = list.findIndex(bar => barEpochMs(bar.time as Time) >= cutoffMs)
   const from = idx < 0 ? 0 : Math.min(idx, total - 1)
   return { from, to: total - 1 }
 }
